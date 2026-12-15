@@ -43,8 +43,21 @@ the roadmap.
 
 ## Building the ISO
 
+### Option A: GitHub Actions (recommended on a slow connection)
+
+The workflow in `.github/workflows/build-iso.yml` builds the ISO on GitHub's
+servers inside a Debian trixie container. All the package downloads happen
+there; your connection only matters when you choose to download the finished
+ISO artifact. In the repository: **Actions → Build DHB-OS ISO → Run
+workflow**, then download the `dhb-os-0.1-iso` artifact from the finished run
+(kept for 14 days). A green run also proves the build works even before you
+download anything.
+
+### Option B: Local build
+
 Build on a Debian 13 (trixie) machine or VM — `live-build` must match the
-release being built. You need roughly 10 GB of free disk.
+release being built. You need roughly 10 GB of free disk and enough bandwidth
+to download the full package set.
 
 ```sh
 sudo apt update

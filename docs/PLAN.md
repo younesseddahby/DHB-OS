@@ -19,7 +19,10 @@ restart.
 - [x] Calamares installer configuration with DHB branding placeholder
 - [x] First-boot Welcome script (kdialog) offering optional bundles
 - [x] Scaffold check script
-- [ ] First ISO build on a Debian trixie host/VM
+- [x] GitHub Actions ISO build workflow prepared
+      (`.github/workflows/build-iso.yml`; repo owner adds the file once,
+      because the automation token cannot push workflow files)
+- [ ] First ISO build (GitHub Actions, or a Debian trixie host/VM)
 - [ ] Boot the ISO in a VM (UEFI), live session reaches Plasma desktop
 - [ ] Install from the live session into a VM disk, reboot into installed system
 - [ ] Measure: ISO size, idle RAM, installed size, package count
