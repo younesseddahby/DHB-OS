@@ -31,6 +31,9 @@ sh -n config/hooks/normal/0100-dhb-defaults.hook.chroot
 bash -n config/includes.chroot/usr/local/bin/dhb-welcome
 
 # Package lists: valid names, no duplicates, no Snap, live packages stay live.
+# Full validation with python3 when available; a POSIX sh fallback covers
+# minimal environments (e.g. the debian:trixie CI container has no python3).
+if command -v python3 >/dev/null 2>&1; then
 python3 - <<'PY'
 import json
 import re
@@ -103,5 +106,51 @@ else:
 print(f"packages: {len(core)} core, {len(live)} live-only")
 print(f"bundles: {', '.join(ids)}")
 PY
+else
+	echo "note: python3 not found, running sh fallback checks"
+	tmpdir="$(mktemp -d)"
+	trap 'rm -rf "$tmpdir"' EXIT INT TERM
+	grep -Ev '^[[:space:]]*(#|$)' config/package-lists/dhb-core.list.chroot \
+		> "$tmpdir/core"
+	grep -Ev '^[[:space:]]*(#|$)' config/package-lists/dhb-live.list.chroot \
+		> "$tmpdir/live"
+	for list in core live; do
+		if grep -Evq '^[a-z0-9][a-z0-9+.-]*$' "$tmpdir/$list"; then
+			fail "invalid package name in $list list"
+		fi
+		if sort "$tmpdir/$list" | uniq -d | grep -q .; then
+			fail "duplicate package in $list list"
+		fi
+	done
+	sort "$tmpdir/core" > "$tmpdir/core.sorted"
+	sort "$tmpdir/live" > "$tmpdir/live.sorted"
+	if comm -12 "$tmpdir/core.sorted" "$tmpdir/live.sorted" | grep -q .; then
+		fail "live packages also in core list"
+	fi
+	if grep -qi snap "$tmpdir/core" "$tmpdir/live"; then
+		fail "Snap must never ship in DHB-OS"
+	fi
+	for pkg in plasma-desktop sddm dolphin firefox-esr plasma-discover \
+		network-manager pipewire; do
+		grep -qx "$pkg" "$tmpdir/core" || fail "core package missing: $pkg"
+	done
+	for pkg in live-boot live-config calamares; do
+		grep -qx "$pkg" "$tmpdir/live" || fail "live package missing: $pkg"
+	done
+	grep -o '"id": *"[^"]*"' welcome/bundles.json | cut -d'"' -f4 \
+		> "$tmpdir/bundles"
+	[ -s "$tmpdir/bundles" ] || fail "no bundles found in welcome/bundles.json"
+	if sort "$tmpdir/bundles" | uniq -d | grep -q .; then
+		fail "duplicate bundle id in welcome/bundles.json"
+	fi
+	grep -q 'branding: dhb' \
+		config/includes.chroot/etc/calamares/settings.conf \
+		|| fail "Calamares branding is not set to dhb"
+	grep -q '/run/live/medium/live/filesystem.squashfs' \
+		config/includes.chroot/etc/calamares/modules/unpackfs.conf \
+		|| fail "unpackfs does not point at the live filesystem"
+	echo "packages: $(wc -l < "$tmpdir/core") core, $(wc -l < "$tmpdir/live") live-only"
+	echo "bundles: $(tr '\n' ' ' < "$tmpdir/bundles")"
+fi
 
 echo "DHB-OS scaffold check: PASS"

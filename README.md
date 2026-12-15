@@ -62,7 +62,8 @@ to download the full package set.
 ```sh
 sudo apt update
 sudo apt install live-build debootstrap squashfs-tools xorriso \
-  isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools dosfstools
+  isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools dosfstools \
+  python3
 git clone https://github.com/younesseddahby/DHB-OS.git
 cd DHB-OS
 sh scripts/check.sh   # sanity-check the scaffold first
