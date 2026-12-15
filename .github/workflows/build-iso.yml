@@ -1,0 +1,66 @@
+name: Build DHB-OS ISO
+
+# Manual trigger only: an ISO build downloads gigabytes of Debian packages
+# and takes a while. It all happens on GitHub's servers, so a slow local
+# connection only matters when downloading the finished ISO artifact.
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dhb-iso-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ISO (Debian trixie container)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - name: Check out DHB-OS
+        uses: actions/checkout@v4
+
+      - name: Cache downloaded Debian packages
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: dhb-livebuild-${{ hashFiles('config/package-lists/**', 'auto/config') }}
+          restore-keys: |
+            dhb-livebuild-
+
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso \
+            isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin \
+            mtools dosfstools ca-certificates
+
+      - name: Scaffold check
+        run: sh scripts/check.sh
+
+      - name: Build ISO
+        run: sh build.sh
+
+      - name: ISO info and checksum
+        run: |
+          ls -lh ./*.iso
+          sha256sum ./*.iso | tee dhb-os-0.1-amd64.sha256
+          ls -lh ./*.packages 2>/dev/null || true
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dhb-os-0.1-iso
+          path: |
+            *.iso
+            *.sha256
+            *.packages
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
