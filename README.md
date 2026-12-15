@@ -7,10 +7,10 @@ Plasma desktop. The idea is simple: the polish and ease of a beginner-friendly
 system like Zorin OS, without the pile of preinstalled apps. No bloatware, no
 ads, no telemetry, no Snap. You install what you need — and only what you need.
 
-> Status: **v0.1 scaffold, alpha.** The build configuration, package lists,
-> installer configuration and first-boot Welcome script are in place. The ISO
-> has not been built or boot-tested yet. Do not install this on a machine you
-> care about. Test in a virtual machine first.
+> Status: **v0.1 alpha.** The first ISO was built successfully in GitHub
+> Actions on 2026-12-15 (artifact `dhb-os-0.1-iso`). It has not been
+> boot-tested yet. Do not install this on a machine you care about. Test in
+> a virtual machine first.
 
 ## What ships in the core
 

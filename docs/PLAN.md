@@ -22,7 +22,9 @@ restart.
 - [x] GitHub Actions ISO build workflow prepared
       (`.github/workflows/build-iso.yml`; repo owner adds the file once,
       because the automation token cannot push workflow files)
-- [ ] First ISO build (GitHub Actions, or a Debian trixie host/VM)
+- [x] First ISO build — GitHub Actions, 2026-12-15, artifact
+      `dhb-os-0.1-iso` (ISO + SHA256 + package list, 14-day retention)
+- [ ] Download the artifact and record ISO size / package count
 - [ ] Boot the ISO in a VM (UEFI), live session reaches Plasma desktop
 - [ ] Install from the live session into a VM disk, reboot into installed system
 - [ ] Measure: ISO size, idle RAM, installed size, package count
