@@ -1,0 +1,12 @@
+# live-build working directories and artifacts
+.build/
+cache/
+chroot/
+binary/
+local/
+*.iso
+*.img
+*.zsync
+*.contents
+*.packages
+*.log

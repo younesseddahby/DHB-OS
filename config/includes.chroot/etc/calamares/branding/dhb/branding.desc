@@ -1,0 +1,28 @@
+---
+componentName: dhb
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+
+strings:
+  productName: "DHB-OS"
+  shortProductName: "DHB-OS"
+  version: "0.1"
+  shortVersion: "0.1"
+  versionedName: "DHB-OS 0.1"
+  shortVersionedName: "DHB-OS 0.1"
+  bootloaderEntryName: "DHB-OS"
+  productUrl: "https://github.com/younesseddahby/DHB-OS"
+  supportUrl: "https://github.com/younesseddahby/DHB-OS/issues"
+  releaseNotesUrl: "https://github.com/younesseddahby/DHB-OS/releases"
+
+images:
+  productLogo: "logo.svg"
+  productIcon: "logo.svg"
+
+slideshow: "show.qml"
+
+style:
+  sidebarBackground: "#101418"
+  sidebarText: "#f5f3ec"
+  sidebarTextSelect: "#101418"
+  sidebarTextHighlight: "#2dd4bf"

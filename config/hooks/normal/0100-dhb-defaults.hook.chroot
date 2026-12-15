@@ -1,0 +1,19 @@
+#!/bin/sh
+# DHB-OS build-time defaults, run inside the chroot by live-build.
+set -e
+
+# Boot to the graphical login with networking and Bluetooth ready.
+systemctl enable sddm.service
+systemctl enable NetworkManager.service
+systemctl enable bluetooth.service
+systemctl set-default graphical.target
+
+# Plymouth boot splash (branding theme comes in v0.2).
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+	plymouth-set-default-theme spinner || true
+fi
+
+# The Welcome script must be executable in the installed system.
+chmod +x /usr/local/bin/dhb-welcome
+
+echo "DHB-OS defaults applied."

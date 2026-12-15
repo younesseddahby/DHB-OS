@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DHB Welcome
+Comment=Choose optional app bundles for DHB-OS
+Exec=/usr/local/bin/dhb-welcome
+Icon=system-software-install
+Terminal=false
+OnlyShowIn=KDE;
+X-GNOME-Autostart-enabled=true

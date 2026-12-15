@@ -1,0 +1,29 @@
+#!/bin/sh
+# DHB-OS live-build configuration: Debian trixie, amd64, minimal KDE Plasma.
+# Run via build.sh (which fixes executable bits first); see README.md.
+set -e
+
+lb config noauto \
+	--mode debian \
+	--distribution trixie \
+	--architectures amd64 \
+	--archive-areas "main contrib non-free non-free-firmware" \
+	--binary-images iso-hybrid \
+	--bootloaders "syslinux grub-efi" \
+	--debian-installer none \
+	--apt-recommends false \
+	--memtest none \
+	--win32-loader false \
+	--iso-application "DHB-OS" \
+	--iso-publisher "DHB-OS" \
+	--iso-volume "DHB-OS 0.1" \
+	--image-name "dhb-os-0.1" \
+	--linux-flavours amd64 \
+	--firmware-binary true \
+	--firmware-chroot true \
+	--security true \
+	--updates true \
+	--backports false \
+	--source false \
+	--bootappend-live "boot=live components quiet splash username=dhb hostname=dhb-os" \
+	"${@}"

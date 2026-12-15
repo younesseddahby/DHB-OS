@@ -1,0 +1,93 @@
+# DHB-OS core packages. Every entry must pass docs/PACKAGE-POLICY.md.
+# live-build installs with --apt-recommends false, so anything important
+# that would normally be a Recommends is named here on purpose.
+
+# --- Base system -----------------------------------------------------------
+sudo
+locales
+keyboard-configuration
+console-setup
+bash-completion
+ca-certificates
+curl
+unzip
+dosfstools
+exfatprogs
+ntfs-3g
+os-prober
+efibootmgr
+unattended-upgrades
+fwupd
+
+# --- KDE Plasma desktop (minimal, Wayland) ---------------------------------
+plasma-desktop
+plasma-workspace
+kwin-wayland
+qt6-wayland
+sddm
+sddm-theme-breeze
+systemsettings
+kscreen
+plasma-nm
+plasma-pa
+powerdevil
+power-profiles-daemon
+bluedevil
+polkit-kde-agent-1
+xdg-desktop-portal
+xdg-desktop-portal-kde
+kde-cli-tools
+kio-extras
+breeze
+breeze-icon-theme
+kde-style-breeze
+fonts-noto
+fonts-noto-color-emoji
+plymouth
+
+# --- Core apps (first five minutes only) ------------------------------------
+dolphin
+konsole
+kate
+kdialog
+ark
+kde-spectacle
+plasma-systemmonitor
+firefox-esr
+
+# --- Software store: Debian packages + Flatpak/Flathub, never Snap ----------
+plasma-discover
+plasma-discover-backend-flatpak
+plasma-discover-backend-fwupd
+packagekit
+flatpak
+
+# --- Networking, audio, Bluetooth -------------------------------------------
+network-manager
+wpasupplicant
+bluez
+pipewire
+pipewire-pulse
+wireplumber
+alsa-utils
+
+# --- Graphics ---------------------------------------------------------------
+libgl1-mesa-dri
+mesa-vulkan-drivers
+
+# --- Firmware and microcode (hardware must just work) -----------------------
+firmware-linux-free
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-sof-signed
+intel-microcode
+amd64-microcode
+
+# --- Boot (installed system) -------------------------------------------------
+grub-efi-amd64
+grub-pc-bin
+shim-signed

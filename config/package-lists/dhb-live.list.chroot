@@ -1,0 +1,9 @@
+# Live-session and installer packages.
+# These are removed from the installed system by Calamares (packages module);
+# they must never become part of the installed core.
+
+live-boot
+live-config
+live-config-systemd
+calamares
+calamares-settings-debian

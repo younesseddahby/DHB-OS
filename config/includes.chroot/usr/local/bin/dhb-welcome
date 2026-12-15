@@ -1,0 +1,126 @@
+#!/bin/bash
+# DHB Welcome v0.1: offer optional app bundles once, at first boot.
+# The core system installs clean; nothing here is pre-checked or forced.
+# Bundle definitions mirror welcome/bundles.json in the DHB-OS repository.
+set -u
+
+MARKER="$HOME/.config/dhb-welcome-done"
+
+# Already done (unless relaunched manually with --force).
+if [ -f "$MARKER" ] && [ "${1:-}" != "--force" ]; then
+	exit 0
+fi
+
+# Never run in the live session: bundles belong to the installed system.
+if grep -q "boot=live" /proc/cmdline 2>/dev/null; then
+	exit 0
+fi
+
+command -v kdialog >/dev/null 2>&1 || exit 0
+
+mark_done() {
+	mkdir -p "$(dirname "$MARKER")"
+	touch "$MARKER"
+}
+
+selection="$(kdialog --separate-output --title "Welcome to DHB-OS" --checklist \
+	"DHB-OS installed clean, with only the essentials.
+
+Pick any extra bundles you actually want. Pick none and your system
+stays exactly as light as it is now. You can install everything
+later from Discover." \
+	office "Office - LibreOffice Writer, Calc, Impress" off \
+	dev "Development - Git, build tools, Python" off \
+	media "Media - VLC, mpv, image and document viewers" off \
+	creative "Creative - GIMP, Inkscape, Kdenlive, Audacity" off \
+	gaming "Gaming - Steam, GameMode, MangoHud" off \
+	communication "Communication - Thunderbird, Telegram" off \
+	printing "Printing - CUPS and printer settings" off)"
+status=$?
+
+if [ "$status" -ne 0 ]; then
+	if kdialog --title "DHB Welcome" --yesno \
+		"Skip for now? You can run DHB Welcome again anytime from the app launcher."; then
+		mark_done
+	fi
+	exit 0
+fi
+
+packages=()
+flatpaks=()
+need_i386=0
+while IFS= read -r bundle; do
+	case "$bundle" in
+	office) packages+=(libreoffice-writer libreoffice-calc libreoffice-impress) ;;
+	dev) packages+=(git build-essential python3 python3-pip) ;;
+	media) packages+=(vlc mpv gwenview okular) ;;
+	creative) packages+=(gimp inkscape kdenlive audacity) ;;
+	gaming)
+		packages+=(steam-installer steam-devices gamemode mangohud
+			libgl1-mesa-dri:i386 mesa-vulkan-drivers:i386)
+		need_i386=1
+		;;
+	communication)
+		# telegram-desktop is not in Debian trixie stable (backports only),
+		# so Telegram comes from Flathub instead.
+		packages+=(thunderbird)
+		flatpaks+=(org.telegram.desktop)
+		;;
+	printing) packages+=(cups system-config-printer print-manager) ;;
+	"") ;;
+	*) echo "dhb-welcome: ignoring unknown bundle: $bundle" >&2 ;;
+	esac
+done <<<"$selection"
+
+if [ "${#packages[@]}" -eq 0 ] && [ "${#flatpaks[@]}" -eq 0 ]; then
+	kdialog --title "DHB Welcome" --msgbox \
+		"Nothing selected. Your system stays clean and light.
+
+You can install apps anytime from Discover."
+	mark_done
+	exit 0
+fi
+
+if ! kdialog --title "DHB Welcome" --yesno \
+	"Install these now?
+
+Debian packages: ${packages[*]:-none}
+Flatpak apps: ${flatpaks[*]:-none}"; then
+	exit 0
+fi
+
+install_ok=1
+
+# Package names above are hardcoded in this script; no user input reaches
+# the privileged shell except through the fixed bundle list.
+if [ "${#packages[@]}" -gt 0 ]; then
+	pkexec /bin/bash -c '
+		set -e
+		if [ "$1" = "1" ]; then
+			dpkg --add-architecture i386
+		fi
+		shift
+		apt-get update
+		DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
+	' dhb-welcome "$need_i386" "${packages[@]}" || install_ok=0
+fi
+
+# Make Flathub apps visible in Discover for this user, then install any
+# Flatpak bundle apps (user install, no admin password needed).
+flatpak remote-add --user --if-not-exists flathub \
+	https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+if [ "${#flatpaks[@]}" -gt 0 ]; then
+	flatpak install --user -y flathub "${flatpaks[@]}" || install_ok=0
+fi
+
+if [ "$install_ok" -eq 1 ]; then
+	kdialog --title "DHB Welcome" --msgbox \
+		"Done. Your bundles are installed.
+
+Everything else is available in Discover whenever you need it."
+	mark_done
+else
+	kdialog --title "DHB Welcome" --error \
+		"Installation did not finish. Check your internet connection and run DHB Welcome again from the app launcher."
+	exit 1
+fi
