@@ -8,6 +8,7 @@
 #   sudo sh build.sh           # configure + build
 #   sudo sh build.sh clean     # remove build artifacts
 set -eu
+umask 022
 
 cd "$(dirname "$0")"
 
