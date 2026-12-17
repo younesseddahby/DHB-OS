@@ -1,0 +1,4 @@
+# Lock screen uses the DHB login wallpaper by default (user-changeable).
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/dhb/login.jpg
+PreviewImage=file:///usr/share/wallpapers/dhb/login.jpg

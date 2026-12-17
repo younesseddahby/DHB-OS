@@ -52,3 +52,25 @@ so the locked files can be verified wherever they travel.
   at panel/icon sizes use a simplified rendering of the same falcon,
   never a different symbol.
 - Identity changes start from Youness's pick, not new guesses.
+
+## Phase 2 prep applied 2026-12-17 (text/config only, gate not passed)
+
+- KDE defaults-not-locks in `config/includes.chroot/etc/xdg/`:
+  `kdeglobals` (Breeze Dark look-and-feel, Noto Sans, double-click),
+  `kcminputrc` (Breeze cursor), `kscreenlockerrc` (login wallpaper).
+  `/etc/xdg` is KDE's defaults layer; user settings always win.
+- First-login wallpaper seed in skel appletsrc: desert-night at
+  `/usr/share/wallpapers/dhb/default.jpg`; full set (21 JPGs, 3.3 MB
+  total, resized/compressed from the PNG masters) in the same folder.
+  Panel layout deliberately stays stock until gate screenshots.
+- SDDM: stock Breeze theme + `theme.conf.user` override pointing at
+  `/usr/share/wallpapers/dhb/login.jpg` (identity sheet). No custom
+  QML theme yet — untested QML on the login screen is a lockout risk.
+- Calamares: branding.desc on locked colors, falcon `logo.png`,
+  3-slide show.qml, no slogan. Old teal placeholder removed.
+- os-release: hook copies `dhb-os-release` to `/usr/lib/os-release`
+  (ID=dhb, ID_LIKE=debian); hostname `dhb-os` already set.
+- Plymouth falcon theme NOT done: needs binary assets in repo first.
+- All wallpaper/logo binaries are local-only (see branding/README.md
+  checksums); a CI ISO built from the remote repo will have the
+  configs but missing image files until a binary-capable push.

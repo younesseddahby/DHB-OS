@@ -89,11 +89,13 @@ eye, no slogan — see `docs/BRANDING.md` and `branding/`. This phase
 builds from that mark, not from new guesses. Note the branding PNGs are
 local-only until a normal git push (snapshot-push carries UTF-8 only).
 
-- [ ] Logo/wordmark assets (SVG + PNG sizes), wallpaper, Plymouth theme,
-      SDDM theme, Calamares branding and slideshow — one system.
-- [ ] KDE defaults: panel layout, launcher, shortcuts, dark/light,
-      fonts, cursor, window behavior — shipped as defaults, not locks.
-- [ ] Hostname, os-release, About page (kinfocenter) say DHB-OS.
+- [~] Logo/wordmark assets, wallpaper, SDDM, Calamares branding and
+      slideshow prepared in text/config 2026-12-17 (see BRANDING.md);
+      Plymouth theme + binary assets in repo + on-screen proof remain.
+- [~] KDE defaults prepared: Breeze Dark, Noto Sans, cursor, lock/login
+      wallpaper, skel desktop wallpaper. Panel layout/shortcuts stay
+      stock until gate screenshots.
+- [~] Hostname + os-release say DHB-OS in config/hook; About page proof on screen remains.
 - [ ] French and Arabic: installer languages, locale packs, keyboard
       layouts, Arabic font coverage verified on screen.
 
@@ -103,9 +105,12 @@ Gate: screenshots of boot, login, desktop, installer in EN/FR/AR.
 
 Goal: "install only what you need" becomes the product.
 
-- [ ] Welcome as a proper GUI reading `welcome/bundles.json`: bundle
-      sizes before install, progress, failure handling, skip = clean.
-- [ ] Flathub remote configured in Discover out of the box.
+- [~] Welcome (kdialog) now shows bundle size estimates before install,
+      total on confirm, progress dialog, log + retry on failure,
+      skip = clean; mock-tested 2026-12-17 (selection/skip/failure).
+      Proper GUI reading bundles.json (now version 2, with sizes) remains.
+- [~] Flathub user remote added by Welcome before selection, so Discover
+      sees it even when all bundles are skipped; on-screen proof remains.
 - [ ] Every bundle tested end to end in a VM snapshot: install, launch
       the apps, remove, system still clean. Gaming bundle includes the
       i386/Steam path; communication includes Telegram Flatpak.

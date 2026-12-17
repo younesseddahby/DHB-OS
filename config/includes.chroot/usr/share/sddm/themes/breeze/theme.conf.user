@@ -1,0 +1,6 @@
+# DHB-OS override for the stock Breeze SDDM theme: falcon identity
+# wallpaper on the login screen. theme.conf.user is SDDM's supported
+# override file; the breeze package files stay untouched.
+[General]
+background=/usr/share/wallpapers/dhb/login.jpg
+type=image

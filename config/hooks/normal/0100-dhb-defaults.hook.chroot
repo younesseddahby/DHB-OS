@@ -8,7 +8,12 @@ systemctl enable NetworkManager.service
 systemctl enable bluetooth.service
 systemctl set-default graphical.target
 
-# Plymouth boot splash (branding theme comes in v0.2).
+# Identity: /etc/os-release (About page, kinfocenter) says DHB-OS.
+# ID_LIKE=debian stays so Debian tooling keeps working.
+cp /etc/dhb-os-release /usr/lib/os-release
+
+# Plymouth boot splash (falcon theme is Phase 2 gate work, needs the
+# binary logo assets in the repo first).
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
 	plymouth-set-default-theme spinner || true
 fi

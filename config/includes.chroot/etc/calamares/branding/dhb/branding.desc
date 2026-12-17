@@ -16,13 +16,13 @@ strings:
   releaseNotesUrl: "https://github.com/younesseddahby/DHB-OS/releases"
 
 images:
-  productLogo: "logo.svg"
-  productIcon: "logo.svg"
+  productLogo: "logo.png"
+  productIcon: "logo.png"
 
 slideshow: "show.qml"
 
 style:
-  sidebarBackground: "#101418"
-  sidebarText: "#f5f3ec"
-  sidebarTextSelect: "#101418"
-  sidebarTextHighlight: "#2dd4bf"
+  sidebarBackground: "#111214"
+  sidebarText: "#F4F4F5"
+  sidebarTextSelect: "#111214"
+  sidebarTextHighlight: "#A6192E"

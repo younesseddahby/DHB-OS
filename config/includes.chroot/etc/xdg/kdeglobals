@@ -1,0 +1,18 @@
+# DHB-OS KDE defaults (Phase 2 prep). Files in /etc/xdg are defaults,
+# not locks: every user can change all of this in System Settings.
+[KDE]
+LookAndFeelPackage=org.kde.breezedark.desktop
+widgetStyle=Breeze
+SingleClick=false
+
+[General]
+ColorScheme=BreezeDark
+Name=Breeze Dark
+font=Noto Sans,10,-1,5,50,0,0,0,0,0
+fixed=Noto Sans Mono,10,-1,5,50,0,0,0,0,0
+smallestReadableFont=Noto Sans,8,-1,5,50,0,0,0,0,0
+toolBarFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+menuFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+
+[Icons]
+Theme=breeze-dark
