@@ -74,12 +74,16 @@ for required in ("plasma-desktop", "plasma-workspace", "kwin-wayland",
                  "upower", "xdg-user-dirs", "xdg-utils", "wireless-regdb",
                  "libspa-0.2-bluetooth", "dnsmasq-base", "libpam-kwallet5",
                  "desktop-file-utils", "p11-kit", "kinfocenter",
-                 "firmware-intel-graphics", "firmware-mediatek"):
+                 "firmware-intel-graphics", "firmware-mediatek",
+                 # Phase 4/5 prep: LUKS, Secure Boot, root-fs tools, AMD GPU
+                 "cryptsetup", "cryptsetup-initramfs",
+                 "grub-efi-amd64-signed", "btrfs-progs", "lvm2",
+                 "xfsprogs", "firmware-amd-graphics"):
     if required not in core:
         sys.exit(f"CHECK FAILED: core package missing: {required}")
 for required in ("live-boot", "live-config", "live-config-systemd",
                  "user-setup", "calamares", "calamares-settings-debian",
-                 "btrfs-progs", "lvm2", "xfsprogs", "squashfs-tools",
+                 "squashfs-tools",
                  "live-tools", "uuid-runtime"):
     if required not in live:
         sys.exit(f"CHECK FAILED: live package missing: {required}")
@@ -160,10 +164,12 @@ else
 		shim-signed sudo locales upower xdg-user-dirs xdg-utils \
 		wireless-regdb libspa-0.2-bluetooth dnsmasq-base \
 		libpam-kwallet5 desktop-file-utils p11-kit kinfocenter \
-		firmware-intel-graphics firmware-mediatek; do
+		firmware-intel-graphics firmware-mediatek cryptsetup \
+		cryptsetup-initramfs grub-efi-amd64-signed btrfs-progs lvm2 \
+		xfsprogs firmware-amd-graphics; do
 		grep -qx "$pkg" "$tmpdir/core" || fail "core package missing: $pkg"
 	done
-	for pkg in live-boot live-config live-config-systemd user-setup calamares calamares-settings-debian btrfs-progs lvm2 xfsprogs squashfs-tools live-tools uuid-runtime; do
+	for pkg in live-boot live-config live-config-systemd user-setup calamares calamares-settings-debian squashfs-tools live-tools uuid-runtime; do
 		grep -qx "$pkg" "$tmpdir/live" || fail "live package missing: $pkg"
 	done
 	grep -o '"id": *"[^"]*"' welcome/bundles.json | cut -d'"' -f4 \

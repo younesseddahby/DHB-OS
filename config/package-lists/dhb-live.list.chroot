@@ -12,11 +12,9 @@ user-setup
 calamares
 calamares-settings-debian
 
-# Phase 1 audit keeps, live/installer only: Calamares filesystem support
-# (btrfs/LVM/XFS), unpack tooling, live helpers. Removed on install.
-btrfs-progs
-lvm2
-xfsprogs
+# Phase 1 audit keeps, live/installer only: unpack tooling, live helpers.
+# Removed on install. (btrfs-progs/lvm2/xfsprogs moved to core in Phase 4
+# prep: the installed system needs tools for its own root filesystem.)
 squashfs-tools
 live-tools
 uuid-runtime

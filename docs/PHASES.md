@@ -123,9 +123,12 @@ Gate: per-bundle pass/fail table from VM tests.
 
 Goal: installing cannot eat someone's disk or strand them.
 
-- [ ] Test matrix in VMs: UEFI, BIOS, Secure Boot on, dual-boot with an
-      existing OS (os-prober), encrypted install (LUKS), btrfs and ext4,
-      manual partitioning, no-network install.
+- [~] Prep done 2026-12-17: Calamares config audited, gaps fixed
+      (cryptsetup + cryptsetup-initramfs in core for LUKS,
+      grub-efi-amd64-signed for Secure Boot, root-fs tools moved to
+      core so install does not remove them, GRUB os-prober enabled).
+      Test matrix + log locations in `docs/INSTALLER-TEST-MATRIX.md`.
+      Running the matrix in VMs remains — gate open.
 - [ ] Failure behavior: installer errors leave the disk untouched or
       recoverable; logs saved where a bug report can attach them.
 - [ ] Post-install checklist automated where possible: bootloader entry,
@@ -138,11 +141,12 @@ as a known limitation before any public release.
 
 Goal: leave the VM. Spare/old laptops first, never the main machine.
 
+- [~] Prep done 2026-12-17: `docs/HARDWARE.md` — firmware coverage
+      audited (firmware-amd-graphics was missing, added to core),
+      NVIDIA path documented (untested), power defaults reviewed,
+      live-USB checklist + report command written. Hardware runs remain.
 - [ ] Live USB boot on real hardware: Wi-Fi, Bluetooth, audio, camera,
       suspend/resume, brightness, function keys, battery reporting.
-- [ ] Firmware coverage check (Intel, AMD, Realtek, Broadcom) and the
-      NVIDIA driver path documented and tested.
-- [ ] Power defaults: power-profiles-daemon behavior, idle drain sanity.
 - [ ] Install on a spare disk and daily-drive it for a week.
 
 Gate: hardware report per machine; blockers fixed or listed honestly.
@@ -151,15 +155,12 @@ Gate: hardware report per machine; blockers fixed or listed honestly.
 
 Goal: other people can download, verify, install, update, report bugs.
 
-- [ ] Versioning and release cadence tied to Debian point releases.
-- [ ] GitHub Releases with signed checksums (not expiring artifacts),
-      release notes, known limitations.
-- [ ] Update policy written down: security updates automatic, feature
-      updates user-controlled, how a new ISO relates to installed systems.
-- [ ] Website: what DHB-OS is, screenshots, honest requirements,
-      download + verification instructions.
-- [ ] Bug-report template that asks for the installer log and hardware.
-- [ ] Name/trademark sanity check before going public.
+- [~] Prep done 2026-12-17: `docs/RELEASE.md` (versioning, cadence,
+      signed-checksum process, update policy, templates, trademark
+      checklist), `docs/WEBSITE.md` private copy draft,
+      `.github/ISSUE_TEMPLATE/bug_report.md`,
+      `docs/FINISH-LINE.md` exact sequence for Youness.
+      Publishing anything remains his decision — gate open.
 
 Gate: a stranger can go from website to installed desktop using only the
 published instructions, on a machine we have never seen.

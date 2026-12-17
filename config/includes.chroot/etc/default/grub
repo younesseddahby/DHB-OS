@@ -1,0 +1,10 @@
+# DHB-OS GRUB defaults.
+# os-prober ships in core for dual-boot detection, but Debian's grub
+# disables it by default; without this line other OSes never appear
+# in the boot menu.
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=5
+GRUB_DISTRIBUTOR="DHB-OS"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB_CMDLINE_LINUX=""
+GRUB_DISABLE_OS_PROBER=false

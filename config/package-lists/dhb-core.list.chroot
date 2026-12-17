@@ -89,8 +89,22 @@ amd64-microcode
 
 # --- Boot (installed system) -------------------------------------------------
 grub-efi-amd64
+grub-efi-amd64-signed
 grub-pc-bin
 shim-signed
+
+# --- Phase 4/5 prep: installer + hardware gaps found in audit (2026-12-17) --
+# LUKS root needs cryptsetup in the INSTALLED system, not just the live one.
+cryptsetup
+cryptsetup-initramfs
+# Filesystem tools for the root fs the user chose must survive install;
+# they were live-only and Calamares removed them unconditionally.
+btrfs-progs
+lvm2
+xfsprogs
+# AMD GPU firmware was missing (firmware-linux-nonfree is only a
+# metapackage; recommends-off meant the real firmware never arrived).
+firmware-amd-graphics
 
 # --- Phase 1: Phase 0 audit keeps (2026-12-17) ------------------------------
 # Each of these is a Recommends that --apt-recommends false silently dropped;
