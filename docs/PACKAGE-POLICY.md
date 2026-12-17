@@ -68,8 +68,9 @@ non-free-firmware, amd64) vs the 1,217 packages actually installed in the
 local build's squashfs (`var/lib/dpkg/status`). Every Recommends of every
 core/live package was checked; 79 recommended packages are absent from
 the image because `--apt-recommends false` dropped them. Each one is
-decided below. **Decisions only — package lists change in Phase 1**, in
-one batch, then one CI build, then one download.
+decided below. **Applied 2026-12-17 (Phase 1 step 1)**: all keeps below are now in
+the package lists (40 core incl. `apt-config-icons-large-hidpi`,
+6 live-only), names verified against the trixie indexes.
 
 ### Keep — add explicitly in Phase 1 (core)
 

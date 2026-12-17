@@ -69,13 +69,29 @@ for required in ("plasma-desktop", "plasma-workspace", "kwin-wayland",
                  "firefox-esr", "plasma-discover", "flatpak",
                  "network-manager", "wpasupplicant", "bluez",
                  "pipewire", "pipewire-pulse", "wireplumber",
-                 "grub-efi-amd64", "shim-signed", "sudo", "locales"):
+                 "grub-efi-amd64", "shim-signed", "sudo", "locales",
+                 # Phase 1 audit keeps: functions recommends-off dropped
+                 "upower", "xdg-user-dirs", "xdg-utils", "wireless-regdb",
+                 "libspa-0.2-bluetooth", "dnsmasq-base", "libpam-kwallet5",
+                 "desktop-file-utils", "p11-kit", "kinfocenter",
+                 "firmware-intel-graphics", "firmware-mediatek"):
     if required not in core:
         sys.exit(f"CHECK FAILED: core package missing: {required}")
 for required in ("live-boot", "live-config", "live-config-systemd",
-                 "user-setup", "calamares", "calamares-settings-debian"):
+                 "user-setup", "calamares", "calamares-settings-debian",
+                 "btrfs-progs", "lvm2", "xfsprogs", "squashfs-tools",
+                 "live-tools", "uuid-runtime"):
     if required not in live:
         sys.exit(f"CHECK FAILED: live package missing: {required}")
+
+# Calamares must remove every live-only package on install.
+calamares_packages = open(
+    "config/includes.chroot/etc/calamares/modules/packages.conf",
+    encoding="utf-8").read()
+for name in live:
+    if f"- {name}" not in calamares_packages:
+        sys.exit(f"CHECK FAILED: live package not in Calamares removal "
+                 f"list: {name}")
 
 # Welcome bundles: valid JSON, unique ids, non-empty apt lists.
 data = json.load(open("welcome/bundles.json", encoding="utf-8"))
@@ -141,10 +157,13 @@ else
 		systemsettings dolphin konsole kate firefox-esr \
 		plasma-discover flatpak network-manager wpasupplicant bluez \
 		pipewire pipewire-pulse wireplumber grub-efi-amd64 \
-		shim-signed sudo locales; do
+		shim-signed sudo locales upower xdg-user-dirs xdg-utils \
+		wireless-regdb libspa-0.2-bluetooth dnsmasq-base \
+		libpam-kwallet5 desktop-file-utils p11-kit kinfocenter \
+		firmware-intel-graphics firmware-mediatek; do
 		grep -qx "$pkg" "$tmpdir/core" || fail "core package missing: $pkg"
 	done
-	for pkg in live-boot live-config live-config-systemd user-setup calamares calamares-settings-debian; do
+	for pkg in live-boot live-config live-config-systemd user-setup calamares calamares-settings-debian btrfs-progs lvm2 xfsprogs squashfs-tools live-tools uuid-runtime; do
 		grep -qx "$pkg" "$tmpdir/live" || fail "live package missing: $pkg"
 	done
 	grep -o '"id": *"[^"]*"' welcome/bundles.json | cut -d'"' -f4 \

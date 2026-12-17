@@ -31,6 +31,9 @@ restart.
 - [x] Fix whatever the first build/boot breaks: live session had no user
       account (`user-setup` dropped with recommends off); fixed in
       `acf66da`, needs a rebuilt ISO to verify
+- [x] Phase 1 step 1 (2026-12-17): Phase 0 audit keeps applied —
+      40 core + 6 live-only packages added, manifest checks grown;
+      next CI build is the one to download and test
 - [ ] Live session reaches Plasma desktop (autologin) on the rebuilt ISO
 - [ ] Install from the live session into a VM disk, reboot into installed system
 - [ ] Measure: idle RAM, installed size

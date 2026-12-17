@@ -63,7 +63,12 @@ with boot entries and manifest verified in the image.
 
 Goal: the first ISO that fully works, downloaded once.
 
-- [ ] Apply the Phase 0 keep decisions to the package lists.
+- [x] Apply the Phase 0 keep decisions to the package lists.
+      Done 2026-12-17: 40 core keeps + 6 live-only keeps added
+      (114 core, 12 live-only), every name verified in the trixie
+      indexes, Calamares removal list covers all live packages,
+      check.sh manifest grown in both paths and proven to fail
+      when a kept critical package is removed.
 - [ ] Live session: autologin to Plasma desktop, no password screen,
       installer launchable from the desktop, network and audio up.
 - [ ] Install in a UEFI VM: Calamares completes, reboot into the
