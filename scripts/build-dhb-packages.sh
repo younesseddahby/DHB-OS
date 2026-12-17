@@ -1,0 +1,51 @@
+#!/bin/sh
+# Build the dhb-* .deb packages without debhelper.
+#
+# Why not dpkg-buildpackage? The packaging/ skeletons are debhelper-style
+# (debian/control + .install), but debhelper is not always available
+# (minimal containers, this build VM). This script assembles the same
+# packages with dpkg-deb directly: binary control stanza from
+# packaging/<pkg>/debian/control, version from debian/changelog, files
+# from debian/<pkg>.install (paths relative to repo root).
+#
+# Usage: sh scripts/build-dhb-packages.sh [output-dir]   (default: dist/)
+set -eu
+umask 022
+cd "$(dirname "$0")/.."
+out="${1:-dist}"
+mkdir -p "$out"
+out="$(cd "$out" && pwd)"
+
+for pkg in dhb-welcome dhb-defaults dhb-branding; do
+	version="$(sed -n '1s/.*(\([^)]*\)).*/\1/p' "packaging/$pkg/debian/changelog")"
+	[ -n "$version" ] || { echo "FAIL: no version in $pkg changelog" >&2; exit 1; }
+	stage="$(mktemp -d)"
+	chmod 755 "$stage"
+	mkdir -p "$stage/DEBIAN"; chmod 755 "$stage/DEBIAN"
+	# Binary stanza only; drop ${misc:Depends} (debhelper substitution).
+	awk 'BEGIN{RS="";FS="\n"} /^Package:/{print}' "packaging/$pkg/debian/control" \
+		| sed 's/\${misc:Depends}, //; s/, \${misc:Depends}//' > "$stage/DEBIAN/control"
+	# Insert Version + Maintainer (maintainer lives in source stanza).
+	maintainer="$(grep '^Maintainer:' "packaging/$pkg/debian/control")"
+	sed -i "2i Version: $version\n$maintainer" "$stage/DEBIAN/control"
+	grep -q '^Package:' "$stage/DEBIAN/control" || { echo "FAIL: bad control for $pkg" >&2; exit 1; }
+	# Copy files per .install (glob support, repo-root relative).
+	while read -r src dest; do
+		case "$src" in ''|'#'*) continue;; esac
+		mkdir -p "$stage/$dest"
+		# shellcheck disable=SC2086
+		cp $src "$stage/$dest"
+	done < "packaging/$pkg/debian/$pkg.install"
+	# Normalize permissions (source tree may carry restrictive modes).
+	find "$stage" -type d -exec chmod 755 {} +
+	find "$stage" -type f -exec chmod 644 {} +
+	[ -f "$stage/usr/local/bin/dhb-welcome" ] && chmod 755 "$stage/usr/local/bin/dhb-welcome"
+	# Conffiles: everything under etc/ is a conffile by policy for dpkg-deb
+	# only if listed; generate the list.
+	(cd "$stage" && find etc -type f 2>/dev/null | sed 's|^|/|' > DEBIAN/conffiles) || true
+	[ -s "$stage/DEBIAN/conffiles" ] || rm -f "$stage/DEBIAN/conffiles"
+	dpkg-deb --root-owner-group --build "$stage" "$out/${pkg}_${version}_all.deb" >/dev/null
+	echo "built $out/${pkg}_${version}_all.deb"
+	rm -rf "$stage"
+done
+echo "dhb packages: PASS"

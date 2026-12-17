@@ -10,5 +10,5 @@ Package: dhb-branding
 Architecture: all
 Depends: ${misc:Depends}, plymouth, sddm-theme-breeze
 Description: DHB-OS visual identity
-Falcon logo, wallpapers, SDDM/Calamares/Plymouth theme assets.
+ Falcon logo, wallpapers, SDDM/Calamares/Plymouth theme assets.
  Graphite/silver/deep-red, no slogan.

@@ -10,5 +10,5 @@ Package: dhb-defaults
 Architecture: all
 Depends: ${misc:Depends}, plasma-workspace
 Description: DHB-OS system defaults
-KDE defaults (dark, fonts, cursor), os-release identity,
+ KDE defaults (dark, fonts, cursor), os-release identity,
  security-update policy. Defaults, not locks: user settings win.

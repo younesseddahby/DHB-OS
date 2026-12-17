@@ -3,7 +3,10 @@
 The anti-repack step: `dhb-welcome`, `dhb-defaults`, `dhb-branding`
 (and later `dhb-archive-keyring`) as real Debian packages, updated
 through apt between ISO releases. Skeletons in `packaging/`.
-Nothing here is built, signed, or hosted yet (2026-12-17).
+Built locally 2026-12-17: all three .debs build via
+`scripts/build-dhb-packages.sh` (dpkg-deb, no debhelper needed),
+install + remove cleanly in a fake root. Not signed, not hosted,
+not in the ISO yet — VM install proof still required.
 
 ## How it will work
 
@@ -32,7 +35,8 @@ Nothing here is built, signed, or hosted yet (2026-12-17).
 
 ## Honest status / next proof
 
-- [ ] Build one .deb (dhb-welcome) in CI, install/remove in VM
+- [x] Build all three .debs locally, install/remove in fake root (2026-12-17)
+- [ ] Build in CI (snippet in CI-VERIFY-SNIPPET.md), install/remove in VM
 - [ ] Generate archive key, dhb-archive-keyring package
 - [ ] Static repo hosted, signed Release verified by apt in VM
 - [ ] ISO ships dhb-* from repo instead of includes

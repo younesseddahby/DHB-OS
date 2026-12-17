@@ -1,2 +1,4 @@
 config/includes.chroot/usr/local/bin/dhb-welcome usr/local/bin/
 welcome/bundles.json usr/share/dhb-welcome/
+config/includes.chroot/usr/share/applications/dhb-welcome.desktop usr/share/applications/
+config/includes.chroot/etc/skel/.config/autostart/dhb-welcome.desktop etc/skel/.config/autostart/

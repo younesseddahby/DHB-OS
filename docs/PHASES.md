@@ -175,3 +175,19 @@ No gate claimed. Prepared while the Phase 1 gate waits on download:
 - EN/AR audit (`docs/EN-AR.md`): Arabic fonts already via
   fonts-noto-core; `hunspell-ar` added to core (122 core, 9 live).
 - Offline bundles design (`docs/OFFLINE-BUNDLES.md`), design only.
+
+## Prep batch 2026-12-17 (dhb packages proven building)
+
+Youness: forget ISO download for now, proceed, he will try both ISO
+versions later. No ISO/VM/hardware gate claimed.
+
+- dhb-welcome, dhb-defaults, dhb-branding .debs build locally via
+  `scripts/build-dhb-packages.sh` (dpkg-deb, no debhelper), install +
+  remove cleanly in a fake root; dhb-welcome executable, 21 wallpapers
+  in dhb-branding. Not signed/hosted/in ISO yet.
+- `scripts/vm-gate-check.sh`: run inside installed VM, PASS/FAIL +
+  RAM/size/package count, paste output back.
+- `scripts/bundle-test.sh`: per-bundle install/binary/remove in a VM
+  snapshot.
+- CI package-build workflow snippet in docs/CI-VERIFY-SNIPPET.md
+  (Youness adds it; Muse cannot push workflows).

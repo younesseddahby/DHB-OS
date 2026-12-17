@@ -10,5 +10,5 @@ Package: dhb-welcome
 Architecture: all
 Depends: ${misc:Depends}, kdialog, flatpak
 Description: First-boot bundle picker for DHB-OS
-Opt-in software bundles at first boot. Nothing pre-checked;
+ Opt-in software bundles at first boot. Nothing pre-checked;
  skipping leaves a clean system.

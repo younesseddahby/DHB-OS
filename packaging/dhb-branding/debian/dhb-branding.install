@@ -1,3 +1,7 @@
 config/includes.chroot/usr/share/wallpapers/dhb/*.jpg usr/share/wallpapers/dhb/
 branding/falcon-logo.png usr/share/dhb-branding/
 branding/falcon-mark-transparent.png usr/share/dhb-branding/
+config/includes.chroot/usr/share/plymouth/themes/dhb/dhb.plymouth usr/share/plymouth/themes/dhb/
+config/includes.chroot/usr/share/plymouth/themes/dhb/dhb.script usr/share/plymouth/themes/dhb/
+config/includes.chroot/usr/share/sddm/themes/breeze/theme.conf.user usr/share/sddm/themes/breeze/
+config/includes.chroot/etc/sddm.conf.d/dhb.conf etc/sddm.conf.d/
