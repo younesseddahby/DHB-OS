@@ -1,0 +1,3 @@
+config/includes.chroot/etc/xdg/kdeglobals etc/xdg/
+config/includes.chroot/etc/xdg/kcminputrc etc/xdg/
+config/includes.chroot/etc/xdg/kscreenlockerrc etc/xdg/

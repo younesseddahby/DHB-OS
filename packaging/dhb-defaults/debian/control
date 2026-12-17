@@ -1,0 +1,14 @@
+Source: dhb-defaults
+Section: misc
+Priority: optional
+Maintainer: Youness Eddahby <y.eddahby@edu.umi.ac.ma>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://github.com/younesseddahby/DHB-OS
+
+Package: dhb-defaults
+Architecture: all
+Depends: ${misc:Depends}, plasma-workspace
+Description: DHB-OS system defaults
+KDE defaults (dark, fonts, cursor), os-release identity,
+ security-update policy. Defaults, not locks: user settings win.

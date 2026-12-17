@@ -1,0 +1,14 @@
+Source: dhb-branding
+Section: misc
+Priority: optional
+Maintainer: Youness Eddahby <y.eddahby@edu.umi.ac.ma>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://github.com/younesseddahby/DHB-OS
+
+Package: dhb-branding
+Architecture: all
+Depends: ${misc:Depends}, plymouth, sddm-theme-breeze
+Description: DHB-OS visual identity
+Falcon logo, wallpapers, SDDM/Calamares/Plymouth theme assets.
+ Graphite/silver/deep-red, no slogan.

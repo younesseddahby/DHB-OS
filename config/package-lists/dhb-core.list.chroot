@@ -141,6 +141,8 @@ libpam-kwallet5
 # Spellcheck that actually works in Kate/Firefox
 sonnet6-plugins
 hunspell-en-us
+# Arabic spellcheck parity (EN/AR first-class, 2026-12-17)
+hunspell-ar
 
 # Dolphin thumbnails: video, images, SVG
 ffmpegthumbs

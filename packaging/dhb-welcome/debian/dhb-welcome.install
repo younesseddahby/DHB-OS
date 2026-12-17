@@ -1,0 +1,2 @@
+config/includes.chroot/usr/local/bin/dhb-welcome usr/local/bin/
+welcome/bundles.json usr/share/dhb-welcome/

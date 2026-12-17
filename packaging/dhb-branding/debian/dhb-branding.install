@@ -1,0 +1,3 @@
+config/includes.chroot/usr/share/wallpapers/dhb/*.jpg usr/share/wallpapers/dhb/
+branding/falcon-logo.png usr/share/dhb-branding/
+branding/falcon-mark-transparent.png usr/share/dhb-branding/

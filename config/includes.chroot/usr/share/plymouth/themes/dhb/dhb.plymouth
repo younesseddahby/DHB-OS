@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=DHB-OS Falcon
+Description=Silver falcon on graphite. Prepared 2026-12-17, NOT enabled by default until VM-proven.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dhb
+ScriptFile=/usr/share/plymouth/themes/dhb/dhb.script

@@ -164,3 +164,14 @@ Goal: other people can download, verify, install, update, report bugs.
 
 Gate: a stranger can go from website to installed desktop using only the
 published instructions, on a machine we have never seen.
+
+## Prep batch 2026-12-17 (ISO built in CI, download postponed — slow net)
+
+No gate claimed. Prepared while the Phase 1 gate waits on download:
+- dhb-* package skeletons in `packaging/` + `docs/PACKAGE-REPO.md`
+  (anti-repack layer; not built/tested yet).
+- Plymouth falcon theme files prepared, disabled until VM-proven
+  (`docs/PLYMOUTH.md`); hook still selects spinner.
+- EN/AR audit (`docs/EN-AR.md`): Arabic fonts already via
+  fonts-noto-core; `hunspell-ar` added to core (122 core, 9 live).
+- Offline bundles design (`docs/OFFLINE-BUNDLES.md`), design only.

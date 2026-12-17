@@ -78,7 +78,7 @@ for required in ("plasma-desktop", "plasma-workspace", "kwin-wayland",
                  # Phase 4/5 prep: LUKS, Secure Boot, root-fs tools, AMD GPU
                  "cryptsetup", "cryptsetup-initramfs",
                  "grub-efi-amd64-signed", "btrfs-progs", "lvm2",
-                 "xfsprogs", "firmware-amd-graphics"):
+                 "xfsprogs", "firmware-amd-graphics", "hunspell-ar"):
     if required not in core:
         sys.exit(f"CHECK FAILED: core package missing: {required}")
 for required in ("live-boot", "live-config", "live-config-systemd",
@@ -166,7 +166,7 @@ else
 		libpam-kwallet5 desktop-file-utils p11-kit kinfocenter \
 		firmware-intel-graphics firmware-mediatek cryptsetup \
 		cryptsetup-initramfs grub-efi-amd64-signed btrfs-progs lvm2 \
-		xfsprogs firmware-amd-graphics; do
+		xfsprogs firmware-amd-graphics hunspell-ar; do
 		grep -qx "$pkg" "$tmpdir/core" || fail "core package missing: $pkg"
 	done
 	for pkg in live-boot live-config live-config-systemd user-setup calamares calamares-settings-debian squashfs-tools live-tools uuid-runtime; do
