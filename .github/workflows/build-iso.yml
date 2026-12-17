@@ -39,13 +39,19 @@ jobs:
           apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso \
             isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin \
-            mtools dosfstools ca-certificates
+            mtools dosfstools ca-certificates python3
 
       - name: Scaffold check
         run: sh scripts/check.sh
 
       - name: Build ISO
         run: sh build.sh
+
+      - name: Verify ISO contents
+        run: |
+          iso=$(ls ./*.iso | head -1)
+          echo "Verifying $iso"
+          sh scripts/verify-iso.sh "$iso"
 
       - name: ISO info and checksum
         run: |
