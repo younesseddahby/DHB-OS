@@ -1,0 +1,149 @@
+# DHB-OS phases — revised 2026-12-17
+
+Written after the first boot test. The ISO booted to the Plasma login
+screen, but the live session had no user account: `user-setup` was missing
+because live-config only Recommends it and the build disables recommends.
+One missing package wasted a 1.6 GB download. These phases exist so that
+never happens again: **batch changes per phase, verify in CI before any
+download, one download per phase gate.**
+
+## Rules for every phase
+
+1. **No download without CI proof.** Before Youness downloads an ISO, CI
+   must verify the image contents (see Phase 0 gates). A green build alone
+   is not proof.
+2. **Recommends are decisions.** `--apt-recommends false` stays (it is why
+   the ISO is 1.6 GB), so every package whose Recommends matter must be
+   audited and the needed ones named explicitly in the package lists.
+3. **Critical-package manifest.** `scripts/check.sh` and CI assert the
+   packages the system cannot function without (live user creation,
+   display manager, installer, bootloader, network, audio). If one is
+   missing from the built image, the build fails in CI, not on a laptop.
+4. **Gate before next phase.** A phase is done only when its gate evidence
+   exists (screenshot, log, measurement). No stacking new work on an
+   unproven base.
+5. **His screen is ground truth.** Claims match what was actually seen in
+   the VM or on hardware, never what the config intended.
+
+## Phase 0 — Audit and CI gates (no download)
+
+Goal: make the build prove itself.
+
+- [ ] Audit every core/live package's Recommends; record keep/drop
+      decisions in `docs/PACKAGE-POLICY.md`. Known gaps from the
+      2026-12-17 image audit: `upower` (battery/power), `xdg-user-dirs`
+      (home folders), `xdg-utils` (open links/files), `kwalletd6` +
+      `libpam-kwallet6` (credential storage), `wireless-regdb`,
+      `hunspell-en-us`, `ffmpegthumbs` (video thumbnails),
+      `btrfs-progs` / `lvm2` / `xfsprogs` (installer filesystem support).
+      Each gets an explicit keep or drop, with reason.
+- [ ] CI step: unpack the ISO listing and assert EFI + BIOS boot entries
+      exist (`EFI/BOOT/BOOTX64.EFI`, isolinux), volume label, kernel and
+      initrd present.
+- [ ] CI step: read the squashfs package list (`var/lib/dpkg/status`)
+      and assert the critical-package manifest is installed, including
+      `user-setup`, `live-config`, `sddm`, `calamares`, `grub-efi-amd64`,
+      `shim-signed`, `network-manager`, `pipewire`.
+- [ ] CI smoke boot: QEMU headless boot of the ISO in the runner, wait
+      for the graphical target / SDDM, capture a screenshot artifact.
+      If KVM is unavailable in the runner, boot with TCG and a timeout,
+      or fall back to the content assertions above — but record which.
+- [ ] `scripts/check.sh` grows the same manifest checks for the source
+      lists, so a missing critical package fails before a build starts.
+
+Gate: a deliberately broken package list fails CI. The fixed list passes
+with boot entries and manifest verified in the image.
+
+## Phase 1 — Complete core, proven live + install (one download)
+
+Goal: the first ISO that fully works, downloaded once.
+
+- [ ] Apply the Phase 0 keep decisions to the package lists.
+- [ ] Live session: autologin to Plasma desktop, no password screen,
+      installer launchable from the desktop, network and audio up.
+- [ ] Install in a UEFI VM: Calamares completes, reboot into the
+      installed system, login with the created user, Welcome appears once.
+- [ ] Verify installed system has no live leftovers: no `dhb` live user,
+      no live packages, no autologin unless chosen in the installer.
+- [ ] Measure and record: ISO size, idle RAM, installed size, package
+      count, boot time to desktop.
+
+Gate: Youness's VM screenshots of live desktop + installed desktop +
+Welcome, with measurements recorded in `docs/PLAN.md`.
+
+## Phase 2 — Identity and defaults
+
+Goal: it stops looking like stock Debian KDE. Branding direction is
+parked until Youness picks a mark (serious, premium, meaningful, no AI
+colors, no Tifinagh symbolism); this phase starts from his pick, not from
+new guesses.
+
+- [ ] Logo/wordmark assets (SVG + PNG sizes), wallpaper, Plymouth theme,
+      SDDM theme, Calamares branding and slideshow — one system.
+- [ ] KDE defaults: panel layout, launcher, shortcuts, dark/light,
+      fonts, cursor, window behavior — shipped as defaults, not locks.
+- [ ] Hostname, os-release, About page (kinfocenter) say DHB-OS.
+- [ ] French and Arabic: installer languages, locale packs, keyboard
+      layouts, Arabic font coverage verified on screen.
+
+Gate: screenshots of boot, login, desktop, installer in EN/FR/AR.
+
+## Phase 3 — Welcome and bundles
+
+Goal: "install only what you need" becomes the product.
+
+- [ ] Welcome as a proper GUI reading `welcome/bundles.json`: bundle
+      sizes before install, progress, failure handling, skip = clean.
+- [ ] Flathub remote configured in Discover out of the box.
+- [ ] Every bundle tested end to end in a VM snapshot: install, launch
+      the apps, remove, system still clean. Gaming bundle includes the
+      i386/Steam path; communication includes Telegram Flatpak.
+- [ ] Bundle definitions versioned; adding a bundle is a data change,
+      not a code change.
+
+Gate: per-bundle pass/fail table from VM tests.
+
+## Phase 4 — Installer hardening
+
+Goal: installing cannot eat someone's disk or strand them.
+
+- [ ] Test matrix in VMs: UEFI, BIOS, Secure Boot on, dual-boot with an
+      existing OS (os-prober), encrypted install (LUKS), btrfs and ext4,
+      manual partitioning, no-network install.
+- [ ] Failure behavior: installer errors leave the disk untouched or
+      recoverable; logs saved where a bug report can attach them.
+- [ ] Post-install checklist automated where possible: bootloader entry,
+      fstab, machine-id, network, updates configured.
+
+Gate: matrix results recorded; every failure either fixed or documented
+as a known limitation before any public release.
+
+## Phase 5 — Real hardware
+
+Goal: leave the VM. Spare/old laptops first, never the main machine.
+
+- [ ] Live USB boot on real hardware: Wi-Fi, Bluetooth, audio, camera,
+      suspend/resume, brightness, function keys, battery reporting.
+- [ ] Firmware coverage check (Intel, AMD, Realtek, Broadcom) and the
+      NVIDIA driver path documented and tested.
+- [ ] Power defaults: power-profiles-daemon behavior, idle drain sanity.
+- [ ] Install on a spare disk and daily-drive it for a week.
+
+Gate: hardware report per machine; blockers fixed or listed honestly.
+
+## Phase 6 — Release engineering, v1.0
+
+Goal: other people can download, verify, install, update, report bugs.
+
+- [ ] Versioning and release cadence tied to Debian point releases.
+- [ ] GitHub Releases with signed checksums (not expiring artifacts),
+      release notes, known limitations.
+- [ ] Update policy written down: security updates automatic, feature
+      updates user-controlled, how a new ISO relates to installed systems.
+- [ ] Website: what DHB-OS is, screenshots, honest requirements,
+      download + verification instructions.
+- [ ] Bug-report template that asks for the installer log and hardware.
+- [ ] Name/trademark sanity check before going public.
+
+Gate: a stranger can go from website to installed desktop using only the
+published instructions, on a machine we have never seen.

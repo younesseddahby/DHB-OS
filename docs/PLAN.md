@@ -24,11 +24,19 @@ restart.
       because the automation token cannot push workflow files)
 - [x] First ISO build — GitHub Actions, 2026-12-15, artifact
       `dhb-os-0.1-iso` (ISO + SHA256 + package list, 14-day retention)
-- [ ] Download the artifact and record ISO size / package count
-- [ ] Boot the ISO in a VM (UEFI), live session reaches Plasma desktop
+- [x] Download the artifact and record ISO size (1.6 GB) / package count
+      (1,224 in the local build)
+- [x] Boot the ISO in a VM (UEFI) — reached the SDDM login screen,
+      Plasma Wayland session, 2026-12-17
+- [x] Fix whatever the first build/boot breaks: live session had no user
+      account (`user-setup` dropped with recommends off); fixed in
+      `acf66da`, needs a rebuilt ISO to verify
+- [ ] Live session reaches Plasma desktop (autologin) on the rebuilt ISO
 - [ ] Install from the live session into a VM disk, reboot into installed system
-- [ ] Measure: ISO size, idle RAM, installed size, package count
-- [ ] Fix whatever the first build/boot breaks
+- [ ] Measure: idle RAM, installed size
+
+Revised phase plan (audit + CI gates before any further download):
+`docs/PHASES.md`.
 
 ### v0.2 — Identity
 
