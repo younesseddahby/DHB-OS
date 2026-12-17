@@ -66,7 +66,7 @@ for required in ("plasma-desktop", "sddm", "dolphin", "firefox-esr",
                  "plasma-discover", "network-manager", "pipewire"):
     if required not in core:
         sys.exit(f"CHECK FAILED: core package missing: {required}")
-for required in ("live-boot", "live-config", "calamares"):
+for required in ("live-boot", "live-config", "user-setup", "calamares"):
     if required not in live:
         sys.exit(f"CHECK FAILED: live package missing: {required}")
 
