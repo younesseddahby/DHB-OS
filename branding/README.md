@@ -1,0 +1,26 @@
+# Branding assets
+
+Locked falcon identity, 2026-12-17. See ../docs/BRANDING.md.
+PNGs are local-only until a normal git push (snapshot-push is UTF-8 only).
+
+## SHA-256
+
+```
+3cbc76b8af796fecf60e4ae081ced9015cdf70bbe436e176c4a78fdecbf06975  falcon-logo.png
+5661262b6580c63c2294707ca2cd5ee9fb205b932c6986f31aa26fa99274dc25  falcon-mark-transparent.png
+e8ac62114aca6c4c0e8bd36e808e566cad5bcc30c60bd391de70d3b9c37d5504  identity-sheet.png
+b196f260c4bd2b550fefaf307aae310b8dfaf0b03989ad9fb19173ab3a9b6fa3  mock-desktop-v2.png
+f814bd9aa1112552297925bb871b3a04f97de246f60bf48e6e3b46ce6d8b07eb  mock-login-v2.png
+ef4a790a3755d5da72b108144e8ac246e6bdc6bfba7b2e748c509c625598ee68  wallpapers/wallpaper-atlas-clean.png
+00f6a3d488aa94aa53c748ebc8907f21c946b6401c1708986475bf54e4f86555  wallpapers/wallpaper-atlas-falcon.png
+bb32192903aefe926e6897821f8fe0ffc89721339fb4f36c25dd660bdf3782cf  wallpapers/wallpaper-atlas.png
+950a8472e80e6cc3fad68d9f50665ec707509ad3c98d6843a3013a8b596527c0  wallpapers/wallpaper-desert-clean.png
+14e69105e37df7ef9b39a2f8f4a8105d5f9ab05527aace9171618ff6d17b5179  wallpapers/wallpaper-desert.png
+ab7389b9a53700e340400787b6350c36b02711d02af0127353471e0966b58d5a  wallpapers/wallpaper-graphite-lines.png
+815ec516574c0cb737d7c5ee7ab60897ffbd4be816225bcd6f3744b6f2d5b58b  wallpapers/wallpaper-graphite.png
+0c736599f019f11a4242893a29fcadce9c0d6003a6a942f3e273747057525c55  wallpapers/wallpaper-green-layers.png
+907a4e9ddb1a94cf1fa23b9bdee66a93a3366c0bf8c24f545f88499b669003f7  wallpapers/wallpaper-green-night.png
+84f3cb3c60526cbaf867df14ab6e35c7f9ca4e9a032e474a73533e5b82a791de  wallpapers/wallpaper-light-falcon.png
+c60836f145892820759dcdbadd2093bda8c787f76c9001dcc29227dc55ce5948  wallpapers/wallpaper-light.png
+6dbef0819aafcda566af1a5f563c3c227fae2c47711142cac3001545e102988b  wallpapers/wallpaper-night.png
+```

@@ -60,3 +60,83 @@ Before adding any package, answer in the commit message:
 3. What happens if we leave it out — can the user add it in one click later?
 
 If the answer to 3 is "yes, easily", leave it out.
+
+## Recommends audit — Phase 0, 2026-12-17
+
+Method: Debian trixie package indexes (main/contrib/non-free/
+non-free-firmware, amd64) vs the 1,217 packages actually installed in the
+local build's squashfs (`var/lib/dpkg/status`). Every Recommends of every
+core/live package was checked; 79 recommended packages are absent from
+the image because `--apt-recommends false` dropped them. Each one is
+decided below. **Decisions only — package lists change in Phase 1**, in
+one batch, then one CI build, then one download.
+
+### Keep — add explicitly in Phase 1 (core)
+
+| Package | Why |
+|---|---|
+| `upower` | Battery/power reporting; powerdevil without it is blind |
+| `xdg-user-dirs` | Standard home folders (Documents, Downloads, …) |
+| `xdg-utils` | Open links/files with default apps (`xdg-open`) |
+| `wireless-regdb` | Wi-Fi regulatory database; 39 KB, correctness |
+| `libspa-0.2-bluetooth` | Bluetooth audio through PipeWire — silently broken without it |
+| `dnsmasq-base` | NetworkManager hotspot/sharing |
+| `xdg-desktop-portal-gtk` | File dialogs for GTK apps via portal |
+| `breeze-gtk-theme`, `kde-config-gtk-style` | GTK apps match Breeze instead of looking foreign |
+| `kde-config-sddm`, `kde-config-screenlocker` | Login/lock settings pages in System Settings |
+| `kinfocenter` | About page; Phase 2 needs it to say DHB-OS |
+| `kmenuedit` | Launcher menu editing users expect |
+| `libpam-kwallet5` | Unlock KWallet at login (`kwallet6` daemon already arrives as a dependency; there is no `kwalletd6`/`libpam-kwallet6` in trixie — checked) |
+| `sonnet6-plugins`, `hunspell-en-us` | Spellcheck in Kate/Firefox actually works |
+| `ffmpegthumbs`, `kdegraphics-thumbnailers`, `qt6-image-formats-plugins`, `kimageformat6-plugins`, `librsvg2-common` | Dolphin thumbnails for video/images/SVG |
+| `7zip`, `zip`, `bzip2` | Ark must open/create the common archive formats |
+| `desktop-file-utils`, `p11-kit` | Flatpak/desktop integration plumbing, tiny |
+| `kde-config-updates`, `apt-config-icons-large` (+hidpi variants) | Discover update settings/icons, tiny |
+| `libcanberra-pulse`, `qml-module-gsettings1.0` | Plasma audio feedback/settings glue, tiny |
+| `qt6-virtualkeyboard-plugin` | On-screen keyboard at login (accessibility) |
+| `xwaylandvideobridge` | Screen sharing for XWayland apps |
+| `ksshaskpass` | SSH passphrase prompt in the desktop session |
+| `fonts-noto-ui-core` | UI font coverage without the 334 MB `fonts-noto-extra` |
+| `firmware-intel-graphics`, `firmware-intel-misc`, `firmware-mediatek`, `firmware-ath9k-htc`, `firmware-carl9170` | Split firmware packages in trixie; Intel graphics + MediaTek Wi-Fi are common hardware that must just work |
+
+### Keep — add explicitly in Phase 1 (live/installer only)
+
+| Package | Why |
+|---|---|
+| `btrfs-progs`, `lvm2`, `xfsprogs` | Calamares must offer btrfs/LVM/XFS installs |
+| `squashfs-tools` | Calamares unpack tooling |
+| `live-tools`, `uuid-runtime` | live-boot/live-config helpers in the live session |
+
+These join the live list and the Calamares removal list, never the core.
+
+### Drop — decided, with reason
+
+- Docs: `dolphin-doc`, `plasma-desktop-doc`, `plasma-workspace-doc`,
+  `live-boot-doc`, `live-config-doc`, `khelpcenter` — help text is online;
+  ISO size matters more.
+- Font/input bulk: `fonts-noto-cjk` (91 MB), `fonts-noto-cjk-extra`
+  (215 MB), `fonts-noto-extra` (334 MB), `fonts-noto-ui-extra` (72 MB),
+  `fonts-noto-unhinted`, `fonts-hack`, `ibus-data` (134 MB) — language
+  packs are a Phase 2 locale decision, not silent bulk.
+- `firmware-nvidia-graphics` (65 MB) — NVIDIA path is a Phase 5 decision,
+  tested on hardware, not preinstalled blind.
+- Plasma extras: `plasma-vault`, `plasma-firewall`, `plasma-disks`,
+  `plasma-thunderbolt` + `bolt`, `plasma-welcome`,
+  `plasma-browser-integration`, `plasma5-integration`, `kgamma`,
+  `kwrited`, `dolphin-plugins`, `kdenetwork-filesharing` — nice-to-have,
+  none pass the core test; Welcome bundles can offer them later.
+- `modemmanager`, `ppp` — mobile broadband; bundle territory.
+- `network-manager-l10n` — localization comes with Phase 2 language work.
+- `unar` — `7zip` covers its formats. `packagekit-tools` — CLI extras.
+  `kde-style-breeze-qt5` — Qt5 styling for a Qt6 desktop.
+  `libkf6kcmutils-bin` — settings-module helper, nothing user-facing breaks.
+- False positives, no action: `default-dbus-system-bus` is virtual and
+  satisfied by installed `dbus-daemon`; `fwupd-signed` and
+  `software-properties-qt` do not exist as installable trixie packages.
+
+### Already correct
+
+`user-setup` (the 2026-12-17 live-login failure) is now explicit in the
+live list and asserted by `scripts/check.sh` and `scripts/verify-iso.sh`
+in both the python and sh-fallback paths. That class of mistake now
+fails CI before a download, not on a laptop after one.

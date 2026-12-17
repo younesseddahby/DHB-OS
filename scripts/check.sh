@@ -19,7 +19,8 @@ for f in \
 	config/includes.chroot/etc/calamares/settings.conf \
 	config/includes.chroot/etc/calamares/branding/dhb/branding.desc \
 	config/includes.chroot/usr/local/bin/dhb-welcome \
-	welcome/bundles.json docs/PLAN.md docs/PACKAGE-POLICY.md; do
+	welcome/bundles.json docs/PLAN.md docs/PACKAGE-POLICY.md \
+	docs/BRANDING.md docs/PHASES.md scripts/verify-iso.sh; do
 	[ -f "$f" ] || fail "missing file: $f"
 done
 
@@ -27,6 +28,7 @@ done
 sh -n build.sh
 sh -n auto/config
 sh -n scripts/check.sh
+sh -n scripts/verify-iso.sh
 sh -n config/hooks/normal/0100-dhb-defaults.hook.chroot
 bash -n config/includes.chroot/usr/local/bin/dhb-welcome
 
@@ -62,11 +64,16 @@ if overlap:
     sys.exit(f"CHECK FAILED: live packages also in core: {sorted(overlap)}")
 if any("snap" in name for name in core + live):
     sys.exit("CHECK FAILED: Snap must never ship in DHB-OS")
-for required in ("plasma-desktop", "sddm", "dolphin", "firefox-esr",
-                 "plasma-discover", "network-manager", "pipewire"):
+for required in ("plasma-desktop", "plasma-workspace", "kwin-wayland",
+                 "sddm", "systemsettings", "dolphin", "konsole", "kate",
+                 "firefox-esr", "plasma-discover", "flatpak",
+                 "network-manager", "wpasupplicant", "bluez",
+                 "pipewire", "pipewire-pulse", "wireplumber",
+                 "grub-efi-amd64", "shim-signed", "sudo", "locales"):
     if required not in core:
         sys.exit(f"CHECK FAILED: core package missing: {required}")
-for required in ("live-boot", "live-config", "user-setup", "calamares"):
+for required in ("live-boot", "live-config", "live-config-systemd",
+                 "user-setup", "calamares", "calamares-settings-debian"):
     if required not in live:
         sys.exit(f"CHECK FAILED: live package missing: {required}")
 
@@ -130,11 +137,14 @@ else
 	if grep -qi snap "$tmpdir/core" "$tmpdir/live"; then
 		fail "Snap must never ship in DHB-OS"
 	fi
-	for pkg in plasma-desktop sddm dolphin firefox-esr plasma-discover \
-		network-manager pipewire; do
+	for pkg in plasma-desktop plasma-workspace kwin-wayland sddm \
+		systemsettings dolphin konsole kate firefox-esr \
+		plasma-discover flatpak network-manager wpasupplicant bluez \
+		pipewire pipewire-pulse wireplumber grub-efi-amd64 \
+		shim-signed sudo locales; do
 		grep -qx "$pkg" "$tmpdir/core" || fail "core package missing: $pkg"
 	done
-	for pkg in live-boot live-config calamares; do
+	for pkg in live-boot live-config live-config-systemd user-setup calamares calamares-settings-debian; do
 		grep -qx "$pkg" "$tmpdir/live" || fail "live package missing: $pkg"
 	done
 	grep -o '"id": *"[^"]*"' welcome/bundles.json | cut -d'"' -f4 \

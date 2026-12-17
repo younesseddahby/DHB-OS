@@ -29,27 +29,32 @@ download, one download per phase gate.**
 
 Goal: make the build prove itself.
 
-- [ ] Audit every core/live package's Recommends; record keep/drop
-      decisions in `docs/PACKAGE-POLICY.md`. Known gaps from the
-      2026-12-17 image audit: `upower` (battery/power), `xdg-user-dirs`
-      (home folders), `xdg-utils` (open links/files), `kwalletd6` +
-      `libpam-kwallet6` (credential storage), `wireless-regdb`,
-      `hunspell-en-us`, `ffmpegthumbs` (video thumbnails),
-      `btrfs-progs` / `lvm2` / `xfsprogs` (installer filesystem support).
-      Each gets an explicit keep or drop, with reason.
-- [ ] CI step: unpack the ISO listing and assert EFI + BIOS boot entries
-      exist (`EFI/BOOT/BOOTX64.EFI`, isolinux), volume label, kernel and
-      initrd present.
-- [ ] CI step: read the squashfs package list (`var/lib/dpkg/status`)
-      and assert the critical-package manifest is installed, including
-      `user-setup`, `live-config`, `sddm`, `calamares`, `grub-efi-amd64`,
-      `shim-signed`, `network-manager`, `pipewire`.
+- [x] Audit every core/live package's Recommends; record keep/drop
+      decisions in `docs/PACKAGE-POLICY.md`. Done 2026-12-17: trixie
+      indexes vs the 1,217 installed packages, 79 absent Recommends
+      each decided keep/drop with reason (incl. `kwallet6` already
+      present as a dependency; no `kwalletd6` exists in trixie).
+      Package lists themselves change in Phase 1, one batch.
+- [x] `scripts/verify-iso.sh`: asserts EFI + BIOS boot entries
+      (`EFI/BOOT/BOOTX64.EFI`, isolinux), volume label, kernel/initrd,
+      and the critical-package manifest in the squashfs
+      `var/lib/dpkg/status` (incl. `user-setup`, `live-config`, `sddm`,
+      `calamares`, `grub-efi-amd64`, `shim-signed`, `network-manager`,
+      `pipewire`). Tested 2026-12-17 against the local BIOS-only ISO:
+      fails honestly on exactly the two known defects (no EFI entry,
+      no `user-setup`), passes everything else.
+- [ ] CI runs it: Youness adds the verify step to the workflow
+      (`docs/CI-VERIFY-SNIPPET.md`; Muse cannot push workflow files).
+      Until then the gate exists but CI does not enforce it.
 - [ ] CI smoke boot: QEMU headless boot of the ISO in the runner, wait
       for the graphical target / SDDM, capture a screenshot artifact.
       If KVM is unavailable in the runner, boot with TCG and a timeout,
       or fall back to the content assertions above — but record which.
-- [ ] `scripts/check.sh` grows the same manifest checks for the source
+- [x] `scripts/check.sh` grows the same manifest checks for the source
       lists, so a missing critical package fails before a build starts.
+      Done 2026-12-17 in both python and sh-fallback paths (fallback
+      previously missed `user-setup` — fixed). Proven: passes on the
+      real lists, fails on a copy with `user-setup` removed, both paths.
 
 Gate: a deliberately broken package list fails CI. The fixed list passes
 with boot entries and manifest verified in the image.
@@ -73,10 +78,11 @@ Welcome, with measurements recorded in `docs/PLAN.md`.
 
 ## Phase 2 — Identity and defaults
 
-Goal: it stops looking like stock Debian KDE. Branding direction is
-parked until Youness picks a mark (serious, premium, meaningful, no AI
-colors, no Tifinagh symbolism); this phase starts from his pick, not from
-new guesses.
+Goal: it stops looking like stock Debian KDE. The mark is locked
+(2026-12-17): minimized filled silver falcon head on graphite, deep-red
+eye, no slogan — see `docs/BRANDING.md` and `branding/`. This phase
+builds from that mark, not from new guesses. Note the branding PNGs are
+local-only until a normal git push (snapshot-push carries UTF-8 only).
 
 - [ ] Logo/wordmark assets (SVG + PNG sizes), wallpaper, Plymouth theme,
       SDDM theme, Calamares branding and slideshow — one system.
