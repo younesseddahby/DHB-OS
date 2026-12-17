@@ -49,7 +49,7 @@ Revised phase plan (audit + CI gates before any further download):
       `welcome/bundles.json`, with download sizes shown before installing
 - [ ] Sensible KDE defaults: panel layout, shortcuts, dark/light choice
 - [ ] Flathub remote configured out of the box in Discover
-- [ ] Language packs for French and Arabic in the installer/Welcome flow
+- [ ] English and Arabic first-class (no French focus) in the installer/Welcome flow
 
 ### v0.3 — Hardware reality
 

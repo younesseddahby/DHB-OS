@@ -38,4 +38,4 @@ nothing you didn't ask for — you add the rest.
 
 ## Screenshots needed (from real gate runs, not mocks)
 
-Desktop, login, installer, Welcome — EN first, FR/AR when proven.
+Desktop, login, installer, Welcome — EN and AR first-class, no French focus.

@@ -96,10 +96,10 @@ local-only until a normal git push (snapshot-push carries UTF-8 only).
       wallpaper, skel desktop wallpaper. Panel layout/shortcuts stay
       stock until gate screenshots.
 - [~] Hostname + os-release say DHB-OS in config/hook; About page proof on screen remains.
-- [ ] French and Arabic: installer languages, locale packs, keyboard
+- [ ] English and Arabic first-class, no French focus: installer languages, locale packs, keyboard
       layouts, Arabic font coverage verified on screen.
 
-Gate: screenshots of boot, login, desktop, installer in EN/FR/AR.
+Gate: screenshots of boot, login, desktop, installer in EN/AR.
 
 ## Phase 3 — Welcome and bundles
 
