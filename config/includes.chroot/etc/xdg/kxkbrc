@@ -1,0 +1,8 @@
+# DHB-OS keyboard defaults: US + Arabic layouts (EN/AR first-class),
+# switchable from the top-bar layout indicator. Default, not a lock:
+# System Settings > Keyboard changes it per user.
+[Layout]
+DisplayNames=US,AR
+LayoutList=us,ara
+Use=true
+VariantList=,

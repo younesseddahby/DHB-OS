@@ -1,0 +1,140 @@
+/* DHB-OS installer widget theme (Phase B, approved mock 2026-12-18).
+   Graphite pages for the widget modules (Welcome, Location,
+   Keyboard, Partitions, Users, Summary, Finished) so they sit
+   next to the QML sidebar/navigation without a light flash.
+   Locked colors: graphite #111214/#17181B, panel #1B1C20,
+   silver #C7C9CC, off-white #F4F4F5, muted #8A8D91,
+   deep red #A6192E (accent only). No slogan anywhere.
+   Honest limits: the partition bar and some module internals are
+   custom-painted in C++ and keep their own colors; combo-box
+   popups and message boxes follow this sheet only partly. */
+
+QWidget {
+    background-color: #17181B;
+    color: #F4F4F5;
+    font-family: "Noto Sans", "Noto Sans Arabic", sans-serif;
+}
+#mainApp, #viewManager, #viewManagerStack { background-color: #17181B; }
+#sidebarApp { background-color: #141518; color: #8A8D91; }
+
+QLabel { background-color: transparent; color: #F4F4F5; }
+QLabel:disabled { color: #55585E; }
+
+QPushButton {
+    background-color: #26272C;
+    color: #C7C9CC;
+    border: 1px solid #33343A;
+    border-radius: 8px;
+    padding: 8px 22px;
+}
+QPushButton:hover { background-color: #2E2F35; color: #F4F4F5; }
+QPushButton:pressed { background-color: #202126; }
+QPushButton:disabled { color: #55585E; background-color: #1B1C20; }
+QPushButton:default {
+    background-color: #A6192E;
+    color: #FFFFFF;
+    border: 1px solid #A6192E;
+    font-weight: bold;
+}
+QPushButton:default:hover { background-color: #B81E35; }
+QPushButton:default:disabled {
+    background-color: #26272C;
+    color: #55585E;
+    border: 1px solid #33343A;
+}
+
+QLineEdit, QComboBox, QSpinBox, QTextEdit, QPlainTextEdit {
+    background-color: #1B1C20;
+    color: #F4F4F5;
+    border: 1px solid #33343A;
+    border-radius: 8px;
+    padding: 7px 10px;
+    selection-background-color: #A6192E;
+    selection-color: #FFFFFF;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
+    border: 1px solid #A6192E;
+}
+QComboBox::drop-down { border: none; width: 22px; }
+QComboBox QAbstractItemView {
+    background-color: #1B1C20;
+    color: #C7C9CC;
+    border: 1px solid #33343A;
+    selection-background-color: #232429;
+    selection-color: #F4F4F5;
+    outline: none;
+}
+
+QListView, QTreeView, QTableView {
+    background-color: #1B1C20;
+    color: #C7C9CC;
+    border: 1px solid #26272C;
+    border-radius: 10px;
+    outline: none;
+}
+QListView::item, QTreeView::item {
+    padding: 9px 12px;
+    border-bottom: 1px solid #232429;
+}
+QListView::item:selected, QTreeView::item:selected {
+    background-color: #232429;
+    color: #F4F4F5;
+    border-left: 3px solid #A6192E;
+}
+QHeaderView::section {
+    background-color: #202126;
+    color: #8A8D91;
+    border: none;
+    padding: 6px 10px;
+}
+
+QCheckBox, QRadioButton { background-color: transparent; color: #C7C9CC; spacing: 9px; }
+QCheckBox::indicator, QRadioButton::indicator {
+    width: 18px; height: 18px;
+    border: 2px solid #3A3B41;
+    background-color: #1B1C20;
+}
+QRadioButton::indicator { border-radius: 10px; }
+QCheckBox::indicator { border-radius: 4px; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked {
+    background-color: #A6192E;
+    border-color: #A6192E;
+}
+
+QProgressBar {
+    background-color: #26272C;
+    border: none;
+    border-radius: 2px;
+    height: 4px;
+    text-align: center;
+    color: transparent;
+}
+QProgressBar::chunk { background-color: #A6192E; border-radius: 2px; }
+
+QScrollBar:vertical { background-color: #17181B; width: 10px; margin: 0; }
+QScrollBar::handle:vertical {
+    background-color: #33343A; border-radius: 5px; min-height: 30px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar:horizontal { background-color: #17181B; height: 10px; margin: 0; }
+QScrollBar::handle:horizontal {
+    background-color: #33343A; border-radius: 5px; min-width: 30px;
+}
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+
+QGroupBox {
+    border: 1px solid #26272C;
+    border-radius: 10px;
+    margin-top: 14px;
+    padding-top: 10px;
+    color: #C7C9CC;
+}
+QGroupBox::title { subcontrol-origin: margin; left: 12px; color: #8A8D91; }
+
+QToolTip {
+    background-color: #202126;
+    color: #F4F4F5;
+    border: 1px solid #33343A;
+    padding: 5px 8px;
+}
+QMessageBox { background-color: #1B1C20; }

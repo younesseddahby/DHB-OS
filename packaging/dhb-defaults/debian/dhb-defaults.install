@@ -8,5 +8,8 @@ config/includes.chroot/etc/default/grub.d/10-dhb.cfg etc/default/grub.d/
 config/includes.chroot/etc/skel/.config/baloofilerc etc/skel/.config/
 config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc etc/skel/.config/
 config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc etc/xdg/
+config/includes.chroot/etc/skel/.config/plasmashellrc etc/skel/.config/
+config/includes.chroot/etc/xdg/plasmashellrc etc/xdg/
+config/includes.chroot/etc/xdg/kxkbrc etc/xdg/
 config/includes.chroot/etc/skel/.config/autostart/dhb-wallpaper.desktop etc/skel/.config/autostart/
 config/includes.chroot/usr/local/bin/dhb-apply-wallpaper usr/local/bin/

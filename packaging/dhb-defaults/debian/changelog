@@ -1,3 +1,13 @@
+dhb-defaults (0.3.0-1) trixie; urgency=medium
+
+  * Phase B desktop layout (mockups v2 approved 2026-12-18):
+    appletsrc + plasmashellrc seeds (skel and /etc/xdg) for the
+    top bar + floating centered dock, graphite kdeglobals color
+    overrides, US/AR kxkbrc. Defaults, not locks; wallpaper
+    first-login guarantee unchanged.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 12:00:00 +0000
+
 dhb-defaults (0.2.0-1) trixie; urgency=medium
 
   * Phase A identity: GRUB distributor/theme via

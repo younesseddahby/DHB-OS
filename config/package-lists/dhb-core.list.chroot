@@ -41,6 +41,11 @@ kio-extras
 breeze
 breeze-icon-theme
 kde-style-breeze
+# Phase B top-bar tray: network-speed plasmoid (org.kde.plasma.netspeed)
+# ships only in plasma-widgets-addons (stock KDE addons, trixie 6.3.5).
+# Everything else in the tray is already covered above/below
+# (plasma-nm, plasma-pa, powerdevil, bluedevil, plasma-desktop/-workspace).
+plasma-widgets-addons
 fonts-noto
 fonts-noto-color-emoji
 plymouth

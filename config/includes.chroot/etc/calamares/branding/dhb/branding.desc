@@ -1,7 +1,23 @@
 ---
+# DHB-OS installer branding — Phase B (2026-12-18), per approved mock.
+# Locked identity: graphite #111214, silver #C7C9CC, off-white #F4F4F5,
+# deep red #A6192E, silver falcon, no slogan. EN/AR first-class.
+# Calamares 3.3.14 (Debian trixie): QML sidebar + navigation panels,
+# stylesheet.qss themes the widget pages, slideshowAPI 1.
 componentName: dhb
-welcomeStyleCalamares: true
-welcomeExpandingLogo: true
+# false = "Welcome to the DHB-OS installer." (not "Calamares installer")
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+
+windowExpanding: normal
+windowSize: 1100px,700px
+windowPlacement: center
+
+# QML panels: calamares-sidebar.qml / calamares-navigation.qml in
+# this directory. Sidebar width is capped by Calamares itself
+# (~190px), narrower than the mock — see docs/BRANDING.md deltas.
+sidebar: qml
+navigation: qml
 
 strings:
   productName: "DHB-OS"
@@ -20,11 +36,17 @@ strings:
 images:
   productLogo: "logo.png"
   productIcon: "logo.png"
+  productWelcome: "logo.png"
 
 slideshow: "show.qml"
+slideshowAPI: 1
 
+# Capitalized keys are the only ones Calamares 3.3 reads; the old
+# lowercase sidebar* keys were silently ignored (unknown-entry
+# warning). These are the widget-sidebar fallback colors; the QML
+# sidebar paints itself.
 style:
-  sidebarBackground: "#111214"
-  sidebarText: "#F4F4F5"
-  sidebarTextSelect: "#111214"
-  sidebarTextHighlight: "#A6192E"
+  SidebarBackground: "#141518"
+  SidebarText: "#8A8D91"
+  SidebarTextCurrent: "#F4F4F5"
+  SidebarBackgroundCurrent: "#202126"

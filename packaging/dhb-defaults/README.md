@@ -1,4 +1,4 @@
-# dhb-defaults — built locally, Phase A identity 2026-12-18
+# dhb-defaults — built locally, Phase B desktop layout 2026-12-18
 
 Source layout assumes building from the DHB-OS repo root so the
 `.install` paths resolve. Build (later, in CI — see
@@ -16,3 +16,14 @@ Phase A (2026-12-18): also ships GRUB distributor/theme selection
 desert-night wallpaper seed (skel + /etc/xdg) with the
 dhb-apply-wallpaper first-login guarantee. os-release moved to
 dhb-branding.
+
+Phase B (2026-12-18, mockups v2 approved): desktop layout defaults
+— appletsrc seed (skel + /etc/xdg, byte-identical) with slim top
+bar (falcon Kickoff, centered clock, tray: network speed,
+notifications, clipboard, volume, brightness, keyboard layout,
+WiFi, battery) and floating centered dock (falcon, Dolphin,
+Firefox ESR, Settings, Konsole, Discover), matching plasmashellrc
+panel geometry, graphite color overrides in kdeglobals, US/AR
+keyboard layouts in kxkbrc. All defaults, not locks. On-screen
+proof is still the Phase gate (VM screenshot); the wallpaper
+guarantee is unchanged.

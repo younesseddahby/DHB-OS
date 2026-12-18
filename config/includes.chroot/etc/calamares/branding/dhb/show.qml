@@ -1,89 +1,132 @@
 import QtQuick 2.15
 import calamares.slideshow 1.0
 
-// DHB-OS installer slideshow. Locked identity: graphite #111214,
-// silver #C7C9CC, off-white #F4F4F5, deep red #A6192E. No slogan.
+// DHB-OS installer slideshow (Phase B, approved mock 2026-12-18):
+// desert-night full-bleed, falcon + wordmark top-left, one short
+// line bottom-left, slide dots. No slogan. EN headline with an
+// Arabic line under it (EN/AR first-class).
+// The wallpaper is the shipped default already in the live image
+// (/usr/share/wallpapers/dhb/), not a second copy in branding;
+// the graphite rectangle behind it is the fallback if it is absent.
+// Calamares draws its own progress bar + status under the
+// slideshow (styled thin deep-red in stylesheet.qss); the mock's
+// integrated 42% bar cannot live inside slideshow QML.
 Presentation {
     id: presentation
 
-    Slide {
-        Rectangle {
+    // Shared full-bleed backdrop for every slide.
+    component Backdrop: Item {
+        anchors.fill: parent
+        Rectangle { anchors.fill: parent; color: "#111214" }
+        Image {
             anchors.fill: parent
-            color: "#111214"
-            Column {
-                anchors.centerIn: parent
-                spacing: 14
-                Image {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    source: "logo.png"
-                    width: 220
-                    height: 160
-                    fillMode: Image.PreserveAspectFit
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "D H B   O S"
-                    color: "#F4F4F5"
-                    font.pixelSize: 40
-                    font.bold: true
-                }
+            source: "file:///usr/share/wallpapers/dhb/wallpaper-desert-night.jpg"
+            fillMode: Image.PreserveAspectCrop
+            smooth: true
+        }
+        // Bottom shade so text stays readable (mock gradient).
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: parent.height * 0.45
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#000A0B0E" }
+                GradientStop { position: 1.0; color: "#C70A0B0E" }
+            }
+        }
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: 40
+            anchors.top: parent.top
+            anchors.topMargin: 30
+            spacing: 14
+            Image {
+                source: "logo.png"
+                width: 52
+                height: 40
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "DHB-OS"
+                color: "#F4F4F5"
+                font.pixelSize: 15
+                font.bold: true
+                font.letterSpacing: 5
             }
         }
     }
 
-    Slide {
-        Rectangle {
-            anchors.fill: parent
-            color: "#111214"
-            Column {
-                anchors.centerIn: parent
-                spacing: 12
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Only the essentials are installed."
-                    color: "#F4F4F5"
-                    font.pixelSize: 28
-                    font.bold: true
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "At first boot, DHB Welcome offers optional bundles.\nPick what you need, skip the rest."
-                    color: "#C7C9CC"
-                    font.pixelSize: 18
-                    horizontalAlignment: Text.AlignHCenter
-                }
+    component SlideText: Column {
+        property string headline: ""
+        property string subline: ""
+        property string arabic: ""
+        property int dotIndex: 0
+        anchors.left: parent.left
+        anchors.leftMargin: 40
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 44
+        spacing: 10
+        Text {
+            text: headline
+            color: "#F4F4F5"
+            font.pixelSize: 30
+            font.bold: true
+        }
+        Text {
+            text: subline
+            color: "#C7C9CC"
+            font.pixelSize: 15
+        }
+        Text {
+            text: arabic
+            color: "#C7C9CC"
+            font.pixelSize: 15
+        }
+        Item { width: 1; height: 8 }
+        Row {
+            spacing: 7
+            Repeater {
+                model: 3
                 Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 120
+                    width: 22
                     height: 3
-                    color: "#A6192E"
+                    radius: 1.5
+                    color: index === dotIndex ? "#F4F4F5" : "#66F4F4F5"
                 }
             }
         }
     }
 
     Slide {
-        Rectangle {
-            anchors.fill: parent
-            color: "#111214"
-            Column {
-                anchors.centerIn: parent
-                spacing: 12
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Security updates are automatic."
-                    color: "#F4F4F5"
-                    font.pixelSize: 28
-                    font.bold: true
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Everything else updates when you decide,\nfrom Discover."
-                    color: "#C7C9CC"
-                    font.pixelSize: 18
-                    horizontalAlignment: Text.AlignHCenter
-                }
-            }
+        Backdrop {}
+        SlideText {
+            dotIndex: 0
+            headline: "Only the essentials are installed."
+            subline: "Office, media and the rest wait in Welcome — you choose, nothing is forced."
+            arabic: "يُثبَّت الأساسي فقط، والباقي باختيارك."
+        }
+    }
+
+    Slide {
+        Backdrop {}
+        SlideText {
+            dotIndex: 1
+            headline: "Security updates are automatic."
+            subline: "Everything else updates when you decide, from Discover."
+            arabic: "تحديثات الأمان تلقائية، والباقي بقرارك."
+        }
+    }
+
+    Slide {
+        Backdrop {}
+        SlideText {
+            dotIndex: 2
+            headline: "English · العربية"
+            subline: "Arabic keyboard layout and right-to-left interface are fully supported."
+            arabic: "لوحة المفاتيح العربية والواجهة من اليمين إلى اليسار مدعومة بالكامل."
         }
     }
 

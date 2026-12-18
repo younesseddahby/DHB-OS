@@ -1,5 +1,6 @@
-# DHB-OS KDE defaults (Phase 2 prep). Files in /etc/xdg are defaults,
-# not locks: every user can change all of this in System Settings.
+# DHB-OS KDE defaults (Phase 2 prep, graphite colors Phase B).
+# Files in /etc/xdg are defaults, not locks: every user can change
+# all of this in System Settings.
 [KDE]
 LookAndFeelPackage=org.kde.breezedark.desktop
 widgetStyle=Breeze
@@ -16,3 +17,116 @@ menuFont=Noto Sans,10,-1,5,50,0,0,0,0,0
 
 [Icons]
 Theme=breeze-dark
+
+# Graphite identity (docs/BRANDING.md, mockups v2) layered over
+# Breeze Dark: graphite #111214, panel #1A1B1E, silver #C7C9CC,
+# off-white #F4F4F5, muted #8A8D91. Deep red #A6192E stays an
+# accent (falcon eye, negative text), never a theme/selection
+# color. kdeglobals values win per-key over the named scheme, so
+# panels (Complementary) and windows go graphite while the scheme
+# file itself stays stock Breeze Dark -- no custom scheme file to
+# go missing for existing users. Re-applying a scheme in Settings
+# replaces these, which is the user's right.
+[Colors:Complementary]
+BackgroundAlternate=26,27,30
+BackgroundNormal=17,18,20
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=199,201,204
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:Header]
+BackgroundAlternate=30,31,35
+BackgroundNormal=26,27,30
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:Selection]
+BackgroundAlternate=58,59,63
+BackgroundNormal=58,59,63
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=199,201,204
+ForegroundLink=244,244,245
+ForegroundNegative=244,244,245
+ForegroundNeutral=244,244,245
+ForegroundNormal=244,244,245
+ForegroundPositive=244,244,245
+ForegroundVisited=199,201,204
+
+[Colors:Tooltip]
+BackgroundAlternate=30,31,35
+BackgroundNormal=26,27,30
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:Button]
+BackgroundAlternate=42,43,48
+BackgroundNormal=35,36,41
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:View]
+BackgroundAlternate=26,27,30
+BackgroundNormal=23,24,27
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:Window]
+BackgroundAlternate=35,36,41
+BackgroundNormal=30,31,35
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[WM]
+activeBackground=26,27,30
+activeForeground=244,244,245
+inactiveBackground=17,18,20
+inactiveForeground=138,141,145

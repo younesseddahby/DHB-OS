@@ -1,12 +1,21 @@
-# DHB-OS first-login desktop default: desert-night wallpaper
-# (default.jpg is byte-identical to wallpaper-desert-night.jpg).
+# DHB-OS first-login desktop default (Phase B, mockups v2 approved
+# 2026-12-18): desert-night wallpaper, slim top bar (falcon Kickoff
+# left, clock center, system tray right) and a floating centered
+# dock at the bottom (falcon launcher, Dolphin, Firefox ESR,
+# Settings, Konsole, Discover). This is Youness's own Arch/KDE
+# layout, as native Plasma panels -- defaults, not locks: Plasma
+# rewrites the user copy and every change the user makes wins.
+#
 # Seeded in skel AND /etc/xdg (KDE config cascade) so live and
-# installed first logins both see it; Plasma rewrites the user copy
-# and every change the user makes wins. A seed alone can be orphaned
-# if Plasma creates its own containment for the real activity/screen,
-# so dhb-apply-wallpaper (skel autostart) guarantees it once at first
-# login. Panel layout stays stock Plasma until Phase C screenshots
-# prove a custom layout on screen.
+# installed first logins both see it; the two copies must stay
+# byte-identical (scripts/check.sh asserts this). A seed alone can
+# be orphaned if Plasma creates its own containment for the real
+# activity/screen, so dhb-apply-wallpaper (skel autostart)
+# guarantees the wallpaper once at first login regardless; the
+# panel layout still needs its on-screen VM proof (Phase gate).
+# Panel geometry (thickness, floating, centering) lives in the
+# matching plasmashellrc seed; containment ids 2 and 3 there must
+# match the panel containments below.
 [Containments][1]
 activityId=
 formfactor=0
@@ -19,3 +28,96 @@ wallpaperplugin=org.kde.image
 [Containments][1][Wallpaper][org.kde.image][General]
 Image=file:///usr/share/wallpapers/dhb/default.jpg
 SlidePaths=/usr/share/wallpapers/dhb/
+
+# --- Top bar -------------------------------------------------------------
+[Containments][2]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=3
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][2][General]
+AppletOrder=4;5;6;7;8
+
+[Containments][2][Applets][4]
+immutability=1
+plugin=org.kde.plasma.kickoff
+
+[Containments][2][Applets][4][Configuration][General]
+favorites=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop
+icon=dhb-falcon
+
+[Containments][2][Applets][5]
+immutability=1
+plugin=org.kde.plasma.panelspacer
+
+[Containments][2][Applets][5][Configuration][General]
+expanding=true
+
+[Containments][2][Applets][6]
+immutability=1
+plugin=org.kde.plasma.digitalclock
+
+[Containments][2][Applets][6][Configuration][General]
+customDateFormat=ddd d MMM
+dateFormat=custom
+showDate=true
+showSeconds=false
+use24hFormat=1
+
+[Containments][2][Applets][7]
+immutability=1
+plugin=org.kde.plasma.panelspacer
+
+[Containments][2][Applets][7][Configuration][General]
+expanding=true
+
+[Containments][2][Applets][8]
+immutability=1
+plugin=org.kde.plasma.systemtray
+
+# Tray order follows the approved mock: network speed, notifications,
+# clipboard, volume, brightness, keyboard layout, WiFi, battery.
+# Bluetooth, device notifier and media controller stay behind the
+# chevron. netspeed ships in plasma-widgets-addons (core list);
+# volume=plasma-pa, brightness/battery=powerdevil,
+# networkmanagement=plasma-nm, bluetooth=bluedevil.
+[Containments][2][Applets][8][Configuration]
+extraItems=org.kde.plasma.netspeed,org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.plasma.volume,org.kde.plasma.brightness,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.battery
+hiddenItems=org.kde.plasma.bluetooth,org.kde.plasma.devicenotifier,org.kde.plasma.mediacontroller
+knownItems=org.kde.plasma.netspeed,org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.plasma.volume,org.kde.plasma.brightness,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.battery,org.kde.plasma.bluetooth,org.kde.plasma.devicenotifier,org.kde.plasma.mediacontroller
+
+# --- Floating dock -------------------------------------------------------
+[Containments][3]
+activityId=
+formfactor=2
+immutability=1
+lastScreen=0
+location=4
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+
+[Containments][3][General]
+AppletOrder=9;10;11
+
+[Containments][3][Applets][9]
+immutability=1
+plugin=org.kde.plasma.kickoff
+
+[Containments][3][Applets][9][Configuration][General]
+favorites=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop
+icon=dhb-falcon
+
+[Containments][3][Applets][10]
+immutability=1
+plugin=org.kde.plasma.marginsseparator
+
+[Containments][3][Applets][11]
+immutability=1
+plugin=org.kde.plasma.icontasks
+
+[Containments][3][Applets][11][Configuration][General]
+launchers=applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.discover.desktop
