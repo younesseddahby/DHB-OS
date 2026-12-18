@@ -1,5 +1,7 @@
 # DHB-OS
 
+[![Release](https://img.shields.io/github/v/release/younesseddahby/DHB-OS?include_prereleases)](https://github.com/younesseddahby/DHB-OS/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Website](https://img.shields.io/badge/website-live-brightgreen)](https://younesseddahby.github.io/DHB-OS/)
+
 A light, tight Linux desktop. It ships with the essentials and nothing
 you didn't ask for — you add the rest.
 
@@ -9,8 +11,10 @@ DHB-OS is a Linux distribution based on Debian stable with a minimal KDE
 Plasma desktop. The idea is simple: the polish and ease of a beginner-friendly
 system like Zorin OS, without the pile of preinstalled apps. No bloatware, no
 ads, no telemetry, no Snap. You install what you need — and only what you need.
-English and Arabic are first-class languages, including a right-to-left
-installer and desktop.
+English is the default; Arabic is first-class and selectable, including
+right-to-left installer and desktop. The look is WhiteSur-dark (icons,
+Plasma style, window decoration) with Kvantum dark, blur behind the
+bars, Bibata Modern Ice cursor and Oxygen sounds.
 
 > Status: **v0.1 alpha, built in the open.** The ISO builds in GitHub
 > Actions, and a VM test on 2026-12-18 booted the live session, ran the
@@ -19,7 +23,9 @@ installer and desktop.
 > testing has barely begun. There is no stable release yet. Do not install
 > this on a machine you care about. Test in a virtual machine first.
 >
-> Screenshots will be added from real test runs — none are faked here.
+> Real screenshot on the [website](https://younesseddahby.github.io/DHB-OS/).
+> Wi-Fi is verified on real hardware; Bluetooth/audio/suspend proof
+> is on the next test checklist (docs/VM-CHECKLIST.md).
 
 ## What ships in the core
 

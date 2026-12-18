@@ -200,3 +200,16 @@ libsoup-3.0-0
 libgtk-3-0t64
 libayatana-appindicator3-1
 librsvg2-2
+
+# --- Codecs, firewall, AppArmor (2026-12-18 pre-build audit) --------------
+# GStreamer good+libav+ugly: common audio/video formats in Firefox/KDE
+# apps. plugins-bad deferred (12 MB + heavy deps, niche formats);
+# thumbnailers already above. All in Debian main.
+gstreamer1.0-plugins-good
+gstreamer1.0-libav
+gstreamer1.0-plugins-ugly
+# Firewall on by default (ufw, deny incoming) + AppArmor profiles.
+# USBGuard deferred: can lock users out of keyboards, needs opt-in UX.
+ufw
+apparmor
+apparmor-profiles

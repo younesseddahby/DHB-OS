@@ -179,3 +179,22 @@ existing installs. VM proof steps: `docs/VM-CHECKLIST.md`.
   iGPU cost, user-disableable), unattended-upgrades + fwupd timers
   (security beats idle cost), Dolphin thumbnailers (chosen in the
   Phase 1 audit). No journal-size cap, no cache-pressure folklore.
+
+
+## 2026-12-18 pre-build audit decisions
+
+- **Power:** power-profiles-daemon only. TLP conflicts with it (not
+  shipped); thermald is Intel-only (deferred). Lid close suspends via
+  logind; battery charge limit shows in Settings only when firmware
+  exposes it.
+- **Codecs:** gstreamer1.0-plugins-good + libav + ugly in core
+  (Debian main). plugins-bad deferred: ~12 MB installed plus heavy
+  deps for niche formats. Dolphin thumbnailers already in core.
+- **Accessibility:** KWin zoom + DHB High Contrast scheme in core;
+  Orca/KMagnifier/speech (~55 MB) as an opt-in Welcome bundle.
+- **Snapshots:** deferred. snapper/timeshift need a proven btrfs
+  subvolume layout and GRUB snapshot boot integration first.
+- **Security:** ufw on by default (deny incoming), AppArmor +
+  profiles enabled. USBGuard deferred (lockout risk, needs opt-in UX).
+- **Flatpak:** Flathub remote preconfigured system-wide in
+  /etc/flatpak/remotes.d/ so Discover works on first open.

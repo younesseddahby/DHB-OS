@@ -137,6 +137,23 @@
       "size_mb_estimate": 40,
       "tagline": "Printers and scanners",
       "tagline_ar": "الطابعات والماسحات الضوئية"
+    },
+    {
+      "apt": [
+        "orca",
+        "kmag",
+        "speech-dispatcher",
+        "espeak-ng"
+      ],
+      "description": "Orca screen reader, KMagnifier screen magnifier, and speech synthesis. KWin zoom (Meta+=) and the DHB High Contrast color scheme are already included.",
+      "description_ar": "قارئ الشاشة Orca ومكبّر الشاشة KMagnifier وتركيب الكلام. تكبير KWin (Meta+=) ومخطط ألوان DHB عالي التباين مضمّنان أصلاً.",
+      "icon": "accessibility",
+      "id": "accessibility",
+      "name": "Accessibility",
+      "name_ar": "إمكانية الوصول",
+      "size_mb_estimate": 55,
+      "tagline": "Screen reader and magnifier",
+      "tagline_ar": "قارئ شاشة ومكبّر"
     }
   ],
   "comment": "Optional first-boot bundles offered by DHB Welcome; nothing is pre-checked. size_mb_estimate = approx download MB, recomputed 2026-12-18 from Debian trixie indexes: depends-only closure (--no-install-recommends, matching the Welcome install command and the core image policy) minus packages already in core+live, rounded up to 5 MB. Functional recommends are named explicitly in each bundle instead of pulled in bulk. Gaming excludes Steam's own download; communication excludes the Telegram Flatpak. Single source of truth: dhb_welcome.py reads this file at runtime (/usr/share/dhb-welcome/bundles.json).",

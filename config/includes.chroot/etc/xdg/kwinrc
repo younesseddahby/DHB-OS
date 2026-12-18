@@ -11,6 +11,8 @@ ButtonsOnLeft=XAI
 ButtonsOnRight=
 
 [Plugins]
+# Accessibility: screen magnifier (Meta+= / Meta+- zoom).
+zoomEnabled=true
 # Blur behind translucent panels/menus (his Arch look).
 # GPU cost is modest on modern iGPUs; users can disable in
 # Settings > Desktop Effects. VM software rendering may ignore it.

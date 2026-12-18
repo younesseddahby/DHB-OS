@@ -768,3 +768,28 @@ grep -q 'docs/VM-CHECKLIST.md' docs/PACKAGE-POLICY.md \
 	|| fail "PACKAGE-POLICY does not point at VM-CHECKLIST"
 
 echo "DHB-OS scaffold check: PASS"
+
+# --- 2026-12-18 pre-build audit -------------------------------------------
+for pkg in gstreamer1.0-plugins-good gstreamer1.0-libav \
+		gstreamer1.0-plugins-ugly ufw apparmor apparmor-profiles \
+		power-profiles-daemon; do
+	grep -qx "$pkg" config/package-lists/dhb-core.list.chroot \
+		|| fail "$pkg missing from core (pre-build audit)"
+done
+if grep -qx 'tlp' config/package-lists/dhb-core.list.chroot; then
+	fail "tlp must not ship with power-profiles-daemon"
+fi
+grep -q 'ENABLED=yes' config/includes.chroot/etc/ufw/ufw.conf \
+	|| fail "ufw not enabled by default"
+grep -q 'Url=https://dl.flathub.org/repo/' \
+	config/includes.chroot/etc/flatpak/remotes.d/flathub.flatpakrepo \
+	|| fail "Flathub system remote missing"
+grep -q 'zoomEnabled=true' config/includes.chroot/etc/xdg/kwinrc \
+	|| fail "KWin zoom magnifier not enabled"
+test -f config/includes.chroot/usr/share/color-schemes/DHBHighContrast.colors \
+	|| fail "DHB High Contrast scheme missing"
+grep -q '"id": "accessibility"' welcome/bundles.json \
+	|| fail "accessibility bundle missing"
+cmp -s welcome/bundles.json \
+	config/includes.chroot/usr/share/dhb-welcome/bundles.json \
+	|| fail "bundles.json copies differ"
