@@ -135,6 +135,20 @@ grep -q -- '- calamares-settings-debian' \
 	config/includes.chroot/etc/calamares/modules/packages.conf \
 	|| fail "calamares-settings-debian not in Calamares removal list"
 
+# Calamares welcome image must be the small generated welcome.png,
+# never the 1056px logo.png: welcomeExpandingLogo false renders
+# at natural size, so logo.png filled/cropped the welcome page
+# (VM screenshot 2026-12-18). The hook generates welcome.png at
+# 320px wide with PyQt6 from the core list.
+branding_desc=config/includes.chroot/etc/calamares/branding/dhb/branding.desc
+grep -qx '  productWelcome: "welcome.png"' "$branding_desc" \
+	|| fail "Calamares productWelcome is not the small welcome.png"
+grep -q 'scaledToWidth(320' \
+	config/hooks/normal/0100-dhb-defaults.hook.chroot \
+	|| fail "hook does not generate 320px Calamares welcome.png"
+grep -qx 'python3-pyqt6' config/package-lists/dhb-core.list.chroot \
+	|| fail "python3-pyqt6 missing from core (welcome.png generation)"
+
 # Wallpaper: skel and /etc/xdg seeds identical, desert-night default,
 # first-login apply guarantee wired.
 cmp -s config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \

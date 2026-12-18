@@ -36,7 +36,12 @@ strings:
 images:
   productLogo: "logo.png"
   productIcon: "logo.png"
-  productWelcome: "logo.png"
+  # NOT logo.png: with welcomeExpandingLogo false, Calamares shows
+  # the welcome image at natural size, and logo.png is 1056px wide
+  # — it filled/cropped the whole welcome page (VM screenshot
+  # 2026-12-18). welcome.png is generated at ISO build time by
+  # 0100-dhb-defaults.hook.chroot, logo scaled to 320px wide.
+  productWelcome: "welcome.png"
 
 slideshow: "show.qml"
 slideshowAPI: 1
