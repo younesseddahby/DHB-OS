@@ -1,3 +1,9 @@
+dhb-defaults (0.4.1-1) trixie; urgency=medium
+
+  * Enable dhb.sources at live signed Pages apt repo (https://younesseddahby.github.io/DHB-OS/apt/); archive keyring already shipped.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 17:28:14 +0000
+
 dhb-defaults (0.4.0-1) trixie; urgency=medium
 
   * Phase D: ship /etc/apt/sources.list.d/dhb.sources for the DHB

@@ -1,10 +1,8 @@
-# DHB-OS package updates (Phase D). Ships DISABLED until the signed
-# repo hosting + archive key are live (docs/PACKAGE-REPO.md), so apt
-# update never breaks on a placeholder. Enabling = real URI below,
-# Enabled: yes, and /usr/share/keyrings/dhb-archive-keyring.asc
-# present (shipped by dhb-defaults once the key ceremony is done).
+# DHB-OS package updates. Signed flat repo on GitHub Pages
+# (docs/PACKAGE-REPO.md); keyring shipped by dhb-defaults to
+# /usr/share/keyrings/dhb-archive-keyring.asc.
 Types: deb
-URIs: https://example.invalid/dhb-apt/
+URIs: https://younesseddahby.github.io/DHB-OS/apt/
 Suites: ./
 Signed-By: /usr/share/keyrings/dhb-archive-keyring.asc
-Enabled: no
+Enabled: yes

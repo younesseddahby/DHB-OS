@@ -28,9 +28,9 @@ keyboard layouts in kxkbrc. All defaults, not locks. On-screen
 proof is still the Phase gate (VM screenshot); the wallpaper
 guarantee is unchanged.
 
-Phase D (2026-12-18): ships /etc/apt/sources.list.d/dhb.sources for
-the DHB APT update repo, DISABLED with placeholder URI until hosting
-+ archive key are live (docs/PACKAGE-REPO.md). The public keyring
-/usr/share/keyrings/dhb-archive-keyring.asc joins this package at
-Youness's key ceremony (scripts/make-signing-key.sh wires the
-.install line). dhb-defaults 0.4.0-1.
+Phase D/E (2026-12-18): ships /etc/apt/sources.list.d/dhb.sources
+ENABLED at the live signed repo
+https://younesseddahby.github.io/DHB-OS/apt/ (docs/PACKAGE-REPO.md),
+with the public keyring
+/usr/share/keyrings/dhb-archive-keyring.asc from Youness's key
+ceremony. dhb-defaults 0.4.1-1.

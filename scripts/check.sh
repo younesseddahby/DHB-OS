@@ -425,16 +425,18 @@ grep -q '^Name=To Do' packaging/dhb-todo/com.eddahby.todo.desktop \
 sh -n packaging/dhb-todo/build.sh
 python3 -m json.tool welcome/bundles.json > /dev/null 2>&1 || true
 
-# Phase D: signed APT repo wiring. Sources ship disabled with a
-# placeholder URI until hosting + archive key are live; no private
-# key material may ever be in the tree.
+# Phase D/E: signed APT repo wiring. Hosting + archive key are live
+# (GitHub Pages), so sources ship enabled at the real URI; no
+# private key material may ever be in the tree.
 sh -n scripts/apt-repo.sh
 sh -n scripts/make-signing-key.sh
 sh -n scripts/test-apt-repo.sh
 sh -n scripts/bump-dhb-package.sh
 dhb_sources=config/includes.chroot/etc/apt/sources.list.d/dhb.sources
-grep -qx 'Enabled: no' "$dhb_sources" \
-	|| fail "dhb.sources must ship disabled until hosting is live"
+grep -qx 'Enabled: yes' "$dhb_sources" \
+	|| fail "dhb.sources must ship enabled (hosting is live)"
+grep -qx 'URIs: https://younesseddahby.github.io/DHB-OS/apt/' "$dhb_sources" \
+	|| fail "dhb.sources URI is not the live Pages apt repo"
 grep -qx 'Signed-By: /usr/share/keyrings/dhb-archive-keyring.asc' "$dhb_sources" \
 	|| fail "dhb.sources does not pin the dhb archive keyring"
 grep -q 'dhb.sources etc/apt/sources.list.d/' \

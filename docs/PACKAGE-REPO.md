@@ -37,7 +37,8 @@ Migration checklist (Phase E):
       the Pages branch/folder. (Workflow file is Youness's to commit;
       prepared snippet in `docs/publish-apt-workflow.yml` needs its
       publish step swapped — do that when the key exists.)
-- [ ] `dhb-defaults` bump: `dhb.sources` URI = public Pages URL,
+- [x] `dhb-defaults` bump (0.4.1-1, 2026-12-18): `dhb.sources`
+      URI = https://younesseddahby.github.io/DHB-OS/apt/,
       `Enabled: yes`, keyring shipped. Conffile caution below still
       applies to locally modified copies.
 - [ ] Weekly re-sign keeps `Valid-Until` fresh (90 days) — on Pages

@@ -58,8 +58,9 @@ if apt-get $apt_opts update >/dev/null 2>&1; then
 fi
 echo "ok: tampered Release rejected (signature failure)"
 
-# The shipped sources entry must stay disabled until hosting + key
-# are live, so apt update on the ISO never breaks on a placeholder.
-grep -qx 'Enabled: no' config/includes.chroot/etc/apt/sources.list.d/dhb.sources
-echo "ok: shipped dhb.sources is disabled until hosting goes live"
+# The shipped sources entry is enabled at the live Pages repo
+# (hosting + signing key went live 2026-12-18).
+grep -qx 'Enabled: yes' config/includes.chroot/etc/apt/sources.list.d/dhb.sources
+grep -qx 'URIs: https://younesseddahby.github.io/DHB-OS/apt/' config/includes.chroot/etc/apt/sources.list.d/dhb.sources
+echo "ok: shipped dhb.sources is enabled at the live Pages apt repo"
 echo "apt repo test: PASS"
