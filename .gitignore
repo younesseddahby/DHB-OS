@@ -10,3 +10,14 @@ local/
 *.contents
 *.packages
 *.log
+
+# secrets — never commit
+key
+*.key
+*.pem
+.env
+.env.*
+credentials*
+*secret*
+id_rsa*
+id_ed25519*
