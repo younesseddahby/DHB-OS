@@ -128,10 +128,35 @@ fi
 live_cfg="$binary/isolinux/live.cfg"
 if [ -f "$live_cfg" ]; then
 	found=1
-	sed -i -E \
-		-e 's/^([[:space:]]*menu label[[:space:]]+).*([Ff]ailsafe|safe graphics).*/\1DHB-OS Live (safe graphics)/' \
-		-e 's/^([[:space:]]*menu label[[:space:]]+)\^?(Live|Debian).*/\1^DHB-OS Live/' \
-		"$live_cfg"
+	# Block-aware rename (2026-12-18 VM shot: two identical
+	# "DHB-OS Live" entries): decide from the whole label block
+	# (label name + append params), not the menu label text
+	# alone, so a failsafe entry whose label lacks the word
+	# still becomes safe graphics. Normal = quiet splash live;
+	# safe = nomodeset/noapic/nosmp failsafe params for GPUs
+	# that black-screen with modesetting.
+	awk '
+		function flush(   title, i) {
+			if (!inblock) return
+			title = "^DHB-OS Live"
+			if (block ~ /nomodeset/ || block ~ /[Ff]ailsafe/ ||
+			    block ~ /safe graphics/)
+				title = "DHB-OS Live (safe graphics)"
+			for (i = 1; i <= n; i++) {
+				if (lines[i] ~ /^[ \t]*menu label[ \t]/ &&
+				    lines[i] ~ /[Ll]ive|[Dd]ebian/)
+					sub(/menu label[ \t]+.*/,
+					    "menu label " title, lines[i])
+				print lines[i]
+			}
+			inblock = 0; n = 0; block = ""
+		}
+		/^label[ \t]/ { flush(); inblock = 1 }
+		inblock { lines[++n] = $0; block = block $0 "\n"; next }
+		{ print }
+		END { flush() }
+	' "$live_cfg" > "$live_cfg.dhb-tmp"
+	mv "$live_cfg.dhb-tmp" "$live_cfg"
 	grep -q 'DHB-OS Live' "$live_cfg" || {
 		echo "DHB boot menu: no DHB-OS Live entry in live.cfg" >&2
 		exit 1

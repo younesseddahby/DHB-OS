@@ -194,7 +194,7 @@ label live-amd64
 	kernel /live/vmlinuz
 	append initrd=/live/initrd.img boot=live components
 label live-amd64-failsafe
-	menu label ^Live (amd64 failsafe)
+	menu label ^Live (amd64)
 	kernel /live/vmlinuz
 	append initrd=/live/initrd.img boot=live components nomodeset
 EOF
