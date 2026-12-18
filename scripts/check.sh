@@ -497,4 +497,18 @@ grep -q 'menu color sel .*#a6192e' \
 	config/hooks/normal/0200-dhb-boot-menu.hook.binary \
 	|| fail "syslinux graphite menu colors missing from boot hook"
 
+# Major round 2026-12-18 (panel behavior + identity):
+# dock dodges maximized/fullscreen windows, adaptive opacity,
+# DHB Graphite scheme shipped + referenced, borderless maximized.
+grep -qx 'panelVisibility=2' config/includes.chroot/etc/xdg/plasmashellrc \
+	|| fail "dock panelVisibility is not 2 (dodge windows)"
+[ "$(grep -cx 'panelOpacity=0' config/includes.chroot/etc/xdg/plasmashellrc)" = 2 ] \
+	|| fail "panelOpacity=0 (adaptive) missing on a panel"
+[ -f config/includes.chroot/usr/share/color-schemes/DHBGraphite.colors ] \
+	|| fail "DHBGraphite color scheme file missing"
+grep -qx 'ColorScheme=DHBGraphite' config/includes.chroot/etc/xdg/kdeglobals \
+	|| fail "kdeglobals does not reference DHBGraphite scheme"
+grep -qx 'BorderlessMaximizedWindows=true' config/includes.chroot/etc/xdg/kwinrc \
+	|| fail "kwinrc borderless maximized missing"
+
 echo "DHB-OS scaffold check: PASS"

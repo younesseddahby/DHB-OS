@@ -1,0 +1,9 @@
+# DHB-OS KWin defaults (defaults, not locks).
+[Windows]
+# Maximized windows lose their border/titlebar frame so they
+# merge cleanly under the top bar (his Arch layout behavior).
+BorderlessMaximizedWindows=true
+
+[org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze

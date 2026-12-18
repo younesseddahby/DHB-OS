@@ -8,8 +8,8 @@ SingleClick=false
 
 [General]
 AccentColor=166,25,46
-ColorScheme=BreezeDark
-Name=Breeze Dark
+ColorScheme=DHBGraphite
+Name=DHB Graphite
 font=Noto Sans,10,-1,5,50,0,0,0,0,0
 fixed=Noto Sans Mono,10,-1,5,50,0,0,0,0,0
 smallestReadableFont=Noto Sans,8,-1,5,50,0,0,0,0,0
@@ -25,8 +25,7 @@ Theme=breeze-dark
 # accent: selection + focus (2026-12-18 VM feedback: stock
 # Breeze blue selection read as plain Debian). kdeglobals values win per-key over the named scheme, so
 # panels (Complementary) and windows go graphite while the scheme
-# file itself stays stock Breeze Dark -- no custom scheme file to
-# go missing for existing users. Re-applying a scheme in Settings
+# file is the shipped DHBGraphite.colors scheme. Re-applying a scheme in Settings
 # replaces these, which is the user's right.
 [Colors:Complementary]
 BackgroundAlternate=26,27,30
