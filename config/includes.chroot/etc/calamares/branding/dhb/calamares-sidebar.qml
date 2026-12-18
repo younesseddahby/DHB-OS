@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import io.calamares.core 1.0
+import io.calamares.ui 1.0
 
 // DHB-OS installer sidebar (Phase B, approved mock 2026-12-18).
 // Graphite #141518 panel, silver falcon, step list with deep-red

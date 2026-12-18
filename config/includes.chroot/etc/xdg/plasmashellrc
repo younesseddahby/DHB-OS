@@ -1,16 +1,16 @@
 # DHB-OS panel geometry for the Phase B layout (mockups v2):
-# Panel 2 = slim top bar (46px, full width, not floating),
-# Panel 3 = floating centered dock (76px, fit-content length).
+# Panel 2 = slim floating top bar (36px, rounded corners),
+# Panel 3 = floating centered dock (56px, fit-content length).
 # Ids match the panel containments in the appletsrc seed; both
 # seeds ship in skel AND /etc/xdg and must stay byte-identical.
 # Defaults, not locks: panel edit mode changes all of this.
 [PlasmaViews][Panel 2]
-floating=0
+floating=1
 panelLengthMode=0
 panelVisibility=0
 
 [PlasmaViews][Panel 2][Defaults]
-thickness=46
+thickness=36
 
 [PlasmaViews][Panel 3]
 alignment=132
@@ -19,4 +19,4 @@ panelLengthMode=1
 panelVisibility=0
 
 [PlasmaViews][Panel 3][Defaults]
-thickness=76
+thickness=56

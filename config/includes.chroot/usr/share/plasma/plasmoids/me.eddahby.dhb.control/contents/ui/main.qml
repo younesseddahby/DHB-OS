@@ -118,7 +118,7 @@ PlasmoidItem {
 
     Plasmoid.title: tr("title")
     Plasmoid.icon: "configure"
-    Plasmoid.toolTipMainText: tr("title")
+    toolTipMainText: tr("title")
 
     readonly property string probePath: {
         var url = Qt.resolvedUrl("../code/probe.sh").toString();

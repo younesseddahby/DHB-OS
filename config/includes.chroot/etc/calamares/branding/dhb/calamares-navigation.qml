@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import io.calamares.core 1.0
+import io.calamares.ui 1.0
 
 // DHB-OS installer navigation (Phase B, approved mock 2026-12-18).
 // Quit left; Back (graphite) + Next (deep red) right, labels and
@@ -52,7 +53,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.leftMargin: 24
         anchors.verticalCenter: parent.verticalCenter
-        label: ViewManager.quitLabel
+        label: (ViewManager.quitLabel || "Cancel").replace(/&/g, "")
         buttonEnabled: ViewManager.quitEnabled
         visible: ViewManager.quitVisible
         onClicked: ViewManager.quit()
@@ -65,12 +66,12 @@ Rectangle {
         spacing: 12
         visible: ViewManager.backAndNextVisible
         NavButton {
-            label: ViewManager.backLabel
+            label: (ViewManager.backLabel || "Back").replace(/&/g, "")
             buttonEnabled: ViewManager.backEnabled
             onClicked: ViewManager.back()
         }
         NavButton {
-            label: ViewManager.nextLabel
+            label: (ViewManager.nextLabel || "Next").replace(/&/g, "")
             primary: true
             buttonEnabled: ViewManager.nextEnabled
             onClicked: ViewManager.next()

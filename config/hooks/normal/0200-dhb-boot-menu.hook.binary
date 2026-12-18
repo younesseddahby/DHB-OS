@@ -145,6 +145,26 @@ for cfg in "$binary/isolinux/menu.cfg" "$binary/isolinux/stdmenu.cfg"; do
 	sed -i -E 's/^menu title.*/menu title DHB-OS/' "$cfg"
 	sed -i -E '/^menu background/d' "$cfg"
 	sed -i -E 's/76a1d0/a6192e/gI; s/ffdddd00/c7c9cc/gI' "$cfg"
+	# Explicit graphite vesamenu colors (2026-12-18 VM shot: stock
+	# grey/blue survived the two hex swaps above). Replace any
+	# existing menu color lines, then append the locked palette.
+	sed -i -E '/^menu color /d' "$cfg"
+	cat >> "$cfg" <<'DHB_COLORS'
+menu color screen 37;40 #c7c9cc #111214 none
+menu color border 37;40 #33343a #111214 none
+menu color title 1;37;40 #f4f4f5 #111214 none
+menu color unsel 37;40 #c7c9cc #111214 none
+menu color sel 1;37;40 #ffffff #a6192e none
+menu color hotsel 1;37;40 #ffffff #a6192e none
+menu color hotkey 37;40 #c7c9cc #111214 none
+menu color help 37;40 #8a8d91 #111214 none
+menu color msg07 37;40 #c7c9cc #111214 none
+menu color tabmsg 37;40 #8a8d91 #111214 none
+menu color cmdmark 37;40 #c7c9cc #111214 none
+menu color cmdline 37;40 #f4f4f5 #111214 none
+menu color timeout 37;40 #8a8d91 #111214 none
+menu color timeout_msg 37;40 #8a8d91 #111214 none
+DHB_COLORS
 done
 rm -f "$binary/isolinux/splash.png"
 if [ -f "$binary/isolinux/isolinux.cfg" ]; then

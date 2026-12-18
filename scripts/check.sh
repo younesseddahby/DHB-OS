@@ -87,7 +87,7 @@ sh -n packaging/dhb-branding/debian/postrm
 sh -n packaging/dhb-defaults/debian/postinst
 
 # os-release: canonical in dhb-branding, ISO carrier byte-identical,
-# private repo URL must never reach users (placeholder until reveal).
+# repo is public since 2026-12-18: real site URL, no placeholders.
 cmp -s packaging/dhb-branding/os-release \
 	config/includes.chroot/etc/dhb-os-release \
 	|| fail "os-release copies differ (packaging vs includes)"
@@ -99,13 +99,13 @@ done
 grep -q 'packaging/dhb-branding/os-release usr/lib/' \
 	packaging/dhb-branding/debian/dhb-branding.install \
 	|| fail "dhb-branding does not ship os-release to usr/lib"
-if grep -rqi 'github.com/younesseddahby/DHB-OS' \
+grep -qx 'HOME_URL="https://younesseddahby.github.io/DHB-OS/"' \
 	packaging/dhb-branding/os-release \
-	config/includes.chroot/etc/calamares/branding/dhb/branding.desc \
-	packaging/dhb-branding/debian/control \
-	packaging/dhb-defaults/debian/control \
-	packaging/dhb-welcome/debian/control; then
-	fail "private repo URL in a user-visible identity file"
+	|| fail "os-release HOME_URL is not the live site"
+if grep -rqi 'example.invalid' \
+	packaging/dhb-branding/os-release \
+	config/includes.chroot/etc/calamares/branding/dhb/branding.desc; then
+	fail "placeholder URL in a user-visible identity file"
 fi
 
 # Hostnames: live dhb-live (bootappend), installed default dhb
@@ -466,5 +466,35 @@ if [ -f packaging/dhb-defaults/dhb-archive-keyring.asc ]; then
 		config/includes.chroot/usr/share/keyrings/dhb-archive-keyring.asc \
 		|| fail "includes.chroot keyring differs from packaging keyring"
 fi
+
+
+# VM feedback batch 2026-12-18 (v0.1.0-alpha screenshots):
+# installer buttons blank (ViewManager is io.calamares.ui, not
+# .core), "Debian Live user" fullname, oversized panels, dead
+# example.invalid URLs, plasmoid toolTipMainText on the wrong
+# object, stock syslinux colors.
+grep -qx 'import io.calamares.ui 1.0' \
+	config/includes.chroot/etc/calamares/branding/dhb/calamares-navigation.qml \
+	|| fail "calamares navigation missing io.calamares.ui import (blank buttons)"
+grep -q 'user-fullname="DHB-OS Live"' auto/config \
+	|| fail "live user fullname is not DHB-OS Live"
+if grep -rqs 'example\.invalid/dhb-os' config packaging \
+		--exclude=changelog; then
+	fail "example.invalid URL still ships in config/packaging"
+fi
+if grep -qs 'Plasmoid\.toolTipMainText' \
+	config/includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control/contents/ui/main.qml; then
+	fail "plasmoid toolTipMainText on Plasmoid object (Plasma 6 error)"
+fi
+grep -qx 'thickness=36' config/includes.chroot/etc/xdg/plasmashellrc \
+	|| fail "top bar thickness is not 36"
+grep -qx 'thickness=56' config/includes.chroot/etc/xdg/plasmashellrc \
+	|| fail "dock thickness is not 56"
+cmp -s config/includes.chroot/etc/xdg/plasmashellrc \
+	config/includes.chroot/etc/skel/.config/plasmashellrc \
+	|| fail "plasmashellrc seeds differ (xdg vs skel)"
+grep -q 'menu color sel .*#a6192e' \
+	config/hooks/normal/0200-dhb-boot-menu.hook.binary \
+	|| fail "syslinux graphite menu colors missing from boot hook"
 
 echo "DHB-OS scaffold check: PASS"

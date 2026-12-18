@@ -7,6 +7,7 @@ widgetStyle=Breeze
 SingleClick=false
 
 [General]
+AccentColor=166,25,46
 ColorScheme=BreezeDark
 Name=Breeze Dark
 font=Noto Sans,10,-1,5,50,0,0,0,0,0
@@ -21,8 +22,8 @@ Theme=breeze-dark
 # Graphite identity (docs/BRANDING.md, mockups v2) layered over
 # Breeze Dark: graphite #111214, panel #1A1B1E, silver #C7C9CC,
 # off-white #F4F4F5, muted #8A8D91. Deep red #A6192E stays an
-# accent (falcon eye, negative text), never a theme/selection
-# color. kdeglobals values win per-key over the named scheme, so
+# accent: selection + focus (2026-12-18 VM feedback: stock
+# Breeze blue selection read as plain Debian). kdeglobals values win per-key over the named scheme, so
 # panels (Complementary) and windows go graphite while the scheme
 # file itself stays stock Breeze Dark -- no custom scheme file to
 # go missing for existing users. Re-applying a scheme in Settings
@@ -56,8 +57,8 @@ ForegroundPositive=199,201,204
 ForegroundVisited=138,141,145
 
 [Colors:Selection]
-BackgroundAlternate=58,59,63
-BackgroundNormal=58,59,63
+BackgroundAlternate=140,20,40
+BackgroundNormal=166,25,46
 DecorationFocus=199,201,204
 DecorationHover=199,201,204
 ForegroundActive=244,244,245

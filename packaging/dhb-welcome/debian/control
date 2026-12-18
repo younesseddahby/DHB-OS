@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Youness Eddahby <y.eddahby@edu.umi.ac.ma>
 Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.7.0
-Homepage: https://example.invalid/dhb-os
+Homepage: https://younesseddahby.github.io/DHB-OS/
 
 Package: dhb-welcome
 Architecture: all

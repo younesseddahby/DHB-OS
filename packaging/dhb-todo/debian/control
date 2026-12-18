@@ -18,7 +18,7 @@ Build-Depends: debhelper-compat (= 13),
  git,
  python3
 Standards-Version: 4.7.0
-Homepage: https://example.invalid/dhb-os
+Homepage: https://younesseddahby.github.io/DHB-OS/
 
 Package: dhb-todo
 Architecture: amd64
