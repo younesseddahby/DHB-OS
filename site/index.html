@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DHB-OS — a light, tight Linux desktop</title>
+<meta name="description" content="DHB-OS is a light, tight Linux distribution based on Debian stable with a minimal KDE Plasma desktop. It ships the essentials and nothing you didn't ask for. Alpha — test in a VM first.">
+<style>
+  :root{
+    --graphite:#111214; --panel:#17181b; --silver:#C7C9CC;
+    --offwhite:#F4F4F5; --muted:#9a9da3; --red:#A6192E; --line:#26272c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--graphite);color:var(--silver);
+       font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+       line-height:1.6}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  header{padding:72px 0 40px;text-align:center}
+  header img{width:180px;height:180px;object-fit:contain}
+  h1{color:var(--offwhite);font-size:2.6rem;letter-spacing:.35em;
+     margin:24px 0 8px;font-weight:700}
+  .rule{width:64px;height:3px;background:var(--red);margin:20px auto}
+  .lede{font-size:1.15rem;max-width:620px;margin:0 auto;color:var(--silver)}
+  .badge{display:inline-block;margin-top:20px;padding:4px 14px;
+         border:1px solid var(--red);border-radius:999px;
+         color:var(--offwhite);font-size:.85rem;letter-spacing:.08em}
+  .cta{margin:32px 0 8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .cta a{padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:600}
+  .cta .primary{background:var(--offwhite);color:var(--graphite)}
+  .cta .ghost{border:1px solid var(--line);color:var(--offwhite)}
+  section{padding:36px 0;border-top:1px solid var(--line)}
+  h2{color:var(--offwhite);font-size:1.4rem;margin:0 0 16px}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:6px 0}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+  @media(max-width:640px){.cols{grid-template-columns:1fr}}
+  .warn{background:var(--panel);border-left:3px solid var(--red);
+        padding:16px 20px;border-radius:0 8px 8px 0}
+  code{background:var(--panel);padding:2px 7px;border-radius:5px;
+       font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+  a{color:var(--offwhite)}
+  footer{padding:36px 0 56px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:.9rem;text-align:center}
+  [dir="rtl"]{text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img src="https://raw.githubusercontent.com/younesseddahby/DHB-OS/main/branding/falcon-logo.png"
+       alt="DHB-OS falcon mark — silver falcon head on graphite, one deep-red eye">
+  <h1>DHB OS</h1>
+  <div class="rule"></div>
+  <p class="lede">A light, tight Linux desktop. It ships with the essentials
+  and nothing you didn't ask for — you add the rest.</p>
+  <span class="badge">ALPHA — TEST IN A VM FIRST</span>
+  <div class="cta">
+    <a class="primary" href="https://github.com/younesseddahby/DHB-OS">Get it on GitHub</a>
+    <a class="ghost" href="https://github.com/younesseddahby/DHB-OS/releases">Releases</a>
+  </div>
+</header>
+
+<section>
+  <h2>What it is</h2>
+  <p>DHB-OS is based on Debian stable (trixie) with a minimal KDE Plasma
+  desktop: the polish and ease of a beginner-friendly system, without the
+  pile of preinstalled apps. No ads, no telemetry, no Snap. Security
+  updates are automatic; everything else updates when you say so.</p>
+  <p>English and Arabic are first-class languages, including a right-to-left
+  installer and desktop.</p>
+  <p dir="rtl" lang="ar">نظام لينكس خفيف ونظيف، يأتي بالأساسيات فقط،
+  وأنت تضيف الباقي. الإنجليزية والعربية لغتان أساسيتان.</p>
+</section>
+
+<section>
+  <div class="cols">
+    <div>
+      <h2>Ships in the core</h2>
+      <ul>
+        <li>KDE Plasma (Wayland) with SDDM login</li>
+        <li>Firefox ESR — the one big app</li>
+        <li>Dolphin files, Konsole terminal, Kate editor</li>
+        <li>Archive manager, screenshots, system monitor</li>
+        <li>Discover store (Debian + Flatpak, never Snap)</li>
+        <li>Wi-Fi, Bluetooth, PipeWire audio, common firmware</li>
+        <li>Calamares graphical installer</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Deliberately not included</h2>
+      <ul>
+        <li>No office suite, email, or chat preinstalled</li>
+        <li>No media players or editors, no games</li>
+        <li>No printing stack, no development tools</li>
+        <li>No Snap, no telemetry, no ads</li>
+        <li>No background file indexing (Baloo is off)</li>
+      </ul>
+      <p>At first boot, DHB Welcome offers these as opt-in bundles —
+      office, development, media, creative, gaming, communication,
+      printing — with sizes shown before anything installs. Skip them
+      all and the system stays exactly as clean as it installed.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Honest status</h2>
+  <div class="warn">
+    <p><strong>This is alpha software by one developer.</strong> A VM test
+    on 2026-12-18 booted the live session, ran the installer, and reached
+    the installed desktop with the Welcome app. The current build (new
+    identity, desktop layout, Welcome) still needs its own VM test round,
+    and real-hardware testing has barely begun. Do not install DHB-OS on
+    a machine you depend on. Try it in a virtual machine first.</p>
+  </div>
+  <ul>
+    <li>64-bit PC (amd64), UEFI or BIOS. Secure Boot support is prepared
+        but not yet proven on hardware.</li>
+    <li>2 GB RAM minimum, 4 GB comfortable; 15 GB disk minimum.
+        (Targets, not yet measured on real machines.)</li>
+    <li>Wi-Fi firmware for Intel, Realtek, Broadcom, MediaTek and Atheros
+        is included. NVIDIA uses nouveau by default.</li>
+    <li>Not yet: ARM, 32-bit, touch-first devices.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Get the ISO</h2>
+  <p>There is no stable release yet. Two honest routes:</p>
+  <ul>
+    <li><strong>GitHub Actions:</strong> the
+      <a href="https://github.com/younesseddahby/DHB-OS/actions">Build
+      DHB-OS ISO</a> workflow builds the ISO on GitHub's servers; the
+      finished run carries it as the <code>dhb-os-0.1-iso</code> artifact
+      (kept 14 days, GitHub sign-in required to download).</li>
+    <li><strong>Build it yourself:</strong> clone the
+      <a href="https://github.com/younesseddahby/DHB-OS">repository</a>
+      on Debian 13 and run <code>sudo sh build.sh</code> — full
+      instructions in the README.</li>
+  </ul>
+  <p>When a release is published it will appear on the
+  <a href="https://github.com/younesseddahby/DHB-OS/releases">Releases
+  page</a> with a <code>SHA256SUMS</code> file; verify with
+  <code>sha256sum -c SHA256SUMS</code> before writing the ISO to USB.
+  Boot the live session first — it changes nothing on your disk.</p>
+</section>
+
+<footer>
+  <p>DHB-OS is free and open source. The build configuration, scripts and
+  documentation are MIT licensed; Debian packages keep their own licenses.
+  DHB-OS is based on Debian and is not affiliated with Debian, KDE, or
+  Zorin OS.</p>
+  <p><a href="https://github.com/younesseddahby/DHB-OS">github.com/younesseddahby/DHB-OS</a></p>
+</footer>
+
+</div>
+</body>
+</html>

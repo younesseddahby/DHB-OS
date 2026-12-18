@@ -1,16 +1,25 @@
 # DHB-OS
 
-**Light and tight. Nothing you didn't ask for.**
+A light, tight Linux desktop. It ships with the essentials and nothing
+you didn't ask for — you add the rest.
+
+![DHB-OS falcon mark](branding/falcon-logo.png)
 
 DHB-OS is a Linux distribution based on Debian stable with a minimal KDE
 Plasma desktop. The idea is simple: the polish and ease of a beginner-friendly
 system like Zorin OS, without the pile of preinstalled apps. No bloatware, no
 ads, no telemetry, no Snap. You install what you need — and only what you need.
+English and Arabic are first-class languages, including a right-to-left
+installer and desktop.
 
-> Status: **v0.1 alpha.** The first ISO was built successfully in GitHub
-> Actions on 2026-12-15 (artifact `dhb-os-0.1-iso`). It has not been
-> boot-tested yet. Do not install this on a machine you care about. Test in
-> a virtual machine first.
+> Status: **v0.1 alpha, built in the open.** The ISO builds in GitHub
+> Actions, and a VM test on 2026-12-18 booted the live session, ran the
+> installer, and reached the installed desktop with the Welcome app. The
+> current build still needs its own VM test round, and real-hardware
+> testing has barely begun. There is no stable release yet. Do not install
+> this on a machine you care about. Test in a virtual machine first.
+>
+> Screenshots will be added from real test runs — none are faked here.
 
 ## What ships in the core
 
@@ -82,6 +91,9 @@ session and the installer there before ever touching real hardware.
 | `config/includes.chroot/` | Files copied into the system (Calamares, defaults, Welcome) |
 | `config/hooks/normal/` | Build-time setup hook (enable services, defaults) |
 | `welcome/bundles.json` | Optional first-boot bundles (office, dev, gaming, …) |
+| `packaging/` | The `dhb-*` packages (welcome, defaults, branding, …) |
+| `site/` | Project website (single static page, GitHub Pages) |
+| `docs/` | Phase plan, package policy, branding, release process |
 | `scripts/check.sh` | Scaffold sanity checks |
 | `build.sh` | One-command ISO build |
 

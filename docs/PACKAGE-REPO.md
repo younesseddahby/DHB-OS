@@ -1,11 +1,56 @@
-# DHB package repo — Phase D (implemented, hosting/key pending Youness)
+# DHB package repo — Phase D/E (implemented, hosting/key pending Youness)
 
 The anti-repack step: `dhb-branding`, `dhb-defaults`, `dhb-welcome`,
 `dhb-control`, `dhb-todo` update through apt/Discover between ISO
 releases. Everything below is built and tested except the two steps
 only Youness can do: the signing-key ceremony and turning on hosting.
 
-## Hosting decision (2026-12-18): private-now, public later
+## Phase E update (2026-12-18): repo is public
+
+Youness flipped `younesseddahby/DHB-OS` public on 2026-12-18 (after
+the old `key` file was deleted and purged from history), so the
+constraint that forced the private-now hosting route is gone. Public
+hosting options now, in preference order:
+
+1. **GitHub Pages from this repo** (e.g. an `apt/` folder or a
+   dedicated `gh-pages` branch): static files, token-free, free,
+   served over HTTPS from the project's own public home. The flat
+   repo is a handful of small files; Pages handles it easily. This
+   is the recommended Phase E route — no VM dependency, no new
+   accounts, and the URL is stable and public by design.
+2. **GitHub Releases assets**: now downloadable without a token, but
+   asset URLs change per release and apt needs a stable directory
+   layout (`Packages`, `InRelease` at fixed paths), so Releases fit
+   ISO publishing better than apt hosting. Not recommended for apt.
+3. **Cloudflare R2 public bucket**: still viable, adds an account
+   and DNS surface for no gain over Pages at this size.
+4. **Oracle VM unguessable path** (the private-now choice below):
+   keep only as a fallback/redirect for any installs that already
+   point at it; new installs should get the public URL.
+
+Migration checklist (Phase E):
+
+- [ ] Youness: signing-key ceremony (steps below) — unchanged, the
+      key is the trust anchor on every route.
+- [ ] Publish workflow targets Pages instead of rsync-to-VM:
+      build dhb-*, sign flat repo, commit/push the static files to
+      the Pages branch/folder. (Workflow file is Youness's to commit;
+      prepared snippet in `docs/publish-apt-workflow.yml` needs its
+      publish step swapped — do that when the key exists.)
+- [ ] `dhb-defaults` bump: `dhb.sources` URI = public Pages URL,
+      `Enabled: yes`, keyring shipped. Conffile caution below still
+      applies to locally modified copies.
+- [ ] Weekly re-sign keeps `Valid-Until` fresh (90 days) — on Pages
+      this is a scheduled workflow run that re-signs and republishes.
+- [ ] VM proof unchanged: install ISO -> `apt update` -> publish a
+      bumped dhb-defaults -> `apt upgrade` delivers it.
+- [ ] If the VM route was ever live for real installs, keep it
+      serving until those installs have updated to the public URL.
+
+The private-now analysis below is kept as the record of why the VM
+route was chosen while the repo was private.
+
+## Hosting decision (2026-12-18, superseded above): private-now, public later
 
 Constraint: DHB-OS is **not revealed** until Youness says so, and apt
 clients must fetch without any secret embedded in the ISO.
