@@ -1,7 +1,7 @@
 # DHB-OS first-login desktop default (Phase B, mockups v2 approved
 # 2026-12-18): desert-night wallpaper, slim top bar (falcon Kickoff
 # left, clock center, system tray right) and a floating centered
-# dock at the bottom (falcon launcher, Dolphin, Firefox ESR,
+# dock at the bottom (falcon Application Dashboard, Dolphin,
 # Settings, Konsole, Discover). This is Youness's own Arch/KDE
 # layout, as native Plasma panels -- defaults, not locks: Plasma
 # rewrites the user copy and every change the user makes wins.
@@ -114,12 +114,15 @@ wallpaperplugin=org.kde.image
 [Containments][3][General]
 AppletOrder=9;10;11
 
+# Dock falcon = full Application Dashboard (all-apps drawer),
+# top-bar falcon above = small Kickoff menu. kickerdash ships in
+# plasma-widgets-addons (core list, trixie Plasma 6.3).
 [Containments][3][Applets][9]
 immutability=1
-plugin=org.kde.plasma.kickoff
+plugin=org.kde.plasma.kickerdash
 
 [Containments][3][Applets][9][Configuration][General]
-favorites=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop,applications:com.eddahby.todo.desktop
+favoriteApps=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop,applications:com.eddahby.todo.desktop
 icon=dhb-falcon
 
 [Containments][3][Applets][10]

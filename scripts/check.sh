@@ -422,6 +422,24 @@ grep -q 'com.eddahby.todo.desktop' \
 grep -q 'me.eddahby.dhb.control' \
 	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
 	|| fail "control plasmoid missing from top panel seed"
+# Launcher split: top-bar falcon = Kickoff small menu, dock
+# falcon = Application Dashboard (kickerdash, full all-apps
+# drawer; ships in plasma-widgets-addons, core list). Both
+# opening the small menu was the 2026-12-18 VM complaint.
+seed=config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc
+[ "$(grep -c '^plugin=org.kde.plasma.kickoff$' "$seed")" = 1 ] \
+	|| fail "exactly one Kickoff (top bar) expected in panel seed"
+[ "$(grep -c '^plugin=org.kde.plasma.kickerdash$' "$seed")" = 1 ] \
+	|| fail "exactly one Application Dashboard (dock) expected in panel seed"
+grep -qx 'plasma-widgets-addons' config/package-lists/dhb-core.list.chroot \
+	|| fail "plasma-widgets-addons missing from core (kickerdash provider)"
+grep -A1 '^\[org.kde.plasma.kickerdash\]$' \
+	config/includes.chroot/etc/xdg/kglobalshortcutsrc \
+	| grep -qx '_launch=Alt+F1' \
+	|| fail "Alt+F1 does not open the Application Dashboard"
+cmp -s config/includes.chroot/etc/xdg/kglobalshortcutsrc \
+	config/includes.chroot/etc/skel/.config/kglobalshortcutsrc \
+	|| fail "kglobalshortcutsrc seeds differ between xdg and skel"
 cmp -s config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
 	config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
 	|| fail "panel seeds differ between xdg and skel"
