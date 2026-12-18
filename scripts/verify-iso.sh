@@ -137,7 +137,11 @@ if xorriso -osirrox on -indev "$iso" \
 		for path in usr/local/bin/dhb-apply-wallpaper \
 			usr/share/grub/themes/dhb/theme.txt \
 			usr/share/icons/hicolor/256x256/apps/dhb-falcon.png \
-			usr/share/wallpapers/dhb/default.jpg; do
+			usr/share/wallpapers/dhb/default.jpg \
+			usr/share/icons/WhiteSur-dark/index.theme \
+			usr/share/plasma/desktoptheme/WhiteSur-dark/metadata.json \
+			usr/share/Kvantum/WhiteSurDark/WhiteSurDark.kvconfig \
+			usr/share/sddm/themes/WhiteSur-dark/Main.qml; do
 			if unsquashfs -cat "$sq" "$path" >/dev/null 2>&1; then
 				pass "present in image: $path"
 			else

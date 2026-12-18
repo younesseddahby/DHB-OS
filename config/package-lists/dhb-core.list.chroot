@@ -40,6 +40,9 @@ kde-cli-tools
 kio-extras
 breeze
 breeze-icon-theme
+qt6-style-kvantum
+bibata-cursor-theme
+oxygen-sounds
 kde-style-breeze
 # Phase B top-bar tray: network-speed plasmoid (org.kde.plasma.netspeed)
 # ships only in plasma-widgets-addons (stock KDE addons, trixie 6.3.5).

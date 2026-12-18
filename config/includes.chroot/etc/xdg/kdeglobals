@@ -2,8 +2,8 @@
 # Files in /etc/xdg are defaults, not locks: every user can change
 # all of this in System Settings.
 [KDE]
-LookAndFeelPackage=org.kde.breezedark.desktop
-widgetStyle=Breeze
+LookAndFeelPackage=com.github.vinceliuice.WhiteSur-dark
+widgetStyle=kvantum
 SingleClick=false
 
 [General]
@@ -17,7 +17,10 @@ toolBarFont=Noto Sans,10,-1,5,50,0,0,0,0,0
 menuFont=Noto Sans,10,-1,5,50,0,0,0,0,0
 
 [Icons]
-Theme=breeze-dark
+Theme=WhiteSur-dark
+
+[Sounds]
+Theme=oxygen
 
 # Graphite identity (docs/BRANDING.md, mockups v2) layered over
 # Breeze Dark: graphite #111214, panel #1A1B1E, silver #C7C9CC,

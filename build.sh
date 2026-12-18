@@ -25,7 +25,11 @@ fi
 
 # GitHub snapshot pushes do not preserve executable bits, so restore them
 # for every script live-build or the installed system will execute.
-chmod +x auto/config build.sh scripts/check.sh
+chmod +x auto/config build.sh scripts/check.sh scripts/fetch-whitesur.sh
+
+# WhiteSur-dark icons + Plasma/Kvantum/SDDM theme (GPL-3.0,
+# dark only, pinned upstream; not in Debian trixie).
+sh scripts/fetch-whitesur.sh config/includes.chroot/usr/share
 chmod +x config/hooks/normal/*.hook.chroot
 chmod +x config/hooks/normal/*.hook.binary
 chmod +x config/includes.chroot/usr/local/bin/dhb-welcome

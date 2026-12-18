@@ -543,4 +543,42 @@ grep -qx 'ColorScheme=DHBGraphite' config/includes.chroot/etc/xdg/kdeglobals \
 grep -qx 'BorderlessMaximizedWindows=true' config/includes.chroot/etc/xdg/kwinrc \
 	|| fail "kwinrc borderless maximized missing"
 
+# WhiteSur-dark look (his Arch): icons, Plasma style, Aurorae,
+# Kvantum dark, SDDM, blur. Themes fetched pinned at build time.
+grep -qx 'Theme=WhiteSur-dark' config/includes.chroot/etc/xdg/kdeglobals \
+	|| fail "kdeglobals icon theme is not WhiteSur-dark"
+grep -qx 'widgetStyle=kvantum' config/includes.chroot/etc/xdg/kdeglobals \
+	|| fail "kdeglobals widgetStyle is not kvantum"
+grep -qx 'LookAndFeelPackage=com.github.vinceliuice.WhiteSur-dark' \
+	config/includes.chroot/etc/xdg/kdeglobals \
+	|| fail "kdeglobals LookAndFeel is not WhiteSur-dark"
+grep -qx 'name=WhiteSur-dark' config/includes.chroot/etc/xdg/plasmarc \
+	|| fail "plasmarc theme is not WhiteSur-dark"
+grep -qx 'theme=WhiteSurDark' config/includes.chroot/etc/xdg/Kvantum/kvantum.kvconfig \
+	|| fail "Kvantum theme is not WhiteSurDark"
+grep -qx 'oxygen-sounds' config/package-lists/dhb-core.list.chroot \
+	|| fail "oxygen-sounds missing from core list"
+grep -A1 '^\[Sounds\]' config/includes.chroot/etc/xdg/kdeglobals | grep -qx 'Theme=oxygen' \
+	|| fail "sound theme is not oxygen"
+grep -qx 'bibata-cursor-theme' config/package-lists/dhb-core.list.chroot \
+	|| fail "bibata-cursor-theme missing from core list"
+grep -qx 'cursorTheme=Bibata-Modern-Ice' config/includes.chroot/etc/xdg/kcminputrc \
+	|| fail "cursor theme is not Bibata-Modern-Ice"
+grep -qx 'CursorTheme=Bibata-Modern-Ice' config/includes.chroot/etc/sddm.conf.d/dhb.conf \
+	|| fail "SDDM cursor is not Bibata-Modern-Ice"
+grep -qx 'qt6-style-kvantum' config/package-lists/dhb-core.list.chroot \
+	|| fail "qt6-style-kvantum missing from core list"
+grep -qx 'blurEnabled=true' config/includes.chroot/etc/xdg/kwinrc \
+	|| fail "KWin blur effect not enabled"
+grep -qx 'theme=__aurorae__svg__WhiteSur-dark' config/includes.chroot/etc/xdg/kwinrc \
+	|| fail "Aurorae decoration is not WhiteSur-dark"
+grep -qx 'Current=WhiteSur-dark' config/includes.chroot/etc/sddm.conf.d/dhb.conf \
+	|| fail "SDDM theme is not WhiteSur-dark"
+[ -f scripts/fetch-whitesur.sh ] || fail "fetch-whitesur.sh missing"
+grep -q 'WhiteSur-icon-theme' scripts/fetch-whitesur.sh \
+	|| fail "fetch-whitesur.sh does not fetch icon theme"
+grep -q 'fetch-whitesur' build.sh || fail "build.sh does not fetch WhiteSur"
+grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
+	|| fail "dhb-branding build does not fetch WhiteSur"
+
 echo "DHB-OS scaffold check: PASS"

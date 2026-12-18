@@ -11,5 +11,7 @@ Architecture: all
 Depends: ${misc:Depends}, plymouth, sddm-theme-breeze
 Description: DHB-OS visual identity
  Falcon logo and icon, wallpapers, os-release identity, GRUB theme,
- SDDM/Calamares/Plymouth theme assets.
+ SDDM/Calamares/Plymouth theme assets, WhiteSur-dark icons +
+ Plasma/Aurorae/Kvantum/SDDM theme (GPL-3.0, fetched pinned
+ at package build, dark variant only).
  Graphite/silver/deep-red, no slogan.

@@ -5,3 +5,12 @@ Source: https://github.com/younesseddahby/DHB-OS
 Files: *
 Copyright: 2026 Youness Eddahby
 License: MIT
+
+Files: usr/share/icons/WhiteSur-dark/* usr/share/plasma/*
+ usr/share/aurorae/* usr/share/Kvantum/* usr/share/sddm/themes/WhiteSur-dark/*
+ usr/share/color-schemes/WhiteSurDark.colors
+Copyright: vinceliuice and contributors
+License: GPL-3.0
+Comment: WhiteSur icon/KDE themes, fetched pinned at build
+ time by scripts/fetch-whitesur.sh; full license texts ship in
+ /usr/share/doc/dhb-branding/.

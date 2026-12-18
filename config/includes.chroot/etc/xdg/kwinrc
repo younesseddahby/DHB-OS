@@ -5,5 +5,17 @@
 BorderlessMaximizedWindows=true
 
 [org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__WhiteSur-dark
+ButtonsOnLeft=XAI
+ButtonsOnRight=
+
+[Plugins]
+# Blur behind translucent panels/menus (his Arch look).
+# GPU cost is modest on modern iGPUs; users can disable in
+# Settings > Desktop Effects. VM software rendering may ignore it.
+blurEnabled=true
+
+[Effect-blur]
+BlurStrength=8
+NoiseStrength=4

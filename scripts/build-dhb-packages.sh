@@ -55,6 +55,9 @@ for pkg in dhb-welcome dhb-defaults dhb-branding dhb-control; do
 	# only if listed; generate the list.
 	(cd "$stage" && find etc -type f 2>/dev/null | sed 's|^|/|' > DEBIAN/conffiles) || true
 	[ -s "$stage/DEBIAN/conffiles" ] || rm -f "$stage/DEBIAN/conffiles"
+	if [ "$pkg" = dhb-branding ]; then
+		sh scripts/fetch-whitesur.sh "$stage/usr/share"
+	fi
 	dpkg-deb --root-owner-group --build "$stage" "$out/${pkg}_${version}_all.deb" >/dev/null
 	echo "built $out/${pkg}_${version}_all.deb"
 	rm -rf "$stage"
