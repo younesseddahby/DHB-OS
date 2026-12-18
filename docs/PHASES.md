@@ -99,8 +99,18 @@ local-only until a normal git push (snapshot-push carries UTF-8 only).
       slideshow prepared in text/config 2026-12-17 (see BRANDING.md);
       Plymouth theme + binary assets in repo + on-screen proof remain.
 - [~] KDE defaults prepared: Breeze Dark, Noto Sans, cursor, lock/login
-      wallpaper, skel desktop wallpaper. Panel layout/shortcuts stay
-      stock until gate screenshots.
+      wallpaper, skel desktop wallpaper.
+- [ ] Desktop layout DECIDED 2026-12-18 (Youness, from photos of his own
+      Arch/KDE setup; supersedes the earlier bottom-panel pick): slim top
+      bar (falcon launcher left, clock center, tray right — network speed,
+      notifications, clipboard, volume, brightness, keyboard layout,
+      WiFi, battery) + floating centered dock at bottom (falcon launcher,
+      Dolphin, Firefox ESR, Settings, Konsole, Discover), zero desktop
+      clutter. Launcher menu and control-center panel in the same graphite
+      identity. Mockups v2 (desktop/launcher/control) sent for his
+      approval before build; top panel + floating dock panel are native
+      Plasma, the control center needs a custom plasmoid or themed tray
+      popups — decide at build time.
 - [~] Hostname + os-release say DHB-OS in config/hook; About page proof on screen remains.
 - [ ] English and Arabic first-class, no French focus: installer languages, locale packs, keyboard
       layouts, Arabic font coverage verified on screen.
