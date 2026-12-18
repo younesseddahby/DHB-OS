@@ -22,11 +22,23 @@ emit() {
 }
 
 # --- Identity -------------------------------------------------------
+# Greeting name: first name of a real user only. Generic accounts
+# (live session, installer leftovers, root) emit an empty
+# display_name so main.qml greets "Hi there" instead of
+# "Hi DHB-OS Live" (2026-12-18, same bug class as To Do greeting).
 user=$(id -un 2>/dev/null)
 gecos=$(getent passwd "$user" 2>/dev/null | cut -d: -f5 | cut -d, -f1)
 [ -n "$gecos" ] || gecos=$user
+case $user in
+    live|dhb|user|debian|root) gecos="" ;;
+esac
+case $gecos in
+    "DHB-OS Live"|"Debian Live user"|live|dhb|user|debian|root) gecos="" ;;
+esac
+# First name only ("Ahmed Benali" -> "Ahmed").
+display_name=$(printf '%s' "$gecos" | cut -d' ' -f1)
 emit user "$user"
-emit display_name "$gecos"
+emit display_name "$display_name"
 
 # --- Battery (UPower, system bus) -----------------------------------
 # Enumerate devices, keep the first present battery (Type 2).

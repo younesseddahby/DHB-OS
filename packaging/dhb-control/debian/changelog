@@ -1,3 +1,12 @@
+dhb-control (0.1.1-1) trixie; urgency=medium
+
+  * Greeting: generic accounts (live, dhb, user, debian, root,
+    "DHB-OS Live") get "Hi there" (Arabic equivalent in AR)
+    instead of "Hi DHB-OS Live"; real users keep their first
+    name only. Probe filters, QML falls back, check.sh guards.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 20:15:00 +0000
+
 dhb-control (0.1.0-1) trixie; urgency=medium
 
   * Phase C control center plasmoid (mock2-control approved

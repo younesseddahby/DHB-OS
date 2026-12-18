@@ -55,7 +55,7 @@ PlasmoidItem {
     readonly property bool rtl: Qt.locale().name.indexOf("ar") === 0
     readonly property var strings: ({
         "en": {
-            "title": "Control Center", "hi": "Hi %1",
+            "title": "Control Center", "hi": "Hi %1", "hiThere": "Hi there",
             "charging": "Charging", "discharging": "On battery",
             "full": "Fully charged", "empty": "Battery empty",
             "nowPlaying": "Now playing", "nothingPlaying": "Nothing playing",
@@ -68,7 +68,7 @@ PlasmoidItem {
             "brightness": "Brightness", "volume": "Volume", "muted": "Muted"
         },
         "ar": {
-            "title": "مركز التحكم", "hi": "مرحباً %1",
+            "title": "مركز التحكم", "hi": "مرحباً %1", "hiThere": "مرحباً",
             "charging": "جارٍ الشحن", "discharging": "على البطارية",
             "full": "اكتمل الشحن", "empty": "البطارية فارغة",
             "nowPlaying": "يُشغَّل الآن", "nothingPlaying": "لا شيء يُشغَّل",
@@ -177,7 +177,10 @@ PlasmoidItem {
             var v = parseFloat(kv[key]);
             return isNaN(v) ? fallback : v;
         }
-        displayName = kv["display_name"] || displayName;
+        // Empty display_name = generic account (live/root/...):
+        // greeting falls back to "Hi there", never a fake name.
+        if (kv["display_name"] !== undefined)
+            displayName = kv["display_name"];
         battPresent = kv["batt_present"] === "1";
         battPct = num("batt_pct", -1);
         battState = kv["batt_state"] || "unknown";
@@ -611,7 +614,7 @@ PlasmoidItem {
                             PlasmaComponents3.Label {
                                 anchors.centerIn: parent
                                 text: root.displayName.length > 0
-                                    ? root.displayName.charAt(0).toUpperCase() : "?"
+                                    ? root.displayName.charAt(0).toUpperCase() : "D"
                                 color: root.silver
                                 font.pointSize: 16
                                 font.weight: Font.DemiBold
@@ -622,7 +625,9 @@ PlasmoidItem {
                             RowLayout {
                                 spacing: 12
                                 PlasmaComponents3.Label {
-                                    text: root.tr("hi").arg(root.displayName)
+                                    text: root.displayName.length > 0
+                                        ? root.tr("hi").arg(root.displayName)
+                                        : root.tr("hiThere")
                                     color: root.offWhite
                                     font.pointSize: 15
                                     font.weight: Font.DemiBold

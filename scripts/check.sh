@@ -429,6 +429,21 @@ grep -q 'com.eddahby.todo.desktop' \
 grep -q 'me.eddahby.dhb.control' \
 	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
 	|| fail "control plasmoid missing from top panel seed"
+# Control Center greeting: generic accounts must not be greeted by
+# their account name ("Hi DHB-OS Live" in the live session, same
+# bug class as the To Do hardcoded greeting, 2026-12-18). Probe
+# filters generic user/gecos to empty display_name; QML falls
+# back to hiThere ("Hi there" / Arabic equivalent).
+probe=config/includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control/contents/code/probe.sh
+qml=config/includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control/contents/ui/main.qml
+grep -q 'live|dhb|user|debian|root' "$probe" \
+	|| fail "control probe lost generic-account greeting filter"
+grep -q '"DHB-OS Live"' "$probe" \
+	|| fail "control probe lost DHB-OS Live greeting filter"
+grep -q '"hiThere": "Hi there"' "$qml" \
+	|| fail "control QML lost Hi there greeting fallback"
+grep -q 'root.tr("hiThere")' "$qml" \
+	|| fail "control QML greeting does not use hiThere fallback"
 # Launcher split: top-bar falcon = Kickoff small menu, dock
 # falcon = Application Dashboard (kickerdash, full all-apps
 # drawer; ships in plasma-widgets-addons, core list). Both
