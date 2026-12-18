@@ -1,21 +1,31 @@
-name: Build DHB-OS ISO
+name: Release DHB-OS ISO
 
-# Manual trigger only: an ISO build downloads gigabytes of Debian packages
-# and takes a while. It all happens on GitHub's servers, so a slow local
-# connection only matters when downloading the finished ISO artifact.
+# Tag-driven release: push a v* tag and CI builds, verifies,
+# smoke-boots, then publishes a GitHub Release with the ISO as a
+# direct-download asset (no login needed to download).
+# Youness commits this as .github/workflows/release-iso.yml
+# (Muse cannot push workflow files).
+#
+# Release flow:
+#   git tag v0.1.0-alpha && git push origin v0.1.0-alpha
+#   -> this workflow -> Release with dhb-os-v0.1.0-alpha-amd64.iso
+#   + SHA256SUMS. Site Download button then points at:
+#   https://github.com/younesseddahby/DHB-OS/releases/download/v0.1.0-alpha/dhb-os-v0.1.0-alpha-amd64.iso
 "on":
-  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: dhb-iso-build
+  group: dhb-iso-release
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build ISO (Debian trixie container)
+    name: Build + release ISO (Debian trixie container)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     container:
@@ -96,20 +106,74 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: ISO info and checksum
+      - name: Prepare release assets
         run: |
-          ls -lh ./*.iso
-          sha256sum ./*.iso | tee dhb-os-0.1-amd64.sha256
-          ls -lh ./*.packages 2>/dev/null || true
+          tag="${GITHUB_REF_NAME}"
+          iso=$(ls ./*.iso | head -1)
+          mkdir -p release-assets
+          cp "$iso" "release-assets/dhb-os-${tag}-amd64.iso"
+          cd release-assets
+          sha256sum "dhb-os-${tag}-amd64.iso" > SHA256SUMS
+          ls -lh
+          cat SHA256SUMS
 
-      - name: Upload ISO artifact
-        uses: actions/upload-artifact@v4
+      - name: Write release notes
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          cat > release-notes.md <<EOF
+          # DHB-OS ${tag} — alpha
+
+          A light, tight Linux desktop based on Debian 13 (trixie)
+          with KDE Plasma. Install only what you need.
+
+          **Alpha software — try it in a VM first.** Do not install
+          on your main machine yet. Back up anything important.
+
+          ## What's included
+
+          - Minimal KDE Plasma desktop, Firefox ESR, Dolphin,
+            Konsole, Kate, Ark, Spectacle, System Monitor
+          - Discover with Flatpak/Flathub — no Snap, no ads,
+            no telemetry
+          - To Do app preinstalled in the dock
+          - Welcome bundles (office, development, media, creative,
+            gaming, communication, printing) — opt-in, nothing
+            pre-checked; skipping leaves a clean system
+          - English and Arabic support; signed DHB update repo for
+            dhb-* packages between ISO releases
+
+          ## Verify your download
+
+          Download \`SHA256SUMS\` next to the ISO, then:
+
+          \`\`\`bash
+          sha256sum -c SHA256SUMS
+          \`\`\`
+
+          It must print \`dhb-os-${tag}-amd64.iso: OK\`.
+
+          ## Known unproven / limitations
+
+          - Secure Boot: prepared, not yet proven on hardware
+          - Real-hardware testing: limited — VM-first for now
+          - Arabic RTL installer/desktop: testing in progress
+          - Installer matrix (dual-boot, LUKS, btrfs cases) not
+            fully run yet
+          - Idle RAM / installed size targets not yet measured
+
+          DHB-OS is based on Debian and uses KDE Plasma; it is not
+          affiliated with or endorsed by Debian or KDE.
+          EOF
+          cat release-notes.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: dhb-os-0.1-iso
-          path: |
-            *.iso
-            *.sha256
-            *.packages
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
+          tag_name: ${{ github.ref_name }}
+          name: DHB-OS ${{ github.ref_name }}
+          body_path: release-notes.md
+          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'rc') }}
+          files: |
+            release-assets/dhb-os-${{ github.ref_name }}-amd64.iso
+            release-assets/SHA256SUMS
+          fail_on_unmatched_files: true
