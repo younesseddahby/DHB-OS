@@ -331,3 +331,37 @@ together in one CI build + one download + VM gate.
 - Gate: his workflow edit (dhb-todo step) -> run workflow ->
   verify-iso -> one download -> VM screenshots (Welcome EN/AR,
   control center, To Do from dock, installer, desktop).
+
+## Phase D — Own APT repo + signing (2026-12-18, gate open)
+
+Youness: "go D". Implemented and sandbox-verified; hosting + key
+ceremony are his steps, gate open. Design: docs/PACKAGE-REPO.md.
+
+- Hosting: private GitHub Releases cannot serve apt without an
+  embedded token (leak) and a public repo would reveal DHB-OS, so
+  private-now = signed flat repo as static files on the Oracle VM
+  under an unguessable path on an existing domain (no new DNS/CT
+  entry, no keys on the box). At reveal, migrate the same signed
+  repo to GitHub Releases/R2 via a dhb-defaults sources update;
+  signing key unchanged.
+- Flat repo (deb <url> ./): five packages, one suite; dists/pool
+  complexity not earned. scripts/apt-repo.sh builds + signs
+  (Packages, Release/InRelease/Release.gpg, Valid-Until 90d),
+  refuses without DHB_APT_KEY_ID.
+- Signing custody: scripts/make-signing-key.sh run by Youness
+  (ed25519, passphrase, 5y); public key ships in dhb-defaults
+  /usr/share/keyrings/dhb-archive-keyring.asc (armored, Signed-By
+  pinned); private key only in his offline backup + Actions
+  secrets. Never git/chat/ISO/VM.
+- dhb-defaults 0.4.0-1 ships dhb.sources DISABLED, placeholder
+  URI, until hosting+key live. scripts/bump-dhb-package.sh is the
+  version-bump flow. docs/publish-apt-workflow.yml prepared for
+  his workflow commit (build, sign from secrets, rsync, weekly
+  re-sign; dhb-todo optional input).
+- Verified: scripts/test-apt-repo.sh PASS (throwaway key): apt
+  update signature OK, download OK, tampered .deb rejected,
+  tampered Release rejected. check.sh asserts Phase D wiring.
+- His steps: key ceremony, secrets, real URI + enable sources,
+  workflow copy, VM upgrade proof (install -> publish bump ->
+  apt upgrade, no reinstall). Phase E public-ready only on his
+  reveal order.

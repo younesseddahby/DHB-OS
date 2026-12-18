@@ -1,42 +1,112 @@
-# DHB package repo — design (not live yet)
+# DHB package repo — Phase D (implemented, hosting/key pending Youness)
 
-The anti-repack step: `dhb-welcome`, `dhb-defaults`, `dhb-branding`
-(and later `dhb-archive-keyring`) as real Debian packages, updated
-through apt between ISO releases. Skeletons in `packaging/`.
-Built locally 2026-12-17: all three .debs build via
-`scripts/build-dhb-packages.sh` (dpkg-deb, no debhelper needed),
-install + remove cleanly in a fake root. Not signed, not hosted,
-not in the ISO yet — VM install proof still required.
+The anti-repack step: `dhb-branding`, `dhb-defaults`, `dhb-welcome`,
+`dhb-control`, `dhb-todo` update through apt/Discover between ISO
+releases. Everything below is built and tested except the two steps
+only Youness can do: the signing-key ceremony and turning on hosting.
 
-## How it will work
+## Hosting decision (2026-12-18): private-now, public later
 
-1. **Build in CI** (GitHub Actions, debian:trixie container):
-   stage each `packaging/<pkg>/` with the files its `.install`
-   references, then `dpkg-buildpackage -us -uc -b`.
-   Gate: resulting .deb installs + removes cleanly in a VM snapshot
-   before it ever enters the ISO package lists.
-2. **Signing key**: one offline GPG key for the archive, public half
-   shipped as `dhb-archive-keyring` package in the ISO
-   (`/usr/share/keyrings/dhb-archive-keyring.gpg`). Private key never
-   in the repo, never in CI secrets longer than the signing job.
-3. **Hosting options** (pick at implementation, cheapest first):
-   GitHub Pages + aptly/reprepro static repo; Cloudflare R2/Pages;
-   the Oracle VM (already running, but single point of failure).
-   Static repo = `dists/trixie/main/binary-amd64/Packages(.gz)` +
-   signed `Release`/`InRelease` + pool of .debs.
-4. **ISO integration**: `config/includes.chroot/etc/apt/sources.list.d/dhb.list`
-   with `deb [signed-by=/usr/share/keyrings/dhb-archive-keyring.gpg] <url> trixie main`,
-   keyring package named in dhb-core list, dhb-* packages replace the
-   live-build includes file by file (never both shipping same path).
-5. **Update flow**: user runs Discover/apt as usual; DHB improvements
-   arrive as normal package updates. Security policy unchanged
-   (Debian security automatic; DHB repo updates user-controlled
-   unless a fix is security-critical — decide per release, document).
+Constraint: DHB-OS is **not revealed** until Youness says so, and apt
+clients must fetch without any secret embedded in the ISO.
 
-## Honest status / next proof
+| Route | Verdict |
+|---|---|
+| GitHub Releases on the private repo | **Cannot work.** Private release assets need an auth token; embedding one in the ISO leaks it to every install. Making the repo public = revealing DHB-OS. Rejected for now, perfect at reveal. |
+| New public repo with only .debs | Reveals the project name/packages publicly. Rejected until reveal. |
+| Cloudflare R2 public bucket | Works token-free, but a public `r2.dev`/custom-domain endpoint is discoverable and needs account setup; keep as reveal-time option. |
+| **Oracle VM, static files under an unguessable path on an existing domain** | **Chosen for private-now.** Free (VM already runs), no new DNS name (nothing new in certificate-transparency logs), path is a long random string known only via the installed sources entry, static files only — no signing key, no app code on the box. Caddy serves the directory; rsync publishes. |
+| Local `file://` repo | Test only (`scripts/test-apt-repo.sh`). |
 
-- [x] Build all three .debs locally, install/remove in fake root (2026-12-17)
-- [ ] Build in CI (snippet in CI-VERIFY-SNIPPET.md), install/remove in VM
-- [ ] Generate archive key, dhb-archive-keyring package
-- [ ] Static repo hosted, signed Release verified by apt in VM
-- [ ] ISO ships dhb-* from repo instead of includes
+Migration at reveal (Phase E): publish the same signed flat repo to
+GitHub Releases or R2, ship a `dhb-defaults` update pointing
+`dhb.sources` at the public URL, keep the VM path serving (or
+redirecting) until old installs have updated. The signing key does
+not change, so trust carries over.
+
+Honest limits of the private-now route: anyone with the ISO/installed
+system can read the unguessable URL from `dhb.sources` — that is
+intended (they are the update clients), it is obscurity against
+public discovery, not access control. The VM is a single point of
+failure; if it dies, updates pause, nothing breaks on installed
+systems (apt just cannot fetch DHB updates until it returns).
+
+## Repo format: signed flat repo
+
+`deb [signed-by=/usr/share/keyrings/dhb-archive-keyring.asc] <url> ./`
+
+Five small packages, one suite, `all`+`amd64`: a flat repo
+(`Packages`, `Packages.gz`, signed `Release`/`InRelease`,
+`Release.gpg`, the `.deb`s in one directory) is all that is needed
+and hosts anywhere static. `dists/`+`pool/` earns its complexity
+with multiple suites/components; we have neither.
+`scripts/apt-repo.sh <deb-dir> <out-dir>` builds and signs it,
+refusing to run without `DHB_APT_KEY_ID`. Release carries
+`Valid-Until` (90 days); the publish workflow re-signs weekly.
+
+## Signing key custody
+
+- Generated **by Youness on his machine**: `sh scripts/make-signing-key.sh`
+  (dedicated ed25519 sign-only key, passphrase, 5-year expiry).
+- Public key → `packaging/dhb-defaults/dhb-archive-keyring.asc`,
+  shipped by dhb-defaults to `/usr/share/keyrings/`; `dhb.sources`
+  pins it with `Signed-By:` (armored keyring verified working).
+  Public key is safe to commit/ship.
+- Private key → passphrase-protected backup in
+  `~/dhb-apt-signing-key-backup/` on his machine (offline copies x2)
+  + GitHub Actions secrets `DHB_APT_SIGNING_KEY`,
+  `DHB_APT_SIGNING_PASSPHRASE`, `DHB_APT_KEY_ID` for CI signing.
+  Never in git, chat, memory, the ISO, or on the VM host.
+- Losing private key + passphrase = updates stop being trusted;
+  recovery is a new keyring in a new ISO. Renew before the 5-year
+  expiry; rotation = ship new public key in dhb-defaults first,
+  then sign with the new key.
+
+## What ships today
+
+- `dhb-defaults` 0.4.0-1 ships `/etc/apt/sources.list.d/dhb.sources`
+  **disabled** with a placeholder URI, so apt on the ISO never
+  breaks before hosting/key are live. Same file in the ISO includes.
+- `scripts/apt-repo.sh` (build+sign), `scripts/test-apt-repo.sh`
+  (throwaway-key end-to-end proof), `scripts/bump-dhb-package.sh`
+  (version-bump flow), `scripts/make-signing-key.sh` (ceremony).
+- `docs/publish-apt-workflow.yml`: prepared publish workflow
+  (build dhb-*, optional dhb-todo, sign from secrets, rsync static
+  files to host, weekly re-sign). Youness copies it to
+  `.github/workflows/publish-apt.yml` (workflows permission).
+
+## Update flow (once live)
+
+1. Change a dhb-* package; `sh scripts/bump-dhb-package.sh <pkg>
+   <higher-version> "<change>"` (never reuse a version).
+2. Push; publish workflow builds, signs, rsyncs the flat repo.
+3. Installed systems: Discover/apt sees the new dhb-* version and
+   updates like any package. Debian security updates unchanged.
+   Note: `dhb.sources` is a conffile — user edits are preserved on
+   dhb-defaults upgrades (migration to a public URL must account
+   for locally modified copies).
+
+## Youness's exact steps to go live
+
+1. `sh scripts/make-signing-key.sh` on his machine; set passphrase;
+   back up `~/dhb-apt-signing-key-backup/` offline twice.
+2. Create the three signing secrets in GitHub repo settings
+   (script prints them), plus host secrets `DHB_REPO_SSH_KEY`,
+   `DHB_REPO_HOST`, `DHB_REPO_USER`, `DHB_REPO_PATH` (unguessable
+   static dir on the VM) and variable `DHB_APT_REPO_URL`.
+3. Commit public key + `.install` change (script wires it), set the
+   real URI + `Enabled: yes` in `dhb.sources`, bump dhb-defaults.
+4. Copy `docs/publish-apt-workflow.yml` to
+   `.github/workflows/publish-apt.yml`; run it once manually.
+5. VM proof: install ISO -> `apt update` -> publish a bumped
+   dhb-defaults -> `apt upgrade` delivers it without reinstall.
+
+## Verification (2026-12-18, sandbox)
+
+`scripts/test-apt-repo.sh` PASS with a throwaway key: dhb-* .debs
+built, signed flat repo generated, `apt update` verified the
+InRelease signature against the armored keyring, `apt download
+dhb-welcome` succeeded, a byte-tampered .deb was rejected (hash
+mismatch), a tampered Release was rejected (signature failure),
+shipped `dhb.sources` confirmed disabled. Real-key/VM/CI proof
+waits on the steps above — no gate claimed.

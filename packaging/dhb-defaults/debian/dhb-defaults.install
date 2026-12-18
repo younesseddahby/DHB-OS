@@ -13,3 +13,4 @@ config/includes.chroot/etc/xdg/plasmashellrc etc/xdg/
 config/includes.chroot/etc/xdg/kxkbrc etc/xdg/
 config/includes.chroot/etc/skel/.config/autostart/dhb-wallpaper.desktop etc/skel/.config/autostart/
 config/includes.chroot/usr/local/bin/dhb-apply-wallpaper usr/local/bin/
+config/includes.chroot/etc/apt/sources.list.d/dhb.sources etc/apt/sources.list.d/
