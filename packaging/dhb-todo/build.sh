@@ -28,9 +28,9 @@ set -eu
 umask 022
 
 TODO_REPO="https://github.com/younesseddahby/ToDo-APP.git"
-TODO_COMMIT="fb998e6622642bc5f5b3740bd874bada5b87cb9f"
+TODO_COMMIT="8775cc9c1e0fb3c8bf41792db7467428cc0517c5"
 TODO_UPSTREAM_VERSION="0.3.0"
-PKG_VERSION="0.3.0+git20251215.fb998e6-1"
+PKG_VERSION="0.3.0+git20261218.8775cc9-1"
 
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:-dist}"

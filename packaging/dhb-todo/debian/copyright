@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: To Do (todo-app)
 Source: https://github.com/younesseddahby/ToDo-APP
-Comment: Pinned commit fb998e6622642bc5f5b3740bd874bada5b87cb9f.
+Comment: Pinned commit 8775cc9c1e0fb3c8bf41792db7467428cc0517c5.
  The DHB-OS packaging in packaging/dhb-todo/ is part of DHB-OS.
 
 Files: *

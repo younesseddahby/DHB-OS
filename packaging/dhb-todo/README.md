@@ -20,9 +20,9 @@ integrates it (those files are shared with other Phase C work).
   and assembles `dhb-todo_<version>_amd64.deb` with dpkg-deb —
   same approach as `scripts/build-dhb-packages.sh`.
 
-Pin: commit `fb998e6622642bc5f5b3740bd874bada5b87cb9f`
+Pin: commit `8775cc9c1e0fb3c8bf41792db7467428cc0517c5`
 (main HEAD 2026-12-15, upstream version still `0.3.0`).
-Package version: `0.3.0+git20251215.fb998e6-1` — honest about
+Package version: `0.3.0+git20261218.8775cc9-1` — honest about
 being post-v0.3.0-tag code. Bump the pin + version together when
 Youness says a newer To Do main is the one to ship; his per-item
 pass/fail for the Dec 7/15 rounds is still pending, so this pin

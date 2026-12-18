@@ -1,3 +1,11 @@
+dhb-todo (0.3.0+git20261218.8775cc9-1) trixie; urgency=medium
+
+  * Pin upstream 8775cc9: greeting now uses the system account
+    name (generic on live/root accounts) instead of hardcoded
+    "Youness", so every DHB-OS user sees their own name.
+
+ -- Youness Eddahby <youness@eddahby.dev>  Fri, 18 Dec 2026 19:50:00 +0000
+
 dhb-todo (0.3.0+git20251215.fb998e6-1) trixie; urgency=medium
 
   * Phase C: preinstall Youness's To Do app in DHB-OS (floating
