@@ -20,12 +20,14 @@ C. **USB bundle pack download**: one zip per bundle, fetched once
 
 Recommendation: A + C (same format), B only if users ask.
 
-## Sizes (download estimates from welcome/bundles.json v2)
+## Sizes (download estimates from welcome/bundles.json v4)
 
-office ~190 MB, dev ~90, media ~70, creative ~250, gaming ~30
+Recomputed 2026-12-18 from trixie indexes, recommends-off closure
+minus core+live (the Welcome install command is recommends-off):
+office ~110 MB, dev ~80, media ~30, creative ~190, gaming ~90
 (+Steam's own runtime download, cannot fully offline), communication
-~70 (+Telegram Flatpak), printing ~55. All bundles ≈ 755 MB + deps
-already in core. A 2 GB USB partition holds everything.
+~75 (+Telegram Flatpak), printing ~40. All bundles ≈ 615 MB.
+A 2 GB USB partition holds everything.
 
 ## Security
 

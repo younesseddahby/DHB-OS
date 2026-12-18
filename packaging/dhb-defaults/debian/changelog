@@ -1,3 +1,9 @@
+dhb-defaults (0.6.1-1) trixie; urgency=medium
+
+  * Performance defaults: Baloo off in xdg seed, systemd 30s stop timeouts, zram generator + sysctl pairing
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 19:48:08 +0000
+
 dhb-defaults (0.6.0-1) trixie; urgency=medium
 
   * WhiteSur-dark defaults: icons, Plasma style, Kvantum dark, Aurorae, blur, SDDM

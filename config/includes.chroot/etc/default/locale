@@ -1,0 +1,4 @@
+# DHB-OS default locale: English. Calamares localecfg rewrites this
+# on install from the installer choice (Arabic selectable there).
+LANG="en_US.UTF-8"
+LANGUAGE="en_US:en"

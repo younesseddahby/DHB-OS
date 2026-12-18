@@ -9,6 +9,7 @@ Homepage: https://younesseddahby.github.io/DHB-OS/
 Package: dhb-defaults
 Architecture: all
 Depends: ${misc:Depends}, plasma-workspace
+Recommends: systemd-zram-generator
 Description: DHB-OS system defaults
  KDE defaults (dark, fonts, cursor, desert-night wallpaper),
  GRUB distributor and theme selection, security-update policy.

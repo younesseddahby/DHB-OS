@@ -27,8 +27,7 @@ strings:
   versionedName: "DHB-OS 0.1"
   shortVersionedName: "DHB-OS 0.1"
   bootloaderEntryName: "DHB-OS"
-  # Placeholder until reveal: the real repo is private and must not
-  # be shown to users. Replace all three at Phase E.
+  # Real public URLs since the 2026-12-18 reveal (Phase E).
   productUrl: "https://younesseddahby.github.io/DHB-OS/"
   supportUrl: "https://github.com/younesseddahby/DHB-OS/issues"
   releaseNotesUrl: "https://github.com/younesseddahby/DHB-OS/releases"

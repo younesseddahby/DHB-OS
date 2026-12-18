@@ -83,4 +83,17 @@ chmod +x /usr/local/bin/dhb-apply-wallpaper
 chmod +x /usr/local/bin/dhb-smoke-check
 systemctl enable dhb-smoke.service
 
+# Locales: English default, Arabic ready to select. Generate both
+# now so the live session and installer can switch to Arabic without
+# a network fetch; /etc/default/locale (includes.chroot) keeps the
+# default en_US.UTF-8, and Calamares localecfg rewrites it on
+# install from the user's choice.
+if [ -f /etc/locale.gen ]; then
+	sed -i -e 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' \
+		-e 's/^# *ar_MA.UTF-8 UTF-8/ar_MA.UTF-8 UTF-8/' /etc/locale.gen
+	grep -qx 'en_US.UTF-8 UTF-8' /etc/locale.gen
+	grep -qx 'ar_MA.UTF-8 UTF-8' /etc/locale.gen
+	locale-gen en_US.UTF-8 ar_MA.UTF-8
+fi
+
 echo "DHB-OS defaults applied."

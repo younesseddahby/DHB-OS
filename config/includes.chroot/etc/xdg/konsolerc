@@ -1,0 +1,14 @@
+# DHB-OS Konsole defaults (/etc/xdg: defaults, not locks; the
+# user's ~/.config/konsolerc wins key by key). The DHB profile
+# ships in /usr/share/konsole/DHB.profile.
+[Desktop Entry]
+DefaultProfile=DHB.profile
+
+[Favorite Profiles]
+Favorites=DHB.profile
+
+[MainWindow]
+MenuBar=Enabled
+
+[TabBar]
+TabBarVisibility=ShowTabBarWhenNeeded

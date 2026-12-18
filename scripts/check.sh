@@ -50,7 +50,14 @@ for f in \
 	scripts/apt-repo.sh scripts/make-signing-key.sh \
 	scripts/test-apt-repo.sh scripts/bump-dhb-package.sh \
 	docs/publish-apt-workflow.yml \
-	config/includes.chroot/etc/apt/sources.list.d/dhb.sources; do
+	config/includes.chroot/etc/apt/sources.list.d/dhb.sources \
+	config/includes.chroot/etc/xdg/baloofilerc \
+	config/includes.chroot/etc/skel/.config/baloofilerc \
+	config/includes.chroot/etc/systemd/system.conf.d/10-dhb-timeouts.conf \
+	config/includes.chroot/etc/systemd/user.conf.d/10-dhb-timeouts.conf \
+	config/includes.chroot/etc/systemd/zram-generator.conf \
+	config/includes.chroot/etc/sysctl.d/10-dhb-zram.conf \
+	docs/VM-CHECKLIST.md; do
 	[ -f "$f" ] || fail "missing file: $f"
 done
 
@@ -457,6 +464,82 @@ grep -q '^Name=To Do' packaging/dhb-todo/com.eddahby.todo.desktop \
 sh -n packaging/dhb-todo/build.sh
 python3 -m json.tool welcome/bundles.json > /dev/null 2>&1 || true
 
+# Task B (2026-12-18): Welcome robustness, EN default, fonts and
+# app defaults. English is the default UI language; Arabic is
+# selectable (toggle / --lang=ar), never locale-derived. Bundles
+# are opt-in: no card starts selected.
+for f in \
+	config/includes.chroot/etc/fonts/conf.d/60-dhb-fonts.conf \
+	config/includes.chroot/etc/firefox/policies/policies.json \
+	config/includes.chroot/etc/xdg/dolphinrc \
+	config/includes.chroot/etc/xdg/katerc \
+	config/includes.chroot/etc/xdg/konsolerc \
+	config/includes.chroot/usr/share/konsole/DHB.profile; do
+	[ -f "$f" ] || fail "missing app-defaults file: $f"
+	grep -q "^$f " packaging/dhb-defaults/debian/dhb-defaults.install \
+		|| fail "dhb-defaults does not ship $f"
+done
+grep -A4 '^def detect_lang' welcome/dhb_welcome.py | grep -qx '    return "en"' \
+	|| fail "Welcome default language is not English"
+grep -q 'self.selected = False' welcome/dhb_welcome.py \
+	|| fail "Welcome bundle cards must start unselected (opt-in)"
+grep -q -- '--no-install-recommends' welcome/dhb_welcome.py \
+	|| fail "Welcome apt install must stay recommends-off (sizes)"
+grep -q 'DPkg::Lock::Timeout' welcome/dhb_welcome.py \
+	|| fail "Welcome apt install lost its dpkg lock timeout"
+# Firefox ESR only, no telemetry, DHB-OS homepage (unlocked).
+if grep -qi 'brave' config/package-lists/dhb-core.list.chroot \
+	welcome/bundles.json \
+	config/includes.chroot/etc/firefox/policies/policies.json; then
+	fail "Brave must never ship in DHB-OS (Firefox ESR only)"
+fi
+grep -q '"DisableTelemetry": true' \
+	config/includes.chroot/etc/firefox/policies/policies.json \
+	|| fail "Firefox telemetry is not disabled by policy"
+grep -q '"URL": "https://younesseddahby.github.io/DHB-OS/"' \
+	config/includes.chroot/etc/firefox/policies/policies.json \
+	|| fail "Firefox homepage is not the DHB-OS site"
+# Fonts: Noto Sans + Arabic + Mono in kdeglobals and fontconfig,
+# provided by fonts-noto-core/mono via the core list.
+grep -qx 'font=Noto Sans,10,-1,5,50,0,0,0,0,0' \
+	config/includes.chroot/etc/xdg/kdeglobals \
+	|| fail "kdeglobals UI font is not Noto Sans"
+grep -qx 'fixed=Noto Sans Mono,10,-1,5,50,0,0,0,0,0' \
+	config/includes.chroot/etc/xdg/kdeglobals \
+	|| fail "kdeglobals fixed font is not Noto Sans Mono"
+for fam in 'Noto Sans' 'Noto Sans Arabic' 'Noto Sans Mono' \
+	'Noto Naskh Arabic'; do
+	grep -q "<family>$fam</family>" \
+		config/includes.chroot/etc/fonts/conf.d/60-dhb-fonts.conf \
+		|| fail "fontconfig defaults missing $fam"
+done
+grep -qx 'fonts-noto' config/package-lists/dhb-core.list.chroot \
+	|| fail "fonts-noto missing from core (Noto Sans/Arabic/Mono)"
+grep -qx 'DefaultProfile=DHB.profile' \
+	config/includes.chroot/etc/xdg/konsolerc \
+	|| fail "Konsole default profile is not DHB.profile"
+if command -v python3 >/dev/null 2>&1; then
+python3 - <<'PYEOF'
+import json, re, sys
+pol = json.load(open(
+    "config/includes.chroot/etc/firefox/policies/policies.json"))
+assert pol["policies"]["Homepage"]["Locked"] is False
+data = json.load(open("welcome/bundles.json", encoding="utf-8"))
+for b in data["bundles"]:
+    for key in ("name", "name_ar", "tagline", "tagline_ar",
+                "description", "description_ar"):
+        if not b.get(key):
+            sys.exit(f"CHECK FAILED: bundle {b['id']} missing {key}")
+    if not isinstance(b.get("size_mb_estimate"), int) \
+            or b["size_mb_estimate"] <= 0:
+        sys.exit(f"CHECK FAILED: bundle {b['id']} bad size estimate")
+    for pkg in b.get("apt", []):
+        if not re.fullmatch(r"[a-z0-9][a-z0-9+.\-]*(:[a-z0-9]+)?", pkg):
+            sys.exit(f"CHECK FAILED: bad package name {pkg!r}")
+print("welcome bundles EN/AR + sizes + firefox policies: ok")
+PYEOF
+fi
+
 # Phase D/E: signed APT repo wiring. Hosting + archive key are live
 # (GitHub Pages), so sources ship enabled at the real URI; no
 # private key material may ever be in the tree.
@@ -580,5 +663,108 @@ grep -q 'WhiteSur-icon-theme' scripts/fetch-whitesur.sh \
 grep -q 'fetch-whitesur' build.sh || fail "build.sh does not fetch WhiteSur"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
+
+# Installer audit 2026-12-18: LUKS chain + live-user removal must
+# stay in the exec sequence (mirrors calamares-settings-debian;
+# without it encrypted installs cannot unlock root), English is
+# the default everywhere, Arabic selectable not preselected.
+settings_conf=config/includes.chroot/etc/calamares/settings.conf
+for mod in removeuser grubcfg luksbootkeyfile initramfscfg initramfs; do
+	grep -qx "      - $mod" "$settings_conf" \
+		|| fail "Calamares exec sequence missing $mod (LUKS/live-user chain)"
+done
+grep -qx 'username: dhb' \
+	config/includes.chroot/etc/calamares/modules/removeuser.conf \
+	|| fail "removeuser does not target the live user dhb"
+grep -qx 'luksGeneration: luks1' \
+	config/includes.chroot/etc/calamares/modules/partition.conf \
+	|| fail "LUKS generation not pinned to luks1 (GRUB cannot unlock LUKS2/Argon2id)"
+grep -qx 'disable-cancel-during-exec: true' "$settings_conf" \
+	|| fail "installer cancel during exec must stay disabled"
+welcome_conf=config/includes.chroot/etc/calamares/modules/welcome.conf
+grep -qx '  style: "none"' "$welcome_conf" \
+	|| fail "welcome GeoIP must stay off (English default, no Arabic preselect)"
+grep -qx 'region: "America"' \
+	config/includes.chroot/etc/calamares/modules/locale.conf \
+	|| fail "locale default region is not America (en_US default)"
+grep -qx 'zone: "New_York"' \
+	config/includes.chroot/etc/calamares/modules/locale.conf \
+	|| fail "locale default zone is not New_York (en_US default)"
+grep -qx 'guessLayout: true' \
+	config/includes.chroot/etc/calamares/modules/keyboard.conf \
+	|| fail "keyboard guessLayout off (en_US must guess US layout)"
+grep -qx 'LANG="en_US.UTF-8"' config/includes.chroot/etc/default/locale \
+	|| fail "default locale is not en_US.UTF-8"
+grep -qx 'LANG=en_US.UTF-8' config/includes.chroot/etc/locale.conf \
+	|| fail "systemd locale.conf default is not en_US.UTF-8"
+grep -qx 'XKBLAYOUT="us,ara"' config/includes.chroot/etc/default/keyboard \
+	|| fail "default keyboard is not us first, ara second"
+grep -qx 'LayoutList=us,ara' config/includes.chroot/etc/xdg/kxkbrc \
+	|| fail "KDE keyboard default is not us first, ara second"
+grep -q 'locale-gen en_US.UTF-8 ar_MA.UTF-8' \
+	config/hooks/normal/0100-dhb-defaults.hook.chroot \
+	|| fail "hook does not pre-generate en_US + ar_MA locales"
+grep -q 'LayoutMirroring.enabled' \
+	config/includes.chroot/etc/calamares/branding/dhb/show.qml \
+	|| fail "slideshow lost RTL mirroring"
+
+
+# Performance defaults audit 2026-12-18 (docs/PACKAGE-POLICY.md):
+# Baloo off in BOTH seeds, Akonadi nowhere, systemd stop timeout
+# 30s, zram explicit in core + config + sysctl pairing, and the
+# dhb-defaults package ships every default so updates reach
+# installed systems.
+cmp -s config/includes.chroot/etc/xdg/baloofilerc \
+	config/includes.chroot/etc/skel/.config/baloofilerc \
+	|| fail "baloofilerc seeds differ (xdg vs skel)"
+grep -qx 'Indexing-Enabled=false' \
+	config/includes.chroot/etc/xdg/baloofilerc \
+	|| fail "Baloo indexing not disabled in xdg seed"
+grep -qx 'Indexing-Enabled=false' \
+	config/includes.chroot/etc/skel/.config/baloofilerc \
+	|| fail "Baloo indexing not disabled in skel seed"
+if grep -qi '^akonadi' config/package-lists/dhb-core.list.chroot \
+		config/package-lists/dhb-live.list.chroot; then
+	fail "akonadi package in a package list (KDE PIM is not core)"
+fi
+if grep -qi 'akonadi' welcome/bundles.json \
+		config/includes.chroot/usr/share/dhb-welcome/bundles.json; then
+	fail "akonadi in Welcome bundles (KDE PIM is not core)"
+fi
+grep -qx 'DefaultTimeoutStopSec=30s' \
+	config/includes.chroot/etc/systemd/system.conf.d/10-dhb-timeouts.conf \
+	|| fail "system manager stop timeout is not 30s"
+grep -qx 'DefaultTimeoutStopSec=30s' \
+	config/includes.chroot/etc/systemd/user.conf.d/10-dhb-timeouts.conf \
+	|| fail "user manager stop timeout is not 30s"
+grep -qx 'systemd-zram-generator' \
+	config/package-lists/dhb-core.list.chroot \
+	|| fail "systemd-zram-generator missing from core list"
+grep -qx 'zram-size = min(ram / 2, 4096)' \
+	config/includes.chroot/etc/systemd/zram-generator.conf \
+	|| fail "zram size is not min(ram / 2, 4096)"
+grep -qx 'swap-priority = 100' \
+	config/includes.chroot/etc/systemd/zram-generator.conf \
+	|| fail "zram swap priority is not 100 (ahead of swap file)"
+grep -qx 'vm.swappiness = 100' \
+	config/includes.chroot/etc/sysctl.d/10-dhb-zram.conf \
+	|| fail "vm.swappiness pairing missing"
+grep -qx 'vm.page-cluster = 0' \
+	config/includes.chroot/etc/sysctl.d/10-dhb-zram.conf \
+	|| fail "vm.page-cluster pairing missing"
+for f in etc/xdg/baloofilerc \
+		etc/systemd/system.conf.d/10-dhb-timeouts.conf \
+		etc/systemd/user.conf.d/10-dhb-timeouts.conf \
+		etc/systemd/zram-generator.conf \
+		etc/sysctl.d/10-dhb-zram.conf; do
+	grep -q "^config/includes.chroot/$f " \
+		packaging/dhb-defaults/debian/dhb-defaults.install \
+		|| fail "dhb-defaults does not ship $f"
+done
+grep -qx 'Recommends: systemd-zram-generator' \
+	packaging/dhb-defaults/debian/control \
+	|| fail "dhb-defaults does not recommend systemd-zram-generator"
+grep -q 'docs/VM-CHECKLIST.md' docs/PACKAGE-POLICY.md \
+	|| fail "PACKAGE-POLICY does not point at VM-CHECKLIST"
 
 echo "DHB-OS scaffold check: PASS"

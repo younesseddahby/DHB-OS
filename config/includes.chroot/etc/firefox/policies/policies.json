@@ -1,0 +1,61 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "Homepage": {
+      "URL": "https://younesseddahby.github.io/DHB-OS/",
+      "Locked": false,
+      "StartPage": "homepage"
+    },
+    "EnableTrackingProtection": {
+      "Value": true,
+      "Locked": false,
+      "Cryptomining": true,
+      "Fingerprinting": true
+    },
+    "UserMessaging": {
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "UrlbarInterventions": false,
+      "SkipOnboarding": true,
+      "MoreFromMozilla": false
+    },
+    "Preferences": {
+      "intl.accept_languages": {
+        "Value": "en-US, en, ar",
+        "Status": "default"
+      },
+      "font.name.sans-serif.x-western": {
+        "Value": "Noto Sans",
+        "Status": "default"
+      },
+      "font.name.serif.x-western": {
+        "Value": "Noto Serif",
+        "Status": "default"
+      },
+      "font.name.monospace.x-western": {
+        "Value": "Noto Sans Mono",
+        "Status": "default"
+      },
+      "font.name.sans-serif.ar": {
+        "Value": "Noto Sans Arabic",
+        "Status": "default"
+      },
+      "font.name.serif.ar": {
+        "Value": "Noto Naskh Arabic",
+        "Status": "default"
+      },
+      "font.name.monospace.ar": {
+        "Value": "Noto Sans Arabic",
+        "Status": "default"
+      },
+      "browser.search.suggest.enabled": {
+        "Value": false,
+        "Status": "default"
+      }
+    }
+  }
+}

@@ -42,6 +42,9 @@ LOG = os.path.expanduser("~/.cache/dhb-welcome.log")
 # else in bundles.json is refused before it can reach pkexec.
 PKG_RE = re.compile(r"^[a-z0-9][a-z0-9+.\-]*(:[a-z0-9]+)?$")
 FLATPAK_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-]*$")
+# Bundle ids and icon names become file paths / dict keys: keep them
+# to a safe alphabet so a malformed bundles.json cannot traverse.
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9\-]*$")
 
 STRINGS = {
     "en": {
@@ -197,6 +200,44 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 """
 
 
+def validate_bundles(data):
+    """Structural validation of bundles.json before any of it reaches
+    the UI or pkexec. Raises ValueError with a plain reason; the
+    caller shows it instead of crashing with a traceback. Nothing is
+    pre-selected here or anywhere else: bundles are opt-in."""
+    if not isinstance(data, dict) or not isinstance(
+            data.get("bundles"), list) or not data["bundles"]:
+        raise ValueError("bundles.json: no bundles list")
+    seen = set()
+    for bundle in data["bundles"]:
+        if not isinstance(bundle, dict):
+            raise ValueError("bundles.json: bundle is not an object")
+        bid = bundle.get("id", "")
+        if not isinstance(bid, str) or not ID_RE.match(bid):
+            raise ValueError(f"bundles.json: bad bundle id {bid!r}")
+        if bid in seen:
+            raise ValueError(f"bundles.json: duplicate bundle id {bid!r}")
+        seen.add(bid)
+        if not isinstance(bundle.get("name"), str) or not bundle["name"]:
+            raise ValueError(f"bundles.json: bundle {bid} has no name")
+        icon = bundle.get("icon", bid)
+        if not isinstance(icon, str) or not ID_RE.match(icon):
+            raise ValueError(f"bundles.json: bad icon name {icon!r}")
+        size = bundle.get("size_mb_estimate", 0)
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+            raise ValueError(f"bundles.json: bad size for {bid}")
+        if bundle.get("add_architecture") not in (None, "i386"):
+            raise ValueError(f"bundles.json: bad architecture for {bid}")
+        for key, pattern in (("apt", PKG_RE), ("flatpak", FLATPAK_RE)):
+            names = bundle.get(key, [])
+            if not isinstance(names, list) or not all(
+                    isinstance(n, str) and pattern.match(n) for n in names):
+                raise ValueError(f"bundles.json: bad {key} list for {bid}")
+        if not bundle.get("apt") and not bundle.get("flatpak"):
+            raise ValueError(f"bundles.json: bundle {bid} installs nothing")
+    return data["bundles"]
+
+
 def load_bundles():
     """bundles.json: next to this file, else the repo welcome/ dir."""
     for path in (os.path.join(APP_DIR, "bundles.json"),
@@ -204,7 +245,7 @@ def load_bundles():
                  os.path.join(APP_DIR, "..", "welcome", "bundles.json")):
         if os.path.isfile(path):
             with open(path, encoding="utf-8") as fh:
-                return json.load(fh)["bundles"]
+                return validate_bundles(json.load(fh))
     raise FileNotFoundError("bundles.json not found")
 
 
@@ -263,8 +304,13 @@ def plan_install(bundles, selected_ids):
 
 
 def mark_done():
-    os.makedirs(os.path.dirname(MARKER), exist_ok=True)
-    open(MARKER, "a").close()
+    # Best effort: a marker failure must never crash Skip/Close;
+    # worst case Welcome simply offers the bundles again next login.
+    try:
+        os.makedirs(os.path.dirname(MARKER), exist_ok=True)
+        open(MARKER, "a").close()
+    except OSError:
+        pass
 
 
 class BundleCard(QFrame):
@@ -276,6 +322,7 @@ class BundleCard(QFrame):
         self.setObjectName("card")
         self.setProperty("selected", "false")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMinimumHeight(168)
 
         s = STRINGS[lang]
@@ -321,6 +368,15 @@ class BundleCard(QFrame):
         self.on_toggle()
         super().mousePressEvent(event)
 
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Return,
+                           Qt.Key.Key_Enter):
+            self.set_selected(not self.selected)
+            self.on_toggle()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
     def set_selected(self, value):
         self.selected = value
         self.setProperty("selected", "true" if value else "false")
@@ -342,6 +398,7 @@ class WelcomeWindow(QMainWindow):
         self.finished_ok = False
         self.plan = None
         self.stage = None
+        self.log_fh = None
 
         self.setMinimumSize(980, 660)
         self.resize(1180, 780)
@@ -419,7 +476,8 @@ class WelcomeWindow(QMainWindow):
             card = BundleCard(bundle, self.lang, self.update_total)
             self.cards.append(card)
             grid.addWidget(card, i // 4, i % 4)
-        grid.addWidget(self.discover_card(), 1, 3)
+        grid.addWidget(self.discover_card(),
+                       len(self.bundles) // 4, len(self.bundles) % 4)
         for col in range(4):
             grid.setColumnStretch(col, 1)
 
@@ -575,8 +633,11 @@ class WelcomeWindow(QMainWindow):
     def start_install(self):
         packages, flatpaks, need_i386, _, _ = self.plan
         self.installing = True
-        os.makedirs(os.path.dirname(LOG), exist_ok=True)
-        self.log_fh = open(LOG, "w", encoding="utf-8")
+        try:
+            os.makedirs(os.path.dirname(LOG), exist_ok=True)
+            self.log_fh = open(LOG, "w", encoding="utf-8")
+        except OSError:
+            self.log_fh = open(os.devnull, "w", encoding="utf-8")
 
         page = QWidget()
         page.setObjectName("page")
@@ -621,8 +682,19 @@ class WelcomeWindow(QMainWindow):
                  'set -e\n'
                  'if [ "$1" = "1" ]; then dpkg --add-architecture i386; fi\n'
                  'shift\n'
-                 'apt-get update\n'
-                 'DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"\n',
+                 # A broken extra repo (or no network yet) must not
+                 # block the install attempt itself; apt install
+                 # still fails honestly if lists/packages are absent.
+                 # Lock timeout: first-boot unattended-upgrades may
+                 # hold the dpkg lock for a while.
+                 'apt-get -o DPkg::Lock::Timeout=180 update || '
+                 'echo "warning: apt-get update failed, trying install"\n'
+                 # Recommends off, like the core image: bundle sizes
+                 # in bundles.json are computed that way, and the
+                 # functional recommends are named in the bundle.
+                 'DEBIAN_FRONTEND=noninteractive apt-get '
+                 '-o DPkg::Lock::Timeout=180 '
+                 'install -y --no-install-recommends "$@"\n',
                  "dhb-welcome", "1" if need_i386 else "0"] + packages)
         else:
             self.run_flatpak_stage()
@@ -634,8 +706,17 @@ class WelcomeWindow(QMainWindow):
             return
         self.stage = "flatpak"
         self.stage_label.setText(self.tr("stage_flatpak"))
-        self.run_process("flatpak",
-                         ["install", "--user", "-y", "flathub"] + flatpaks)
+        # Add the Flathub user remote here too, not only in the
+        # launcher, so a direct dhb_welcome.py run cannot fail with
+        # "remote flathub not found". Ids are validated argv.
+        self.run_process(
+            "/bin/bash",
+            ["-c",
+             'set -e\n'
+             'flatpak remote-add --user --if-not-exists flathub '
+             'https://dl.flathub.org/repo/flathub.flatpakrepo\n'
+             'flatpak install --user -y flathub "$@"\n',
+             "dhb-welcome"] + flatpaks)
 
     def run_process(self, program, args):
         self.process = QProcess(self)
@@ -643,9 +724,15 @@ class WelcomeWindow(QMainWindow):
             QProcess.ProcessChannelMode.MergedChannels)
         self.process.readyReadStandardOutput.connect(self.on_output)
         self.process.finished.connect(self.on_finished)
-        self.process.errorOccurred.connect(
-            lambda _e: self.on_finished(-1, None))
+        # Only a failed start is terminal here; other errors still
+        # deliver finished(), and treating them as failure would
+        # orphan a still-running apt/flatpak process.
+        self.process.errorOccurred.connect(self.on_process_error)
         self.process.start(program, args)
+
+    def on_process_error(self, error):
+        if error == QProcess.ProcessError.FailedToStart:
+            self.on_finished(-1, None)
 
     def on_output(self):
         text = bytes(self.process.readAllStandardOutput()).decode(
@@ -672,7 +759,9 @@ class WelcomeWindow(QMainWindow):
 
     def install_done(self, ok):
         self.installing = False
-        self.log_fh.close()
+        if self.log_fh is not None:
+            self.log_fh.close()
+            self.log_fh = None
         if ok:
             self.finished_ok = True
             mark_done()
@@ -719,10 +808,9 @@ class WelcomeWindow(QMainWindow):
 
 
 def detect_lang():
-    for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
-        value = os.environ.get(var, "")
-        if value:
-            return "ar" if value.lower().startswith("ar") else "en"
+    # English is the default UI language (Youness, 2026-12-18) even
+    # on an Arabic locale; Arabic is one tap away in the EN/AR
+    # toggle, or explicit via --lang=ar. Never locale-derived.
     return "en"
 
 
@@ -740,7 +828,20 @@ def main(argv):
     font.setFamilies(["Noto Sans", "Noto Sans Arabic", "sans-serif"])
     font.setPointSize(11)
     app.setFont(font)
-    window = WelcomeWindow(load_bundles(), lang)
+    try:
+        bundles = load_bundles()
+    except (OSError, ValueError) as exc:
+        QMessageBox.critical(
+            None, "DHB Welcome",
+            "Bundle list could not be loaded. / "
+            "تعذّر تحميل قائمة الحزم.\n\n" + str(exc))
+        return 1
+    window = WelcomeWindow(bundles, lang)
+    # Fit smaller VM screens instead of opening partly off-screen.
+    screen = app.primaryScreen()
+    if screen is not None:
+        avail = screen.availableGeometry()
+        window.resize(min(1180, avail.width()), min(780, avail.height()))
     window.show()
     return app.exec()
 

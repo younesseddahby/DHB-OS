@@ -18,6 +18,12 @@ os-prober
 efibootmgr
 unattended-upgrades
 fwupd
+# Compressed-RAM swap (2026-12-18 perf audit): explicit because
+# recommends-off means nothing pulls it in. Config in
+# etc/systemd/zram-generator.conf (ram/2 capped 4 GiB, priority
+# 100 ahead of the installer swap file) + etc/sysctl.d pairing.
+# 833 KB installed, libc-only deps; helps live session too.
+systemd-zram-generator
 
 # --- KDE Plasma desktop (minimal, Wayland) ---------------------------------
 plasma-desktop

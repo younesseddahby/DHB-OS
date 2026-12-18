@@ -36,6 +36,9 @@ Presentation {
             }
         }
         Row {
+            // Mirror to top-right for Arabic (RTL) installer locales.
+            LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+            LayoutMirroring.childrenInherit: true
             anchors.left: parent.left
             anchors.leftMargin: 40
             anchors.top: parent.top
@@ -64,6 +67,10 @@ Presentation {
         property string subline: ""
         property string arabic: ""
         property int dotIndex: 0
+        // Mirror to bottom-right for Arabic (RTL) installer locales;
+        // the bilingual EN/AR lines stay, alignment follows direction.
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         anchors.left: parent.left
         anchors.leftMargin: 40
         anchors.bottom: parent.bottom

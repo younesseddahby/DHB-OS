@@ -1,7 +1,8 @@
 # Installer test matrix — Phase 4 prep (2026-12-17)
 
-Status: preparation only. No case below has been run yet; the gate
-needs Youness's binary push + CI build + download, then VM runs.
+Status: UEFI erase case passed in VM 2026-12-18 (v0.1.0-alpha);
+the rest still need VM runs. Audit 2026-12-18 (Task A) found the
+exec sequence was missing the whole LUKS chain — fixed, see below.
 
 ## Calamares config audit findings
 
@@ -31,6 +32,21 @@ Gaps found and fixed in this prep:
 4. **Dual-boot detection silently off.** os-prober was in core but
    Debian GRUB defaults `GRUB_DISABLE_OS_PROBER=true`. Added
    `etc/default/grub` with it set to false, distributor `DHB-OS`.
+
+5. **LUKS chain missing from exec sequence (2026-12-18).**
+   `enableLuksAutomatedPartitioning: true` was set, but settings.conf
+   had no `grubcfg`/`luksbootkeyfile`/`initramfscfg`/`initramfs`, so
+   GRUB never got cryptodisk support and the installed initramfs was
+   the live one (no crypttab/keyfile) — an encrypted install would
+   not unlock root. Sequence now mirrors calamares-settings-debian
+   (their module .conf files are used, not overridden), LUKS pinned
+   to luks1 (GRUB cannot unlock LUKS2/Argon2id, no separate /boot in
+   the automated layout), and `removeuser` (dhb) runs after unpackfs
+   so the live account can never survive into an install.
+6. **English default pinned (2026-12-18).** Welcome GeoIP off,
+   locale America/New_York, en_US.UTF-8 + ar_MA.UTF-8 pre-generated,
+   US keyboard first with Arabic second. Arabic selectable, never
+   preselected. check.sh enforces all of it.
 
 Uncertain, to prove in VM (do not guess): BIOS grub-install target
 selection by Calamares' bootloader module; Secure Boot with shim +

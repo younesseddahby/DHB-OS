@@ -141,3 +141,41 @@ These join the live list and the Calamares removal list, never the core.
 live list and asserted by `scripts/check.sh` and `scripts/verify-iso.sh`
 in both the python and sh-fallback paths. That class of mistake now
 fails CI before a download, not on a laptop after one.
+
+## Performance defaults audit — 2026-12-18
+
+Safe wins only; each is asserted by `scripts/check.sh`, and the
+installed-system copies ship in `dhb-defaults` so updates reach
+existing installs. VM proof steps: `docs/VM-CHECKLIST.md`.
+
+- **Baloo indexing off, verified in both seeds.** Dolphin hard-depends
+  on the Baloo indexer in trixie, so the daemon is present; the seed
+  is what keeps it idle. `Indexing-Enabled=false` was only in
+  `etc/skel/.config/baloofilerc` (new users); the identical file now
+  also sits in `etc/xdg/baloofilerc` so every account, including ones
+  created before an update, gets the default. Users can re-enable
+  indexing in System Settings — default, not lock.
+- **Akonadi absent.** No `akonadi*` (or KMail/KOrganizer) in the core
+  or live lists, none in Welcome bundles (communication = Thunderbird
+  + Telegram), KDE PIM stays in "Explicitly not core" above.
+  `check.sh` fails if an akonadi package enters a list or bundle, and
+  `verify-iso.sh` fails if `akonadi-server` reaches the squashfs via
+  a transitive Depends.
+- **systemd stop timeout 90s → 30s** (system + user manager drop-ins,
+  `etc/systemd/{system,user}.conf.d/10-dhb-timeouts.conf`). A hung
+  service no longer holds shutdown/logout for 90s; units that need
+  longer set their own `TimeoutStopSec=`. Start timeout deliberately
+  stays at the stock 90s — slow first boots must not be killed.
+- **zram added: `systemd-zram-generator`** explicit in core (833 KB
+  installed, libc-only deps, trixie 1.2.1). `etc/systemd/
+  zram-generator.conf`: `min(ram / 2, 4096)`, zstd, priority 100, so
+  compressed RAM takes swap pressure before the installer's default
+  swap file, which remains overflow + hibernation target (zram
+  cannot hibernate; hibernation itself is still unproven, see the
+  installer matrix). Paired sysctl: `vm.swappiness=100` (not the
+  aggressive 180 — disk swap is still in the chain),
+  `vm.page-cluster=0` (no readahead on random-access RAM).
+- **Kept on purpose:** KWin blur (the chosen WhiteSur look; modest
+  iGPU cost, user-disableable), unattended-upgrades + fwupd timers
+  (security beats idle cost), Dolphin thumbnailers (chosen in the
+  Phase 1 audit). No journal-size cap, no cache-pressure folklore.

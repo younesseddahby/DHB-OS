@@ -92,13 +92,23 @@ if xorriso -osirrox on -indev "$iso" \
 			network-manager wpasupplicant bluez \
 			pipewire pipewire-pulse wireplumber \
 			grub-efi-amd64 shim-signed firefox-esr \
-			plasma-discover flatpak sudo; do
+			plasma-discover flatpak sudo \
+			systemd-zram-generator; do
 			if grep -qx "Package: $pkg" "$tmpdir/dpkg-status"; then
 				pass "installed in image: $pkg"
 			else
 				fail "critical package missing from image: $pkg"
 			fi
 		done
+
+		# Performance defaults (2026-12-18): Akonadi must not
+		# sneak in via a transitive Depends even though no list
+		# names it (docs/PACKAGE-POLICY.md).
+		if grep -qx 'Package: akonadi-server' "$tmpdir/dpkg-status"; then
+			fail "akonadi-server present in image (KDE PIM is not core)"
+		else
+			pass "akonadi-server absent from image"
+		fi
 
 		# Phase A identity inside the live filesystem: About screen,
 		# hostname, Install icon, wallpaper seed + guarantee, GRUB
@@ -134,6 +144,14 @@ if xorriso -osirrox on -indev "$iso" \
 			"wallpaper seed selects desert-night default"
 		assert_in_squashfs etc/default/grub.d/10-dhb.cfg \
 			'GRUB_DISTRIBUTOR="DHB-OS"' "installed GRUB distributor is DHB-OS"
+		assert_in_squashfs etc/xdg/baloofilerc \
+			'Indexing-Enabled=false' "Baloo indexing off (xdg seed)"
+		assert_in_squashfs etc/skel/.config/baloofilerc \
+			'Indexing-Enabled=false' "Baloo indexing off (skel seed)"
+		assert_in_squashfs etc/systemd/zram-generator.conf \
+			'zram-size = min(ram / 2, 4096)' "zram size config present"
+		assert_in_squashfs etc/systemd/system.conf.d/10-dhb-timeouts.conf \
+			'DefaultTimeoutStopSec=30s' "systemd stop timeout is 30s"
 		for path in usr/local/bin/dhb-apply-wallpaper \
 			usr/share/grub/themes/dhb/theme.txt \
 			usr/share/icons/hicolor/256x256/apps/dhb-falcon.png \

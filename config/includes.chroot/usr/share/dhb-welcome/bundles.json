@@ -4,15 +4,19 @@
       "apt": [
         "libreoffice-writer",
         "libreoffice-calc",
-        "libreoffice-impress"
+        "libreoffice-impress",
+        "fonts-liberation",
+        "fonts-crosextra-carlito",
+        "fonts-crosextra-caladea",
+        "libreoffice-kf6"
       ],
-      "description": "LibreOffice Writer, Calc and Impress for documents, spreadsheets and presentations.",
-      "description_ar": "LibreOffice Writer وCalc وImpress للمستندات وجداول البيانات والعروض التقديمية.",
+      "description": "LibreOffice Writer, Calc and Impress for documents, spreadsheets and presentations, with metric-compatible fonts.",
+      "description_ar": "LibreOffice Writer وCalc وImpress للمستندات وجداول البيانات والعروض التقديمية، مع خطوط متوافقة القياسات.",
       "icon": "office",
       "id": "office",
       "name": "Office",
       "name_ar": "المكتب",
-      "size_mb_estimate": 190,
+      "size_mb_estimate": 110,
       "tagline": "Documents, spreadsheets, presentations",
       "tagline_ar": "مستندات وجداول بيانات وعروض تقديمية"
     },
@@ -21,7 +25,8 @@
         "git",
         "build-essential",
         "python3",
-        "python3-pip"
+        "python3-pip",
+        "manpages-dev"
       ],
       "description": "Git, C/C++ build tools and Python 3 with pip.",
       "description_ar": "Git وأدوات بناء C/C++ وPython 3 مع pip.",
@@ -29,7 +34,7 @@
       "id": "dev",
       "name": "Development",
       "name_ar": "التطوير",
-      "size_mb_estimate": 90,
+      "size_mb_estimate": 80,
       "tagline": "Git, compilers and editors",
       "tagline_ar": "Git والمترجمات والمحررات"
     },
@@ -38,7 +43,8 @@
         "vlc",
         "mpv",
         "gwenview",
-        "okular"
+        "okular",
+        "vlc-plugin-access-extra"
       ],
       "description": "VLC and mpv video players, Gwenview image viewer and Okular document viewer.",
       "description_ar": "مشغّلا الفيديو VLC وmpv، وعارض الصور Gwenview، وعارض المستندات Okular.",
@@ -46,7 +52,7 @@
       "id": "media",
       "name": "Media",
       "name_ar": "الوسائط",
-      "size_mb_estimate": 70,
+      "size_mb_estimate": 30,
       "tagline": "Video, music and photos",
       "tagline_ar": "الفيديو والموسيقى والصور"
     },
@@ -55,7 +61,10 @@
         "gimp",
         "inkscape",
         "kdenlive",
-        "audacity"
+        "audacity",
+        "ghostscript",
+        "frei0r-plugins",
+        "swh-plugins"
       ],
       "description": "GIMP, Inkscape, Kdenlive video editor and Audacity audio editor.",
       "description_ar": "GIMP وInkscape ومحرر الفيديو Kdenlive ومحرر الصوت Audacity.",
@@ -63,7 +72,7 @@
       "id": "creative",
       "name": "Creative",
       "name_ar": "الإبداع",
-      "size_mb_estimate": 250,
+      "size_mb_estimate": 190,
       "tagline": "Image, vector and video editing",
       "tagline_ar": "تحرير الصور والرسوم والفيديو"
     },
@@ -75,7 +84,8 @@
         "gamemode",
         "mangohud",
         "libgl1-mesa-dri:i386",
-        "mesa-vulkan-drivers:i386"
+        "mesa-vulkan-drivers:i386",
+        "fonts-liberation"
       ],
       "description": "Steam, controller rules, GameMode and MangoHud overlay. Enables 32-bit (i386) packages Steam needs.",
       "description_ar": "Steam وقواعد يد التحكم وGameMode وطبقة MangoHud. يفعّل حزم 32 بت (i386) التي يحتاجها Steam.",
@@ -83,7 +93,7 @@
       "id": "gaming",
       "name": "Gaming",
       "name_ar": "الألعاب",
-      "size_mb_estimate": 30,
+      "size_mb_estimate": 90,
       "size_note": "+ Steam download",
       "size_note_ar": "+ تنزيل Steam",
       "tagline": "Steam and game support",
@@ -102,7 +112,7 @@
       "id": "communication",
       "name": "Communication",
       "name_ar": "التواصل",
-      "size_mb_estimate": 70,
+      "size_mb_estimate": 75,
       "size_note": "+ Telegram download",
       "size_note_ar": "+ تنزيل Telegram",
       "tagline": "Chat and calls, incl. Telegram",
@@ -112,19 +122,23 @@
       "apt": [
         "cups",
         "system-config-printer",
-        "print-manager"
+        "print-manager",
+        "avahi-daemon",
+        "ipp-usb",
+        "sane-airscan",
+        "skanlite"
       ],
-      "description": "CUPS printing system with KDE printer settings.",
-      "description_ar": "نظام الطباعة CUPS مع إعدادات طابعات KDE.",
+      "description": "CUPS printing with KDE printer settings, driverless network/USB printer discovery, and Skanlite for scanners.",
+      "description_ar": "طباعة CUPS مع إعدادات طابعات KDE، واكتشاف الطابعات الشبكية وUSB دون تعريفات، وSkanlite للماسحات الضوئية.",
       "icon": "printing",
       "id": "printing",
       "name": "Printing",
       "name_ar": "الطباعة",
-      "size_mb_estimate": 55,
+      "size_mb_estimate": 40,
       "tagline": "Printers and scanners",
       "tagline_ar": "الطابعات والماسحات الضوئية"
     }
   ],
-  "comment": "Optional first-boot bundles offered by DHB Welcome. size_mb_estimate = approx download MB (apt closure vs installed core, trixie indexes 2026-12-17; gaming excludes Steam's own download, communication excludes Telegram Flatpak). Single source of truth: dhb_welcome.py reads this file at runtime (/usr/share/dhb-welcome/bundles.json).",
-  "version": 3
+  "comment": "Optional first-boot bundles offered by DHB Welcome; nothing is pre-checked. size_mb_estimate = approx download MB, recomputed 2026-12-18 from Debian trixie indexes: depends-only closure (--no-install-recommends, matching the Welcome install command and the core image policy) minus packages already in core+live, rounded up to 5 MB. Functional recommends are named explicitly in each bundle instead of pulled in bulk. Gaming excludes Steam's own download; communication excludes the Telegram Flatpak. Single source of truth: dhb_welcome.py reads this file at runtime (/usr/share/dhb-welcome/bundles.json).",
+  "version": 4
 }

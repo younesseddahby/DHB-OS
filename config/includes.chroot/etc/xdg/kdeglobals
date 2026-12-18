@@ -7,6 +7,11 @@ widgetStyle=kvantum
 SingleClick=false
 
 [General]
+# Default apps: Firefox ESR is the only browser, Konsole the
+# terminal (both in the core list). Arabic glyphs fall back to
+# Noto Sans Arabic via /etc/fonts/conf.d/60-dhb-fonts.conf.
+BrowserApplication=firefox-esr.desktop
+TerminalApplication=konsole
 AccentColor=166,25,46
 ColorScheme=DHBGraphite
 Name=DHB Graphite
@@ -129,6 +134,7 @@ ForegroundPositive=199,201,204
 ForegroundVisited=138,141,145
 
 [WM]
+activeFont=Noto Sans,10,-1,5,50,0,0,0,0,0
 activeBackground=26,27,30
 activeForeground=244,244,245
 inactiveBackground=17,18,20

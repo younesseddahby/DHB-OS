@@ -19,3 +19,14 @@ config/includes.chroot/etc/xdg/kwinrc etc/xdg/
 config/includes.chroot/usr/share/color-schemes/DHBGraphite.colors usr/share/color-schemes/
 config/includes.chroot/etc/xdg/plasmarc etc/xdg/
 config/includes.chroot/etc/xdg/Kvantum/kvantum.kvconfig etc/xdg/Kvantum/
+config/includes.chroot/etc/xdg/baloofilerc etc/xdg/
+config/includes.chroot/etc/systemd/system.conf.d/10-dhb-timeouts.conf etc/systemd/system.conf.d/
+config/includes.chroot/etc/systemd/user.conf.d/10-dhb-timeouts.conf etc/systemd/user.conf.d/
+config/includes.chroot/etc/systemd/zram-generator.conf etc/systemd/
+config/includes.chroot/etc/sysctl.d/10-dhb-zram.conf etc/sysctl.d/
+config/includes.chroot/etc/fonts/conf.d/60-dhb-fonts.conf etc/fonts/conf.d/
+config/includes.chroot/etc/firefox/policies/policies.json etc/firefox/policies/
+config/includes.chroot/etc/xdg/dolphinrc etc/xdg/
+config/includes.chroot/etc/xdg/katerc etc/xdg/
+config/includes.chroot/etc/xdg/konsolerc etc/xdg/
+config/includes.chroot/usr/share/konsole/DHB.profile usr/share/konsole/

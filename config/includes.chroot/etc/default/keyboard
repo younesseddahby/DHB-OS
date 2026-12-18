@@ -1,0 +1,8 @@
+# DHB-OS default keyboard: US first, Arabic second (switchable,
+# EN/AR first-class). Calamares rewrites this on install from the
+# installer keyboard choice; KDE uses etc/xdg/kxkbrc (us,ara).
+XKBMODEL="pc105"
+XKBLAYOUT="us,ara"
+XKBVARIANT=","
+XKBOPTIONS="grp:alt_shift_toggle"
+BACKSPACE="guess"
