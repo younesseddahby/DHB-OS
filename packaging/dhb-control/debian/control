@@ -1,0 +1,27 @@
+Source: dhb-control
+Section: misc
+Priority: optional
+Maintainer: Youness Eddahby <y.eddahby@edu.umi.ac.ma>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://example.invalid/dhb-os
+
+Package: dhb-control
+Architecture: all
+Depends: ${misc:Depends}, plasma-workspace, plasma-desktop,
+ qml6-module-org-kde-plasma-plasma5support,
+ qml6-module-org-kde-notificationmanager,
+ powerdevil, upower, network-manager, bluez, wireplumber,
+ kde-spectacle, systemd
+Description: DHB-OS control center plasmoid
+ Top-panel control center for DHB-OS: greeting and battery,
+ brightness and volume sliders, media controls, RAM/CPU/network
+ tiles, Network and Bluetooth tiles, and Screenshot, Night,
+ Do Not Disturb and Settings quick buttons. English and Arabic
+ (RTL). Absent hardware hides its tile instead of erroring.
+ .
+ Own package, separate from dhb-defaults: this is code with its
+ own version and update cadence, and removing it must not remove
+ the desktop defaults. The panel seed in dhb-defaults references
+ this applet, so dhb-defaults should depend on dhb-control once
+ the package channel exists.

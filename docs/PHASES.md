@@ -299,3 +299,35 @@ live desktop, About). No gate claimed yet.
   ci-smoke-boot.sh, CI snippet), because check.sh/hook/PHASES
   already referenced them. The workflow snippet itself is still
   Youness's edit (docs/CI-VERIFY-SNIPPET.md).
+
+## Phase C — Welcome GUI, control center, To Do preinstalled (2026-12-18, gate open)
+
+Approved by Youness ("go with c then I'll download and try when the
+net allows me"; To Do in the dock approved same day). A+B+C tested
+together in one CI build + one download + VM gate.
+
+- DHB Welcome is a real GUI (Python3 + PyQt6 Widgets, graphite QSS),
+  replacing kdialog: 7 bundle cards + Discover card, live total,
+  Skip/Install, confirm/install/done/failed pages, EN/AR + RTL,
+  bundles.json v3 single source of truth (sizes unchanged, all =
+  755 MB). Installs via pkexec apt + user Flatpak (Telegram),
+  marker on success/skip, never nags, re-openable with --force.
+  Wording: "Packages are downloaded from the Debian repositories.
+  Telegram comes from Flathub." New core package: python3-pyqt6.
+  dhb-welcome 0.3.0-1.
+- Control-center plasmoid `me.eddahby.dhb.control` (dhb-control
+  0.1.0-1, own package): greeting, battery, brightness/volume,
+  MPRIS media, RAM/CPU/network, WiFi/Bluetooth, Screenshot/Night/
+  DND/Settings, EN/AR RTL, graceful in VM (absent hardware hides).
+  Zero new packages expected; QML untested on real Plasma until gate.
+- To Do preinstalled: packaging/dhb-todo builds pinned ToDo-APP
+  fb998e66 (0.3.0+git20251215) from source in CI into
+  config/packages.chroot; dock + Kickoff favorites seeded.
+  WebKitGTK runtime libs added to core explicitly (honest cost
+  ~+25-35 MB ISO download, measure on first CI .packages diff).
+  CI workflow step is Youness's edit (packaging/dhb-todo/README.md).
+- Core list: 130 packages. check.sh asserts Phase C wiring;
+  all four dhb .debs build + fake-root clean.
+- Gate: his workflow edit (dhb-todo step) -> run workflow ->
+  verify-iso -> one download -> VM screenshots (Welcome EN/AR,
+  control center, To Do from dock, installer, desktop).

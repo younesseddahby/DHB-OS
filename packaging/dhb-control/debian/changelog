@@ -1,0 +1,11 @@
+dhb-control (0.1.0-1) trixie; urgency=medium
+
+  * Phase C control center plasmoid (mock2-control approved
+    2026-12-18): greeting + battery, brightness/volume sliders,
+    MPRIS media card, RAM/CPU/network stats, Network/Bluetooth
+    tiles, Screenshot/Night/DND/Settings quick buttons, EN/AR
+    with RTL mirroring. Backends are core tools only (busctl,
+    wpctl, nmcli, bluetoothctl, /proc); absent hardware hides
+    its tile. Panel seed wiring lives in dhb-defaults' appletsrc.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 12:00:00 +0000

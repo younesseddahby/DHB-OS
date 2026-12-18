@@ -178,3 +178,16 @@ firmware-intel-misc
 firmware-mediatek
 firmware-ath9k-htc
 firmware-carl9170
+
+# DHB Welcome GUI (Phase C): PyQt6 Widgets app replacing kdialog
+python3-pyqt6
+
+# To Do preinstalled (Phase C): dhb-todo .deb is built in CI from pinned
+# ToDo-APP source into config/packages.chroot (not in Debian archive, so it
+# must NOT be listed here); its runtime libraries are listed explicitly.
+libwebkit2gtk-4.1-0
+libjavascriptcoregtk-4.1-0
+libsoup-3.0-0
+libgtk-3-0t64
+libayatana-appindicator3-1
+librsvg2-2

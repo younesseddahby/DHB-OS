@@ -1,3 +1,15 @@
+dhb-welcome (0.3.0-1) trixie; urgency=medium
+
+  * Phase C: real GUI replaces the kdialog checklist. Graphite bundle
+    cards (falcon header, honest approximate sizes, live total),
+    EN/AR strings with RTL mirroring, confirm/install progress with
+    log + retry. bundles.json v3 is the single source of truth
+    (taglines, Arabic names, size notes); package names validated
+    before pkexec. New dependency: python3-pyqt6 (python3 and the
+    Qt6 libraries are already in core). kdialog no longer needed.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 13:00:00 +0000
+
 dhb-welcome (0.2.0-1) trixie; urgency=medium
 
   * Phase A identity: falcon icon on the Welcome desktop files,

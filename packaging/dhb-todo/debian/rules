@@ -1,0 +1,9 @@
+#!/usr/bin/make -f
+# The supported build path is packaging/dhb-todo/build.sh (fetch the
+# pinned upstream commit, cargo build, assemble with dpkg-deb), the
+# same no-debhelper approach as scripts/build-dhb-packages.sh. This
+# rules file exists so the skeleton is complete for a future
+# dpkg-buildpackage / DHB apt repo migration; it delegates to the
+# same script instead of duplicating the logic.
+%:
+	sh $(CURDIR)/build.sh $(CURDIR)/dist

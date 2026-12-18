@@ -16,7 +16,7 @@ out="${1:-dist}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
-for pkg in dhb-welcome dhb-defaults dhb-branding; do
+for pkg in dhb-welcome dhb-defaults dhb-branding dhb-control; do
 	version="$(sed -n '1s/.*(\([^)]*\)).*/\1/p' "packaging/$pkg/debian/changelog")"
 	[ -n "$version" ] || { echo "FAIL: no version in $pkg changelog" >&2; exit 1; }
 	stage="$(mktemp -d)"

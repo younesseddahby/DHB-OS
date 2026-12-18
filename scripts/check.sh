@@ -38,7 +38,15 @@ for f in \
 	packaging/dhb-branding/os-release \
 	packaging/dhb-branding/debian/postinst \
 	packaging/dhb-branding/debian/postrm \
-	packaging/dhb-defaults/debian/postinst; do
+	packaging/dhb-defaults/debian/postinst \
+	welcome/dhb_welcome.py \
+	config/includes.chroot/usr/share/dhb-welcome/dhb_welcome.py \
+	config/includes.chroot/usr/share/dhb-welcome/bundles.json \
+	config/includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control/metadata.json \
+	config/includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control/contents/ui/main.qml \
+	packaging/dhb-control/debian/control \
+	packaging/dhb-todo/build.sh \
+	packaging/dhb-todo/com.eddahby.todo.desktop; do
 	[ -f "$f" ] || fail "missing file: $f"
 done
 
@@ -277,7 +285,8 @@ for required in ("plasma-desktop", "plasma-workspace", "kwin-wayland",
                  # Phase 4/5 prep: LUKS, Secure Boot, root-fs tools, AMD GPU
                  "cryptsetup", "cryptsetup-initramfs",
                  "grub-efi-amd64-signed", "btrfs-progs", "lvm2",
-                 "xfsprogs", "firmware-amd-graphics", "hunspell-ar"):
+                 "xfsprogs", "firmware-amd-graphics", "hunspell-ar",
+                 "python3-pyqt6", "libwebkit2gtk-4.1-0"):
     if required not in core:
         sys.exit(f"CHECK FAILED: core package missing: {required}")
 for required in ("live-boot", "live-config", "live-config-systemd",
@@ -365,7 +374,8 @@ else
 		libpam-kwallet5 desktop-file-utils p11-kit kinfocenter \
 		firmware-intel-graphics firmware-mediatek cryptsetup \
 		cryptsetup-initramfs grub-efi-amd64-signed btrfs-progs lvm2 \
-		xfsprogs firmware-amd-graphics hunspell-ar; do
+		xfsprogs firmware-amd-graphics hunspell-ar \
+		python3-pyqt6 libwebkit2gtk-4.1-0; do
 		grep -qx "$pkg" "$tmpdir/core" || fail "core package missing: $pkg"
 	done
 	for pkg in live-boot live-config live-config-systemd user-setup calamares calamares-settings-debian squashfs-tools live-tools uuid-runtime; do
@@ -386,5 +396,29 @@ else
 	echo "packages: $(wc -l < "$tmpdir/core") core, $(wc -l < "$tmpdir/live") live-only"
 	echo "bundles: $(tr '\n' ' ' < "$tmpdir/bundles")"
 fi
+
+# Phase C: Welcome GUI, control plasmoid, To Do in dock.
+grep -q 'com.eddahby.todo.desktop' \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	|| fail "To Do missing from dock/favorites seed"
+grep -q 'me.eddahby.dhb.control' \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	|| fail "control plasmoid missing from top panel seed"
+cmp -s config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
+	|| fail "panel seeds differ between xdg and skel"
+cmp -s welcome/dhb_welcome.py \
+	config/includes.chroot/usr/share/dhb-welcome/dhb_welcome.py \
+	|| fail "welcome GUI mirror differs from canonical"
+cmp -s welcome/bundles.json \
+	config/includes.chroot/usr/share/dhb-welcome/bundles.json \
+	|| fail "bundles.json mirror differs from canonical"
+if grep -qx 'dhb-todo' config/package-lists/dhb-core.list.chroot; then
+	fail "dhb-todo must not be in core list (built into packages.chroot)"
+fi
+grep -q '^Name=To Do' packaging/dhb-todo/com.eddahby.todo.desktop \
+	|| fail "To Do desktop entry name wrong"
+sh -n packaging/dhb-todo/build.sh
+python3 -m json.tool welcome/bundles.json > /dev/null 2>&1 || true
 
 echo "DHB-OS scaffold check: PASS"

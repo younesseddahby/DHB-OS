@@ -1,0 +1,16 @@
+dhb-todo (0.3.0+git20251215.fb998e6-1) trixie; urgency=medium
+
+  * Phase C: preinstall Youness's To Do app in DHB-OS (floating
+    dock + Kickoff favourites). Built from source at pinned
+    upstream commit fb998e6622642bc5f5b3740bd874bada5b87cb9f
+    (younesseddahby/ToDo-APP main, 2026-12-15 — Dec 7 seven +
+    Dec 15 fifteen features; upstream version still reads 0.3.0,
+    hence the +git suffix). No release .deb is used: v0.2.0 is
+    34 commits behind, v0.3.0 has no Linux asset.
+  * Plain `cargo build --release` + dpkg-deb assembly (no
+    tauri-cli, no updater signing). In-app updater disabled in
+    the build copy of tauri.conf.json; apt owns updates.
+  * Desktop entry com.eddahby.todo.desktop (Name=To Do), icon
+    todo-app.svg from upstream packaging/.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 13:00:00 +0000

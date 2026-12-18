@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=To Do
+Comment=Tasks, due dates, focus timer and reminders — fully offline
+Exec=todo-app
+Icon=todo-app
+Terminal=false
+Categories=Utility;Office;ProjectManagement;
+Keywords=todo;tasks;planner;reminders;focus;pomodoro;
+StartupNotify=true
+StartupWMClass=todo-app
+SingleMainWindow=true

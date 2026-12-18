@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=DHB Welcome
+Name[ar]=مرحباً DHB
 Comment=Choose optional app bundles for DHB-OS
+Comment[ar]=اختر حزم التطبيقات الاختيارية لـ DHB-OS
 Exec=/usr/local/bin/dhb-welcome
 Icon=dhb-falcon
 Terminal=false

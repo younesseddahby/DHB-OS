@@ -8,7 +8,8 @@ Homepage: https://example.invalid/dhb-os
 
 Package: dhb-welcome
 Architecture: all
-Depends: ${misc:Depends}, kdialog, flatpak
-Description: First-boot bundle picker for DHB-OS
- Opt-in software bundles at first boot. Nothing pre-checked;
+Depends: ${misc:Depends}, python3, python3-pyqt6, pkexec, flatpak
+Description: First-login bundle picker for DHB-OS
+ Graphite card GUI (PyQt6, EN/AR with RTL) offering opt-in
+ software bundles at first login. Nothing pre-checked;
  skipping leaves a clean system.

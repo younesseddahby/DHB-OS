@@ -1,0 +1,3 @@
+config/includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control/metadata.json usr/share/plasma/plasmoids/me.eddahby.dhb.control/
+config/includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control/contents/ui/main.qml usr/share/plasma/plasmoids/me.eddahby.dhb.control/contents/ui/
+config/includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control/contents/code/probe.sh usr/share/plasma/plasmoids/me.eddahby.dhb.control/contents/code/

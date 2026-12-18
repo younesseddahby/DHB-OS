@@ -1,0 +1,130 @@
+{
+  "bundles": [
+    {
+      "apt": [
+        "libreoffice-writer",
+        "libreoffice-calc",
+        "libreoffice-impress"
+      ],
+      "description": "LibreOffice Writer, Calc and Impress for documents, spreadsheets and presentations.",
+      "description_ar": "LibreOffice Writer وCalc وImpress للمستندات وجداول البيانات والعروض التقديمية.",
+      "icon": "office",
+      "id": "office",
+      "name": "Office",
+      "name_ar": "المكتب",
+      "size_mb_estimate": 190,
+      "tagline": "Documents, spreadsheets, presentations",
+      "tagline_ar": "مستندات وجداول بيانات وعروض تقديمية"
+    },
+    {
+      "apt": [
+        "git",
+        "build-essential",
+        "python3",
+        "python3-pip"
+      ],
+      "description": "Git, C/C++ build tools and Python 3 with pip.",
+      "description_ar": "Git وأدوات بناء C/C++ وPython 3 مع pip.",
+      "icon": "dev",
+      "id": "dev",
+      "name": "Development",
+      "name_ar": "التطوير",
+      "size_mb_estimate": 90,
+      "tagline": "Git, compilers and editors",
+      "tagline_ar": "Git والمترجمات والمحررات"
+    },
+    {
+      "apt": [
+        "vlc",
+        "mpv",
+        "gwenview",
+        "okular"
+      ],
+      "description": "VLC and mpv video players, Gwenview image viewer and Okular document viewer.",
+      "description_ar": "مشغّلا الفيديو VLC وmpv، وعارض الصور Gwenview، وعارض المستندات Okular.",
+      "icon": "media",
+      "id": "media",
+      "name": "Media",
+      "name_ar": "الوسائط",
+      "size_mb_estimate": 70,
+      "tagline": "Video, music and photos",
+      "tagline_ar": "الفيديو والموسيقى والصور"
+    },
+    {
+      "apt": [
+        "gimp",
+        "inkscape",
+        "kdenlive",
+        "audacity"
+      ],
+      "description": "GIMP, Inkscape, Kdenlive video editor and Audacity audio editor.",
+      "description_ar": "GIMP وInkscape ومحرر الفيديو Kdenlive ومحرر الصوت Audacity.",
+      "icon": "creative",
+      "id": "creative",
+      "name": "Creative",
+      "name_ar": "الإبداع",
+      "size_mb_estimate": 250,
+      "tagline": "Image, vector and video editing",
+      "tagline_ar": "تحرير الصور والرسوم والفيديو"
+    },
+    {
+      "add_architecture": "i386",
+      "apt": [
+        "steam-installer",
+        "steam-devices",
+        "gamemode",
+        "mangohud",
+        "libgl1-mesa-dri:i386",
+        "mesa-vulkan-drivers:i386"
+      ],
+      "description": "Steam, controller rules, GameMode and MangoHud overlay. Enables 32-bit (i386) packages Steam needs.",
+      "description_ar": "Steam وقواعد يد التحكم وGameMode وطبقة MangoHud. يفعّل حزم 32 بت (i386) التي يحتاجها Steam.",
+      "icon": "gaming",
+      "id": "gaming",
+      "name": "Gaming",
+      "name_ar": "الألعاب",
+      "size_mb_estimate": 30,
+      "size_note": "+ Steam download",
+      "size_note_ar": "+ تنزيل Steam",
+      "tagline": "Steam and game support",
+      "tagline_ar": "Steam ودعم الألعاب"
+    },
+    {
+      "apt": [
+        "thunderbird"
+      ],
+      "description": "Thunderbird email (Debian package) and Telegram Desktop (Flatpak, since Debian trixie has no telegram-desktop in stable).",
+      "description_ar": "بريد Thunderbird (حزمة Debian) وTelegram Desktop (Flatpak، لأن Debian trixie لا يوفّر telegram-desktop في الإصدار المستقر).",
+      "flatpak": [
+        "org.telegram.desktop"
+      ],
+      "icon": "communication",
+      "id": "communication",
+      "name": "Communication",
+      "name_ar": "التواصل",
+      "size_mb_estimate": 70,
+      "size_note": "+ Telegram download",
+      "size_note_ar": "+ تنزيل Telegram",
+      "tagline": "Chat and calls, incl. Telegram",
+      "tagline_ar": "المحادثة والمكالمات، ومنها Telegram"
+    },
+    {
+      "apt": [
+        "cups",
+        "system-config-printer",
+        "print-manager"
+      ],
+      "description": "CUPS printing system with KDE printer settings.",
+      "description_ar": "نظام الطباعة CUPS مع إعدادات طابعات KDE.",
+      "icon": "printing",
+      "id": "printing",
+      "name": "Printing",
+      "name_ar": "الطباعة",
+      "size_mb_estimate": 55,
+      "tagline": "Printers and scanners",
+      "tagline_ar": "الطابعات والماسحات الضوئية"
+    }
+  ],
+  "comment": "Optional first-boot bundles offered by DHB Welcome. size_mb_estimate = approx download MB (apt closure vs installed core, trixie indexes 2026-12-17; gaming excludes Steam's own download, communication excludes Telegram Flatpak). Single source of truth: dhb_welcome.py reads this file at runtime (/usr/share/dhb-welcome/bundles.json).",
+  "version": 3
+}

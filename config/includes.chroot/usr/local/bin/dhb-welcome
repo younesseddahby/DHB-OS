@@ -1,13 +1,13 @@
 #!/bin/bash
-# DHB Welcome: offer optional app bundles once, at first boot.
+# DHB Welcome launcher: offer optional app bundles once, at first login.
 # The core system installs clean; nothing here is pre-checked or forced.
-# Bundle definitions and size estimates mirror welcome/bundles.json
-# (version 2) in the DHB-OS repository. Sizes are approximate download
-# MB computed from the Debian trixie indexes; the confirm dialog says so.
+# The GUI (dhb_welcome.py, PyQt6) reads bundle definitions and size
+# estimates from bundles.json next to it — single source of truth.
+# Skipping writes the marker and Welcome never nags again; the app
+# launcher entry re-opens it with --force.
 set -u
 
 MARKER="$HOME/.config/dhb-welcome-done"
-LOG="$HOME/.cache/dhb-welcome.log"
 
 if [ -f "$MARKER" ] && [ "${1:-}" != "--force" ]; then
 	exit 0
@@ -18,13 +18,6 @@ if grep -q "boot=live" /proc/cmdline 2>/dev/null; then
 	exit 0
 fi
 
-command -v kdialog >/dev/null 2>&1 || exit 0
-
-mark_done() {
-	mkdir -p "$(dirname "$MARKER")"
-	touch "$MARKER"
-}
-
 # Flathub visible in Discover from the start, even if every bundle is
 # skipped. User remote only; installs nothing by itself.
 if command -v flatpak >/dev/null 2>&1; then
@@ -33,149 +26,17 @@ if command -v flatpak >/dev/null 2>&1; then
 		>/dev/null 2>&1 || true
 fi
 
-selection="$(kdialog --separate-output --title "Welcome to DHB-OS" --checklist \
-	"DHB-OS installed clean, with only the essentials.
-
-Pick any extra bundles you actually want. Sizes are approximate
-downloads. Pick none and your system stays exactly as light as it
-is now. You can install everything later from Discover." \
-	office "Office - LibreOffice Writer, Calc, Impress (~190 MB)" off \
-	dev "Development - Git, build tools, Python (~90 MB)" off \
-	media "Media - VLC, mpv, image and document viewers (~70 MB)" off \
-	creative "Creative - GIMP, Inkscape, Kdenlive, Audacity (~250 MB)" off \
-	gaming "Gaming - Steam, GameMode, MangoHud (~30 MB + Steam download)" off \
-	communication "Communication - Thunderbird, Telegram (~70 MB + Telegram)" off \
-	printing "Printing - CUPS and printer settings (~55 MB)" off)"
-status=$?
-
-if [ "$status" -ne 0 ]; then
-	if kdialog --title "DHB Welcome" --yesno \
-		"Skip for now? You can run DHB Welcome again anytime from the app launcher."; then
-		mark_done
+# Installed layout: /usr/local/bin/dhb-welcome ->
+# /usr/share/dhb-welcome/dhb_welcome.py. The same relative path also
+# resolves inside the repo tree (config/includes.chroot/...) for dev.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+for candidate in \
+	"$SCRIPT_DIR/../../share/dhb-welcome/dhb_welcome.py" \
+	/usr/share/dhb-welcome/dhb_welcome.py; do
+	if [ -f "$candidate" ]; then
+		exec python3 "$candidate" "$@"
 	fi
-	exit 0
-fi
-
-packages=()
-flatpaks=()
-need_i386=0
-total_mb=0
-while IFS= read -r bundle; do
-	case "$bundle" in
-	office) packages+=(libreoffice-writer libreoffice-calc libreoffice-impress); total_mb=$((total_mb + 190)) ;;
-	dev) packages+=(git build-essential python3 python3-pip); total_mb=$((total_mb + 90)) ;;
-	media) packages+=(vlc mpv gwenview okular); total_mb=$((total_mb + 70)) ;;
-	creative) packages+=(gimp inkscape kdenlive audacity); total_mb=$((total_mb + 250)) ;;
-	gaming)
-		packages+=(steam-installer steam-devices gamemode mangohud
-			libgl1-mesa-dri:i386 mesa-vulkan-drivers:i386)
-		need_i386=1
-		total_mb=$((total_mb + 30))
-		;;
-	communication)
-		# telegram-desktop is not in Debian trixie stable (backports
-		# only), so Telegram comes from Flathub instead.
-		packages+=(thunderbird)
-		flatpaks+=(org.telegram.desktop)
-		total_mb=$((total_mb + 70))
-		;;
-	printing) packages+=(cups system-config-printer print-manager); total_mb=$((total_mb + 55)) ;;
-	"") ;;
-	*) echo "dhb-welcome: ignoring unknown bundle: $bundle" >&2 ;;
-	esac
-done <<<"$selection"
-
-if [ "${#packages[@]}" -eq 0 ] && [ "${#flatpaks[@]}" -eq 0 ]; then
-	kdialog --title "DHB Welcome" --msgbox \
-		"Nothing selected. Your system stays clean and light.
-
-You can install apps anytime from Discover."
-	mark_done
-	exit 0
-fi
-
-if ! kdialog --title "DHB Welcome" --yesno \
-	"Install these now? Approximate download: ${total_mb} MB.
-
-Debian packages: ${packages[*]:-none}
-Flatpak apps: ${flatpaks[*]:-none}"; then
-	exit 0
-fi
-
-mkdir -p "$(dirname "$LOG")"
-: >"$LOG"
-
-# Progress dialog when qdbus is available; plain wait otherwise.
-# Package names are hardcoded above; no user input reaches the
-# privileged shell except through the fixed bundle list.
-run_install() {
-	local ok=1
-	if [ "${#packages[@]}" -gt 0 ]; then
-		pkexec /bin/bash -c '
-			set -e
-			if [ "$1" = "1" ]; then
-				dpkg --add-architecture i386
-			fi
-			shift
-			apt-get update
-			DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
-		' dhb-welcome "$need_i386" "${packages[@]}" >>"$LOG" 2>&1 || ok=0
-	fi
-	if [ "$ok" -eq 1 ] && [ "${#flatpaks[@]}" -gt 0 ]; then
-		flatpak install --user -y flathub "${flatpaks[@]}" \
-			>>"$LOG" 2>&1 || ok=0
-	fi
-	return $((1 - ok))
-}
-
-qdbus_bin=""
-for c in qdbus6 qdbus; do
-	command -v "$c" >/dev/null 2>&1 && qdbus_bin="$c" && break
 done
 
-install_ok=1
-if [ -n "$qdbus_bin" ]; then
-	dbus_ref="$(kdialog --title "DHB Welcome" \
-		--progressbar "Installing your bundles..." 100)"
-	"$qdbus_bin" $dbus_ref Set "" value 10 >/dev/null 2>&1 || true
-	run_install &
-	install_pid=$!
-	progress=10
-	while kill -0 "$install_pid" 2>/dev/null; do
-		sleep 2
-		[ "$progress" -lt 90 ] && progress=$((progress + 5))
-		"$qdbus_bin" $dbus_ref Set "" value "$progress" \
-			>/dev/null 2>&1 || true
-	done
-	wait "$install_pid" || install_ok=0
-	"$qdbus_bin" $dbus_ref Set "" value 100 >/dev/null 2>&1 || true
-	"$qdbus_bin" $dbus_ref close >/dev/null 2>&1 || true
-else
-	kdialog --title "DHB Welcome" --passivepopup \
-		"Installing your bundles..." 5 >/dev/null 2>&1 || true
-	run_install || install_ok=0
-fi
-
-if [ "$install_ok" -eq 1 ]; then
-	kdialog --title "DHB Welcome" --msgbox \
-		"Done. Your bundles are installed.
-
-Everything else is available in Discover whenever you need it."
-	mark_done
-	exit 0
-fi
-
-# Failure: show the log tail, offer one retry, never mark done.
-tail_log="$(tail -n 8 "$LOG" 2>/dev/null)"
-if kdialog --title "DHB Welcome" --yesno \
-	"Installation did not finish. Check your internet connection.
-
-Last log lines:
-$tail_log
-
-Full log: $LOG
-
-Try again now?"; then
-	exec "$0" --force
-fi
+echo "dhb-welcome: dhb_welcome.py not found" >&2
 exit 1

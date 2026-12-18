@@ -40,14 +40,14 @@ plugin=org.kde.panel
 wallpaperplugin=org.kde.image
 
 [Containments][2][General]
-AppletOrder=4;5;6;7;8
+AppletOrder=4;5;6;7;8;12
 
 [Containments][2][Applets][4]
 immutability=1
 plugin=org.kde.plasma.kickoff
 
 [Containments][2][Applets][4][Configuration][General]
-favorites=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop
+favorites=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop,applications:com.eddahby.todo.desktop
 icon=dhb-falcon
 
 [Containments][2][Applets][5]
@@ -90,6 +90,17 @@ extraItems=org.kde.plasma.netspeed,org.kde.plasma.notifications,org.kde.plasma.c
 hiddenItems=org.kde.plasma.bluetooth,org.kde.plasma.devicenotifier,org.kde.plasma.mediacontroller
 knownItems=org.kde.plasma.netspeed,org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.plasma.volume,org.kde.plasma.brightness,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.battery,org.kde.plasma.bluetooth,org.kde.plasma.devicenotifier,org.kde.plasma.mediacontroller
 
+# Phase C control center (mock2-control): chevron at the tray end
+# opening greeting/battery, brightness+volume, media, RAM/CPU/
+# network stats, Network/Bluetooth tiles, Screenshot/Night/DND/
+# Settings. Ships in dhb-control; runtime files are mirrored in
+# includes.chroot/usr/share/plasma/plasmoids/me.eddahby.dhb.control
+# so the ISO works before the package channel exists. Absent
+# hardware (VM battery/Wi-Fi/Bluetooth) hides its tile cleanly.
+[Containments][2][Applets][12]
+immutability=1
+plugin=me.eddahby.dhb.control
+
 # --- Floating dock -------------------------------------------------------
 [Containments][3]
 activityId=
@@ -108,7 +119,7 @@ immutability=1
 plugin=org.kde.plasma.kickoff
 
 [Containments][3][Applets][9][Configuration][General]
-favorites=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop
+favorites=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop,applications:com.eddahby.todo.desktop
 icon=dhb-falcon
 
 [Containments][3][Applets][10]
@@ -120,4 +131,4 @@ immutability=1
 plugin=org.kde.plasma.icontasks
 
 [Containments][3][Applets][11][Configuration][General]
-launchers=applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.discover.desktop
+launchers=applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:org.kde.systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.discover.desktop,applications:com.eddahby.todo.desktop
