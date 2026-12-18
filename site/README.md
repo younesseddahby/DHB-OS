@@ -1,6 +1,6 @@
 # DHB-OS website
 
-Single static page (`index.html`), no build step, no JavaScript, no
+Two static pages (`index.html`, `download.html` — editions list; future editions marked coming soon with no links until real). Languages are not a selling point: small EN-default/Arabic-selectable note in FAQ/specs only, no build step, no JavaScript, no
 trackers. Locked falcon branding (graphite `#111214`, silver `#C7C9CC`,
 off-white `#F4F4F5`, deep red `#A6192E` as the single accent), no slogan.
 
