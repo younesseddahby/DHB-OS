@@ -1,0 +1,133 @@
+# DHB-OS website + signed APT repo, one GitHub Pages deployment.
+# Youness: save as .github/workflows/publish-apt.yml in DHB-OS
+# (Muse cannot push workflow files).
+#
+# Pages setup (once): repo Settings -> Pages -> Build and deployment
+# -> Source: "GitHub Actions"  (NOT "Deploy from a branch": one Pages
+# source serves both the site and the apt repo, so they must deploy
+# together from here).
+#
+# Result:
+#   site  https://younesseddahby.github.io/DHB-OS/
+#   apt   https://younesseddahby.github.io/DHB-OS/apt/
+#
+# Required secrets for the apt half (site deploys without them):
+#   DHB_APT_SIGNING_KEY, DHB_APT_SIGNING_PASSPHRASE, DHB_APT_KEY_ID
+name: Publish site + DHB APT repo
+
+"on":
+  workflow_dispatch:
+    inputs:
+      include_todo:
+        description: Also build + publish dhb-todo (slow, Rust)
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "packaging/**"
+      - "scripts/apt-repo.sh"
+      - "scripts/build-dhb-packages.sh"
+      - ".github/workflows/publish-apt.yml"
+  schedule:
+    # Weekly re-sign so Release Valid-Until (90 days) never lapses.
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            dpkg-dev apt-utils gnupg ca-certificates curl git
+
+      - name: Build dhb-* packages
+        run: sh scripts/build-dhb-packages.sh dist-debs
+
+      - name: Build dhb-todo (optional)
+        if: inputs.include_todo
+        run: |
+          apt-get install -y --no-install-recommends \
+            pkg-config build-essential file librsvg2-bin \
+            libwebkit2gtk-4.1-dev libjavascriptcoregtk-4.1-dev \
+            libsoup-3.0-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev \
+            libssl-dev libxdo-dev
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain stable
+          export PATH="$HOME/.cargo/bin:$PATH"
+          sh packaging/dhb-todo/build.sh dist-debs
+
+      - name: Check signing secrets
+        id: signing
+        env:
+          DHB_APT_SIGNING_KEY: ${{ secrets.DHB_APT_SIGNING_KEY }}
+        run: |
+          if [ -n "$DHB_APT_SIGNING_KEY" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No DHB_APT_SIGNING_KEY secret yet: deploying website only, apt repo skipped."
+          fi
+
+      - name: Import signing key (secret, never in repo)
+        if: steps.signing.outputs.has_key == 'true'
+        env:
+          DHB_APT_SIGNING_KEY: ${{ secrets.DHB_APT_SIGNING_KEY }}
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -p "$GNUPGHOME"; chmod 700 "$GNUPGHOME"
+          printf '%s' "$DHB_APT_SIGNING_KEY" | gpg --batch --import
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+
+      - name: Build signed flat apt repo
+        if: steps.signing.outputs.has_key == 'true'
+        env:
+          DHB_APT_KEY_ID: ${{ secrets.DHB_APT_KEY_ID }}
+          DHB_APT_PASSPHRASE: ${{ secrets.DHB_APT_SIGNING_PASSPHRASE }}
+        run: |
+          printf '%s' "$DHB_APT_PASSPHRASE" > "$RUNNER_TEMP/passphrase"
+          chmod 600 "$RUNNER_TEMP/passphrase"
+          DHB_APT_PASSPHRASE_FILE="$RUNNER_TEMP/passphrase" \
+            sh scripts/apt-repo.sh dist-debs dist-repo
+          rm -f "$RUNNER_TEMP/passphrase"
+
+      - name: Assemble site + apt
+        run: |
+          mkdir -p _site
+          cp -a site/. _site/
+          if [ -d dist-repo ]; then
+            mkdir -p _site/apt
+            cp -a dist-repo/. _site/apt/
+            ls -lh _site/apt
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
