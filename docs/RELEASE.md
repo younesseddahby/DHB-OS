@@ -1,7 +1,37 @@
-# Release engineering — Phase 6 prep (2026-12-17)
+# Release engineering — Phase 6 (updated 2026-12-18)
 
-Status: preparation only. Nothing here is published; DHB-OS stays
-private until Youness decides to reveal it.
+Status: repo is public (Youness flipped it 2026-12-18 after the
+old `key` file was deleted and purged from history). Website +
+signed APT repo live on GitHub Pages. No Release published yet;
+first release is `v0.1.0-alpha` once the ISO build is green.
+
+## Direct-download release — exact steps (Youness)
+
+1. Commit the prepared workflow as
+   `.github/workflows/release-iso.yml` (Muse cannot push
+   workflow files; file is handed over in chat).
+2. Tag the exact commit CI built green and push the tag:
+
+   ```bash
+   git tag v0.1.0-alpha
+   git push origin v0.1.0-alpha
+   ```
+
+   (Equivalent: `gh release create v0.1.0-alpha` creates the tag,
+   but let the workflow create the Release so assets attach.)
+3. The workflow builds the ISO (dhb-todo included), runs
+   verify-iso + QEMU smoke boot, then publishes a GitHub Release
+   (marked pre-release for alpha/beta/rc tags) with:
+   `dhb-os-v0.1.0-alpha-amd64.iso` + `SHA256SUMS` and honest
+   alpha notes (VM-first, checksum command, unproven list).
+4. Direct download URL (no login, click starts download):
+
+   https://github.com/younesseddahby/DHB-OS/releases/download/v0.1.0-alpha/dhb-os-v0.1.0-alpha-amd64.iso
+
+   Only after the Release exists: point the site Download
+   button at that URL (never before — no dead links).
+5. Never replace a published ISO in place — new version, new
+   tag, new file.
 
 ## Versioning
 
@@ -13,14 +43,11 @@ private until Youness decides to reveal it.
 - Point releases follow Debian point releases (trixie 13.x): rebuild
   ISO, bump patch version, note Debian base in release notes.
 
-## Release process (when public)
+## Release process
 
-1. Tag `vX.Y.Z` on the exact commit CI built.
-2. CI builds ISO, runs `scripts/verify-iso.sh`, publishes artifact.
-3. GitHub Release with: ISO, `SHA256SUMS`, detached GPG signature
-   `SHA256SUMS.asc` (key fingerprint on website + repo README).
-4. Release notes from template below; known limitations honest.
-5. Never replace a published ISO in place — new version, new file.
+Automated by `.github/workflows/release-iso.yml` (steps above).
+Still manual/future: detached GPG signature `SHA256SUMS.asc`
+(key fingerprint on website + repo README) — add before 1.0.
 
 ## Update policy
 
@@ -62,5 +89,6 @@ sha256sum -c SHA256SUMS   # then check the signature, see website
 - [ ] KDE trademark: Plasma naming per KDE guidelines
 - [ ] Falcon artwork: generated image — confirm usage rights and
       consider a hand-redrawn vector before 1.0 so the mark is owned
-- [ ] Repo history: remove the old `key` file from history if it is
-      a real secret, before the repo ever goes public
+- [x] Repo history: old `key` file deleted + purged from history
+      2026-12-18 before going public; revoking that old GitHub
+      key/token remains Youness's pending step
