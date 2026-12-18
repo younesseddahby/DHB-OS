@@ -1,0 +1,20 @@
+# DHB-OS CI smoke marker — INERT in normal use.
+# ConditionKernelCommandLine means systemd skips this unit entirely
+# unless the boot command line contains dhb.smoke=1, which only
+# scripts/ci-smoke-boot.sh adds. It therefore also stays inert if it
+# is copied into an installed system by Calamares: no flag, no run,
+# no cost. It adds no packages; the check script is plain sh.
+[Unit]
+Description=DHB-OS CI smoke check (live user + SDDM autologin session)
+ConditionKernelCommandLine=dhb.smoke=1
+After=graphical.target sddm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/dhb-smoke-check
+TimeoutStartSec=360
+RemainAfterExit=yes
+StandardOutput=journal+console
+
+[Install]
+WantedBy=graphical.target

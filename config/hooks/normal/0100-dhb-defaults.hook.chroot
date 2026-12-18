@@ -9,8 +9,41 @@ systemctl enable bluetooth.service
 systemctl set-default graphical.target
 
 # Identity: /etc/os-release (About page, kinfocenter) says DHB-OS.
+# Canonical source is packaging/dhb-branding/os-release, shipped by
+# the dhb-branding package to /usr/lib/os-release; until the packages
+# are in the ISO, the identical includes copy /etc/dhb-os-release is
+# the carrier (scripts/check.sh asserts the two files are identical).
 # ID_LIKE=debian stays so Debian tooling keeps working.
 cp /etc/dhb-os-release /usr/lib/os-release
+ln -sf ../usr/lib/os-release /etc/os-release
+grep -qx 'NAME="DHB-OS"' /usr/lib/os-release
+grep -qx 'ID=dhb' /usr/lib/os-release
+grep -qx 'LOGO=dhb-falcon' /usr/lib/os-release
+
+# Falcon icon under the name os-release LOGO= and the Install /
+# Welcome desktop files reference. Source is the Calamares branding
+# logo already in the image; dhb-branding's postinst does the same
+# for package installs.
+if [ -f /etc/calamares/branding/dhb/logo.png ]; then
+	mkdir -p /usr/share/icons/hicolor/256x256/apps /usr/share/pixmaps
+	cp /etc/calamares/branding/dhb/logo.png \
+		/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png
+	cp /etc/calamares/branding/dhb/logo.png \
+		/usr/share/pixmaps/dhb-falcon.png
+	if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+		gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+	fi
+fi
+
+# Installed-system GRUB theme background: desert-night default next
+# to theme.txt (dhb-branding postinst does the same). Without the
+# wallpaper binary the theme falls back to graphite, so only copy
+# when present.
+if [ -f /usr/share/wallpapers/dhb/default.jpg ] && \
+   [ -f /usr/share/grub/themes/dhb/theme.txt ]; then
+	cp /usr/share/wallpapers/dhb/default.jpg \
+		/usr/share/grub/themes/dhb/background.jpg
+fi
 
 # Plymouth boot splash (falcon theme is Phase 2 gate work, needs the
 # binary logo assets in the repo first).
@@ -18,7 +51,15 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
 	plymouth-set-default-theme spinner || true
 fi
 
-# The Welcome script must be executable in the installed system.
+# The Welcome and wallpaper scripts must be executable in the
+# installed system (snapshot pushes do not carry file modes).
 chmod +x /usr/local/bin/dhb-welcome
+chmod +x /usr/local/bin/dhb-apply-wallpaper
+
+# CI smoke marker: enabled always, but the unit's
+# ConditionKernelCommandLine=dhb.smoke=1 makes it inert in normal
+# live/installed boots. Only scripts/ci-smoke-boot.sh passes the flag.
+chmod +x /usr/local/bin/dhb-smoke-check
+systemctl enable dhb-smoke.service
 
 echo "DHB-OS defaults applied."

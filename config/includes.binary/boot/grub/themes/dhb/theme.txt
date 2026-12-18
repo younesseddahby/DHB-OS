@@ -1,0 +1,48 @@
+# DHB-OS GRUB theme — graphite, silver, one deep-red accent.
+# Locked identity: graphite #111214, silver #C7C9CC, off-white #F4F4F5,
+# deep red #A6192E. No slogan.
+# background.jpg (the desert-night default wallpaper) is copied next to
+# this file at build/install time; without it the graphite desktop
+# color below is the background, so the menu is never broken.
+# Fonts: Unifont is what GRUB's unicode.pf2 provides and what
+# grub-mkconfig / live-build already load; no extra font files needed.
+
+title-text: "DHB-OS"
+title-font: "Unifont Regular 16"
+title-color: "#F4F4F5"
+desktop-color: "#111214"
+desktop-image: "background.jpg"
+terminal-font: "Unifont Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ boot_menu {
+    left = 15%
+    width = 70%
+    top = 30%
+    height = 45%
+    item_font = "Unifont Regular 16"
+    item_color = "#C7C9CC"
+    selected_item_font = "Unifont Regular 16"
+    selected_item_color = "#F4F4F5"
+    item_height = 32
+    item_padding = 8
+    item_spacing = 4
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+}
+
++ label {
+    left = 15%
+    width = 70%
+    top = 82%
+    height = 24
+    align = "center"
+    font = "Unifont Regular 16"
+    color = "#C7C9CC"
+    text = "Enter: boot    e: edit entry    c: command line"
+}

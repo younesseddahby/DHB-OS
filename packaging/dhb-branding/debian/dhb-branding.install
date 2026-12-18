@@ -5,3 +5,5 @@ config/includes.chroot/usr/share/plymouth/themes/dhb/dhb.plymouth usr/share/plym
 config/includes.chroot/usr/share/plymouth/themes/dhb/dhb.script usr/share/plymouth/themes/dhb/
 config/includes.chroot/usr/share/sddm/themes/breeze/theme.conf.user usr/share/sddm/themes/breeze/
 config/includes.chroot/etc/sddm.conf.d/dhb.conf etc/sddm.conf.d/
+packaging/dhb-branding/os-release usr/lib/
+config/includes.chroot/usr/share/grub/themes/dhb/theme.txt usr/share/grub/themes/dhb/

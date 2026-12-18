@@ -36,10 +36,21 @@ for pkg in dhb-welcome dhb-defaults dhb-branding; do
 		# shellcheck disable=SC2086
 		cp $src "$stage/$dest"
 	done < "packaging/$pkg/debian/$pkg.install"
+	# Maintainer scripts, when the package has them.
+	for script in postinst postrm prerm; do
+		if [ -f "packaging/$pkg/debian/$script" ]; then
+			cp "packaging/$pkg/debian/$script" "$stage/DEBIAN/$script"
+		fi
+	done
 	# Normalize permissions (source tree may carry restrictive modes).
 	find "$stage" -type d -exec chmod 755 {} +
 	find "$stage" -type f -exec chmod 644 {} +
-	[ -f "$stage/usr/local/bin/dhb-welcome" ] && chmod 755 "$stage/usr/local/bin/dhb-welcome"
+	if [ -d "$stage/usr/local/bin" ]; then
+		chmod 755 "$stage"/usr/local/bin/*
+	fi
+	for script in postinst postrm prerm; do
+		[ -f "$stage/DEBIAN/$script" ] && chmod 755 "$stage/DEBIAN/$script"
+	done
 	# Conffiles: everything under etc/ is a conffile by policy for dpkg-deb
 	# only if listed; generate the list.
 	(cd "$stage" && find etc -type f 2>/dev/null | sed 's|^|/|' > DEBIAN/conffiles) || true

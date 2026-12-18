@@ -1,3 +1,10 @@
+dhb-welcome (0.2.0-1) trixie; urgency=medium
+
+  * Phase A identity: falcon icon on the Welcome desktop files,
+    placeholder Homepage until reveal.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 12:00:00 +0000
+
 dhb-welcome (0.1.0-1) trixie; urgency=medium
 
   * Initial skeleton. NOT built or tested yet (2026-12-17 prep).

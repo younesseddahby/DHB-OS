@@ -1,0 +1,171 @@
+#!/bin/sh
+# DHB-OS boot-menu identity, run by live-build in the binary stage.
+#
+# Why a hook instead of bootloader templates: live-build generates the
+# GRUB and isolinux menus from its own templates ("Live Debian" /
+# "Live (amd64)"), and the template layout changes between live-build
+# versions. Post-processing the generated files renames the entries
+# whatever the template produced, and this hook FAILS the build if no
+# menu was found or a Debian entry survives — a silent identity leak
+# is worse than a failed CI build nobody downloads.
+#
+# DHB_BINARY_DIR / DHB_SOURCE_DIR override the auto-detection; they
+# exist so scripts/check.sh can run this hook against a fixture tree.
+set -eu
+
+binary=${DHB_BINARY_DIR:-}
+if [ -z "$binary" ]; then
+	if [ -d boot/grub ] || [ -d isolinux ]; then
+		binary=.
+	elif [ -d binary/boot/grub ] || [ -d binary/isolinux ]; then
+		binary=binary
+	else
+		echo "DHB boot menu: cannot find binary/ tree from $(pwd)" >&2
+		exit 1
+	fi
+fi
+
+source=${DHB_SOURCE_DIR:-}
+if [ -z "$source" ]; then
+	for cand in . .. ../..; do
+		if [ -f "$cand/config/includes.binary/boot/grub/themes/dhb/theme.txt" ]; then
+			source=$cand
+			break
+		fi
+	done
+fi
+theme_src="$source/config/includes.binary/boot/grub/themes/dhb/theme.txt"
+[ -n "$source" ] && [ -f "$theme_src" ] || {
+	echo "DHB boot menu: theme.txt not found under source tree" >&2
+	exit 1
+}
+
+found=0
+
+# --- UEFI: GRUB -------------------------------------------------------------
+grub_cfg="$binary/boot/grub/grub.cfg"
+if [ -f "$grub_cfg" ]; then
+	found=1
+	# Rename live entries. A block whose kernel line or title says
+	# failsafe/nomodeset/safe graphics becomes the safe-graphics
+	# entry; any other Live/Debian entry becomes "DHB-OS Live".
+	# Non-live entries (UEFI firmware settings, memtest) are kept.
+	awk '
+		function flush(   title) {
+			if (!inblock) return
+			title = "DHB-OS Live"
+			if (block ~ /nomodeset/ || block ~ /[Ff]ailsafe/ ||
+			    block ~ /safe graphics/)
+				title = "DHB-OS Live (safe graphics)"
+			if (first ~ /[Ll]ive|[Dd]ebian/)
+				sub(/"[^"]*"/, "\"" title "\"", first)
+			print first
+			printf "%s", rest
+			inblock = 0; first = ""; rest = ""; block = ""
+		}
+		/^menuentry[ \t]/ {
+			flush(); inblock = 1; first = $0
+			block = $0 "\n"; rest = ""; next
+		}
+		inblock {
+			block = block $0 "\n"; rest = rest $0 "\n"
+			if ($0 ~ /^}/) flush()
+			next
+		}
+		{ print }
+		END { flush() }
+	' "$grub_cfg" > "$grub_cfg.dhb-tmp"
+	mv "$grub_cfg.dhb-tmp" "$grub_cfg"
+
+	# Sane default + timeout, whatever the template chose.
+	sed -i -E 's/^([[:space:]]*set timeout=).*/\15/' "$grub_cfg"
+	sed -i -E 's/^([[:space:]]*set default=).*/\10/' "$grub_cfg"
+
+	# Graphite theme with the desert-night wallpaper as background.
+	# includes.binary already copies theme.txt into the image; copy
+	# again here so the hook also works standalone (check.sh fixture),
+	# and add background.jpg from the chroot wallpaper set. If the
+	# wallpaper binary is missing, drop the image line: the theme
+	# then falls back to its graphite desktop color.
+	mkdir -p "$binary/boot/grub/themes/dhb"
+	cp "$theme_src" "$binary/boot/grub/themes/dhb/theme.txt"
+	background=""
+	for cand in \
+		"$source/config/includes.chroot/usr/share/wallpapers/dhb/default.jpg" \
+		"$source/chroot/usr/share/wallpapers/dhb/default.jpg"; do
+		[ -f "$cand" ] && background=$cand && break
+	done
+	if [ -n "$background" ]; then
+		cp "$background" "$binary/boot/grub/themes/dhb/background.jpg"
+	else
+		echo "DHB boot menu: default.jpg missing, theme without image" >&2
+		sed -i '/^desktop-image:/d' \
+			"$binary/boot/grub/themes/dhb/theme.txt"
+	fi
+	if ! grep -q 'themes/dhb/theme.txt' "$grub_cfg"; then
+		{
+			echo '# DHB-OS boot menu identity (0200-dhb-boot-menu.hook.binary)'
+			echo 'set default=0'
+			echo 'set timeout=5'
+			echo 'insmod gfxterm'
+			echo 'insmod png'
+			echo 'insmod jpeg'
+			echo 'set gfxmode=auto'
+			echo 'terminal_output gfxterm'
+			echo 'set theme=/boot/grub/themes/dhb/theme.txt'
+			echo 'export theme'
+			cat "$grub_cfg"
+		} > "$grub_cfg.dhb-tmp"
+		mv "$grub_cfg.dhb-tmp" "$grub_cfg"
+	fi
+	grep -q 'menuentry "DHB-OS Live"' "$grub_cfg" || {
+		echo "DHB boot menu: no DHB-OS Live entry in grub.cfg" >&2
+		exit 1
+	}
+fi
+
+# --- BIOS: isolinux ---------------------------------------------------------
+live_cfg="$binary/isolinux/live.cfg"
+if [ -f "$live_cfg" ]; then
+	found=1
+	sed -i -E \
+		-e 's/^([[:space:]]*menu label[[:space:]]+).*([Ff]ailsafe|safe graphics).*/\1DHB-OS Live (safe graphics)/' \
+		-e 's/^([[:space:]]*menu label[[:space:]]+)\^?(Live|Debian).*/\1^DHB-OS Live/' \
+		"$live_cfg"
+	grep -q 'DHB-OS Live' "$live_cfg" || {
+		echo "DHB boot menu: no DHB-OS Live entry in live.cfg" >&2
+		exit 1
+	}
+fi
+# Menu title + locked colors; drop the stock Debian splash image
+# (a 640x480 falcon splash is a binary asset for Youness to add;
+# until then plain graphite/black with a deep-red selection).
+for cfg in "$binary/isolinux/menu.cfg" "$binary/isolinux/stdmenu.cfg"; do
+	[ -f "$cfg" ] || continue
+	sed -i -E 's/^menu title.*/menu title DHB-OS/' "$cfg"
+	sed -i -E '/^menu background/d' "$cfg"
+	sed -i -E 's/76a1d0/a6192e/gI; s/ffdddd00/c7c9cc/gI' "$cfg"
+done
+rm -f "$binary/isolinux/splash.png"
+if [ -f "$binary/isolinux/isolinux.cfg" ]; then
+	sed -i -E 's/^timeout 0$/timeout 50/' "$binary/isolinux/isolinux.cfg"
+fi
+
+# --- Disc identity ----------------------------------------------------------
+if [ -f "$binary/.disk/info" ]; then
+	echo 'DHB-OS 0.1 - amd64 LIVE Binary' > "$binary/.disk/info"
+fi
+
+[ "$found" -eq 1 ] || {
+	echo "DHB boot menu: neither grub.cfg nor isolinux/live.cfg found" >&2
+	exit 1
+}
+for cfg in "$grub_cfg" "$live_cfg"; do
+	[ -f "$cfg" ] || continue
+	if grep -Eq 'menuentry "[^"]*Debian|menu label.*Debian|Live Debian' "$cfg"; then
+		echo "DHB boot menu: Debian entry survived in $cfg" >&2
+		exit 1
+	fi
+done
+
+echo "DHB-OS boot menu identity applied."

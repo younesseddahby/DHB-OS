@@ -1,0 +1,14 @@
+#!/bin/sh
+# dhb-defaults postinst: after GRUB distributor/theme defaults land
+# in /etc/default/grub.d/, regenerate grub.cfg so the installed boot
+# menu picks them up without waiting for a kernel update. Only on a
+# real system with an existing grub.cfg; never in a fake root, never
+# fatal (the next kernel update regenerates anyway).
+set -e
+
+if [ "$1" = "configure" ] && [ -z "${DPKG_ROOT:-}" ] && \
+   [ -f /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
+	update-grub || true
+fi
+
+exit 0

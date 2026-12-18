@@ -70,6 +70,10 @@ so the locked files can be verified wherever they travel.
   3-slide show.qml, no slogan. Old teal placeholder removed.
 - os-release: hook copies `dhb-os-release` to `/usr/lib/os-release`
   (ID=dhb, ID_LIKE=debian); hostname `dhb-os` already set.
+  Superseded by Phase A (2026-12-18, docs/PHASES.md): canonical
+  os-release in dhb-branding with LOGO=dhb-falcon and placeholder
+  URLs, live hostname `dhb-live`, installed default `dhb`, boot
+  menu/install icon/wallpaper/GRUB identity fixed in config.
 - Plymouth falcon theme NOT done: needs binary assets in repo first.
 - All wallpaper/logo binaries are local-only (see branding/README.md
   checksums); a CI ISO built from the remote repo will have the

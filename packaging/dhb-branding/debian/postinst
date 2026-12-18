@@ -1,0 +1,27 @@
+#!/bin/sh
+# dhb-branding postinst: falcon icon under the name os-release
+# LOGO=dhb-falcon and the desktop files reference, plus the GRUB
+# theme background. Symlinks, so artwork updates stay one file.
+# DPKG_ROOT is set for --root installs (fake-root tests); create the
+# links under it, but only refresh caches / grub on a real system.
+set -e
+root=${DPKG_ROOT:-}
+
+if [ "$1" = "configure" ]; then
+	mkdir -p "$root/usr/share/icons/hicolor/256x256/apps" \
+		"$root/usr/share/pixmaps" \
+		"$root/usr/share/grub/themes/dhb"
+	ln -sf /usr/share/dhb-branding/falcon-mark-transparent.png \
+		"$root/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png"
+	ln -sf /usr/share/dhb-branding/falcon-mark-transparent.png \
+		"$root/usr/share/pixmaps/dhb-falcon.png"
+	if [ -f "$root/usr/share/wallpapers/dhb/default.jpg" ]; then
+		ln -sf /usr/share/wallpapers/dhb/default.jpg \
+			"$root/usr/share/grub/themes/dhb/background.jpg"
+	fi
+	if [ -z "$root" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then
+		gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+	fi
+fi
+
+exit 0

@@ -1,0 +1,27 @@
+#!/bin/sh
+# DHB-OS first-login wallpaper guarantee.
+#
+# The skel + /etc/xdg appletsrc seeds ask Plasma for the desert-night
+# default, but a seeded appletsrc containment can be orphaned when
+# Plasma creates its own desktop containment for the real activity /
+# screen (empty activityId in the seed), and then the stock wallpaper
+# wins. This runs once per user at first login (live and installed)
+# and applies the default through Plasma's own tool, which always
+# targets the real containments. After that the marker stops it, so
+# any wallpaper the user picks later is never overridden.
+set -u
+
+wallpaper=/usr/share/wallpapers/dhb/default.jpg
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+marker="$config_home/dhb-wallpaper-applied"
+
+[ -e "$marker" ] && exit 0
+[ -f "$wallpaper" ] || exit 0
+command -v plasma-apply-wallpaperimage >/dev/null 2>&1 || exit 0
+
+if plasma-apply-wallpaperimage "$wallpaper" >/dev/null 2>&1; then
+	mkdir -p "$config_home"
+	: > "$marker"
+fi
+# Never fail the session; without the marker the next login retries.
+exit 0

@@ -27,7 +27,10 @@ fi
 # for every script live-build or the installed system will execute.
 chmod +x auto/config build.sh scripts/check.sh
 chmod +x config/hooks/normal/*.hook.chroot
+chmod +x config/hooks/normal/*.hook.binary
 chmod +x config/includes.chroot/usr/local/bin/dhb-welcome
+chmod +x config/includes.chroot/usr/local/bin/dhb-apply-wallpaper
+chmod +x config/includes.chroot/usr/local/bin/dhb-smoke-check
 
 if [ "${1:-}" = "clean" ]; then
 	lb clean --purge

@@ -1,3 +1,12 @@
+dhb-branding (0.2.0-1) trixie; urgency=medium
+
+  * Phase A identity: ship /usr/lib/os-release (NAME/PRETTY_NAME
+    DHB-OS, ID=dhb, ID_LIKE=debian, LOGO=dhb-falcon, placeholder
+    HOME_URL until reveal), graphite GRUB theme, falcon icon
+    symlinks via postinst/postrm.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 12:00:00 +0000
+
 dhb-branding (0.1.0-1) trixie; urgency=medium
 
   * Initial skeleton. NOT built or tested yet (2026-12-17 prep).

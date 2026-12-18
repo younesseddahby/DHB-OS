@@ -1,0 +1,21 @@
+# DHB-OS first-login desktop default: desert-night wallpaper
+# (default.jpg is byte-identical to wallpaper-desert-night.jpg).
+# Seeded in skel AND /etc/xdg (KDE config cascade) so live and
+# installed first logins both see it; Plasma rewrites the user copy
+# and every change the user makes wins. A seed alone can be orphaned
+# if Plasma creates its own containment for the real activity/screen,
+# so dhb-apply-wallpaper (skel autostart) guarantees it once at first
+# login. Panel layout stays stock Plasma until Phase C screenshots
+# prove a custom layout on screen.
+[Containments][1]
+activityId=
+formfactor=0
+immutability=1
+lastScreen=0
+location=0
+plugin=org.kde.plasma.folder
+wallpaperplugin=org.kde.image
+
+[Containments][1][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/dhb/default.jpg
+SlidePaths=/usr/share/wallpapers/dhb/

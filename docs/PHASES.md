@@ -43,13 +43,19 @@ Goal: make the build prove itself.
       `pipewire`). Tested 2026-12-17 against the local BIOS-only ISO:
       fails honestly on exactly the two known defects (no EFI entry,
       no `user-setup`), passes everything else.
-- [ ] CI runs it: Youness adds the verify step to the workflow
-      (`docs/CI-VERIFY-SNIPPET.md`; Muse cannot push workflow files).
-      Until then the gate exists but CI does not enforce it.
-- [ ] CI smoke boot: QEMU headless boot of the ISO in the runner, wait
-      for the graphical target / SDDM, capture a screenshot artifact.
-      If KVM is unavailable in the runner, boot with TCG and a timeout,
-      or fall back to the content assertions above — but record which.
+- [x] CI runs it: Youness added the verify step to the workflow
+      2026-12-17 and an ISO was built in CI with it; download/VM gate
+      postponed (slow net, he will try both ISO versions later).
+      Note `hunspell-ar` landed after that build, so that ISO does
+      not contain it yet.
+- [~] CI smoke boot prepared 2026-12-17 (see prep batch below):
+      in-ISO `dhb-smoke.service` marker + `scripts/ci-smoke-boot.sh`
+      QEMU headless boot with serial log + screenshot artifacts,
+      KVM when `/dev/kvm` is exposed, TCG with longer timeout
+      otherwise. Negative-tested locally against the old broken ISO
+      (must fail, no false pass); a pass on a real new ISO can only
+      be proven by the next CI build once Youness adds the snippet
+      (`docs/CI-VERIFY-SNIPPET.md`). Gate not claimed.
 - [x] `scripts/check.sh` grows the same manifest checks for the source
       lists, so a missing critical package fails before a build starts.
       Done 2026-12-17 in both python and sh-fallback paths (fallback
@@ -191,3 +197,95 @@ versions later. No ISO/VM/hardware gate claimed.
   snapshot.
 - CI package-build workflow snippet in docs/CI-VERIFY-SNIPPET.md
   (Youness adds it; Muse cannot push workflows).
+
+## Prep batch 2026-12-17 (Phase 0 CI QEMU smoke boot)
+
+No gate claimed: the smoke pass on a real new ISO can only be proven
+by the next CI build. This batch makes that build prove live
+autologin before any download — the first ISO's exact failure.
+
+- In-ISO marker: `dhb-smoke.service` gated by
+  `ConditionKernelCommandLine=dhb.smoke=1`, so it is inert in normal
+  live and installed boots (no flag, no run; Calamares may copy it,
+  it stays inert). `dhb-smoke-check` polls up to 300s for the live
+  user to exist, SDDM active, and a user session present, then
+  prints `DHB-SMOKE-OK` / `DHB-SMOKE-FAIL: <reasons>` to serial,
+  journal, and `/run/dhb-smoke-result`. No new packages.
+- `scripts/ci-smoke-boot.sh`: extracts kernel/initrd from the ISO,
+  boots headless in QEMU with the ISO as CD and `dhb.smoke=1` +
+  serial console on the command line (boot entries themselves stay
+  proven by `verify-iso.sh`; no OVMF needed). KVM when `/dev/kvm`
+  is exposed, TCG otherwise with a longer timeout (600s/1500s).
+  Captures `serial.log` + `screenshot.ppm`; exit 0 only on
+  `DHB-SMOKE-OK` with a present, non-blank screenshot.
+- CI snippet in `docs/CI-VERIFY-SNIPPET.md`: add `qemu-system-x86`
+  to build tools, smoke step after Verify ISO contents, smoke
+  artifacts uploaded `always()`; a failed smoke means no ISO
+  artifact. Youness adds it (Muse cannot push workflows).
+- `scripts/check.sh` asserts the marker files, the cmdline gate,
+  hook enablement, and script syntax in both python and sh paths.
+- Tested 2026-12-17 on Muse's VM (qemu-system-x86 installed there,
+  TCG only, no /dev/kvm): marker logic mock-tested OK and FAIL
+  (no-user) paths; script argument/timeout/VGA validation exits 2;
+  check.sh PASS in python and sh-fallback paths and FAILs in both
+  when the cmdline gate is removed from a copy. Negative boot test
+  against the old local ISO (no user-setup, no marker service):
+  bounded 600s timeout, exit 1, no `DHB-SMOKE-OK`, serial log +
+  screenshot artifacts produced — no false pass, no hang. The
+  screenshot was blank in that run (SDDM started but the greeter
+  never rendered under slow TCG; dbus.service failed repeatedly in
+  the serial log), so screenshot rendering on a good ISO is NOT
+  proven locally; `DHB_SMOKE_VGA=std` is the documented fallback if
+  the first CI run's screendump is blank despite `DHB-SMOKE-OK`.
+
+## Phase A — Identity leaks fix (2026-12-18, gate open)
+
+VM gate passed 2026-12-18 (live desktop, branded installer, install,
+reboot, falcon login, Welcome). The leaks Youness spotted are fixed
+in config; the gate for this phase is the next CI build's
+verify-iso identity assertions plus his VM screenshots (boot menu,
+live desktop, About). No gate claimed yet.
+
+- Boot menu: `0200-dhb-boot-menu.hook.binary` renames generated
+  GRUB/isolinux entries to "DHB-OS Live" / "DHB-OS Live (safe
+  graphics)", loads the graphite GRUB theme
+  (`config/includes.binary/boot/grub/themes/dhb/theme.txt`,
+  desert-night background), sets timeout 5, drops the stock Debian
+  isolinux splash/colors, rewrites `.disk/info`. The hook fails the
+  build if a Debian entry survives. A 640x480 falcon isolinux splash
+  is a binary asset still to add.
+- Install icon: includes override of
+  `calamares-install-debian.desktop` says "Install DHB-OS" with the
+  falcon icon; the calamares-settings-debian autostart copies it to
+  the live desktop, and removing that package on install removes
+  the mechanism, so it stays live-only. No skel/Desktop copy (that
+  would leak into the installed user).
+- Default wallpaper: desert-night seed in skel AND /etc/xdg, plus
+  `dhb-apply-wallpaper` first-login guarantee (a seeded appletsrc
+  containment can be orphaned by Plasma's real activity/screen
+  containment, which is how the stock wallpaper won). Marker file
+  means user changes are never overridden.
+- os-release/About: canonical `packaging/dhb-branding/os-release`
+  shipped by dhb-branding to /usr/lib/os-release (NAME/PRETTY_NAME
+  DHB-OS, ID=dhb, ID_LIKE=debian, LOGO=dhb-falcon, placeholder
+  HOME_URL until reveal — the private repo URL no longer reaches
+  users, same for Calamares branding URLs and package Homepages).
+  Until the packages are in the ISO, the byte-identical includes
+  copy is the carrier and the hook verifies it landed.
+- Hostname: live `dhb-live` (bootappend), installed default `dhb`
+  (/etc/hostname + Calamares users hostname template, editable).
+- Installed GRUB: distributor + graphite theme via dhb-defaults
+  `/etc/default/grub.d/10-dhb.cfg`, theme files in dhb-branding,
+  update-grub postinst.
+- dhb-branding/dhb-defaults/dhb-welcome bumped to 0.2.0-1; .debs
+  build and fake-root install/remove clean (postinst/postrm need
+  `dpkg --force-script-chrootless` in a fake root).
+- `scripts/check.sh` asserts all of the above incl. a boot-hook
+  fixture, both python and sh-fallback paths.
+  `scripts/verify-iso.sh` asserts them in the built ISO/squashfs,
+  so the next CI build proves Phase A or fails before any download.
+- Also pushed with this batch: the previously local-only CI smoke
+  marker files (dhb-smoke.service, dhb-smoke-check,
+  ci-smoke-boot.sh, CI snippet), because check.sh/hook/PHASES
+  already referenced them. The workflow snippet itself is still
+  Youness's edit (docs/CI-VERIFY-SNIPPET.md).

@@ -1,0 +1,17 @@
+#!/bin/sh
+# dhb-branding postrm: remove the symlinks postinst created.
+set -e
+root=${DPKG_ROOT:-}
+
+case "$1" in
+	remove|purge)
+		rm -f "$root/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png" \
+			"$root/usr/share/pixmaps/dhb-falcon.png" \
+			"$root/usr/share/grub/themes/dhb/background.jpg"
+		if [ -z "$root" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then
+			gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+		fi
+		;;
+esac
+
+exit 0

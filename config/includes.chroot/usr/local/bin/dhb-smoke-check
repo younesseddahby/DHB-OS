@@ -1,0 +1,74 @@
+#!/bin/sh
+# DHB-OS CI smoke marker. Runs ONLY when the kernel command line carries
+# dhb.smoke=1 (see dhb-smoke.service ConditionKernelCommandLine); in
+# normal live or installed use this never executes. It proves the exact
+# thing that broke the first ISO: the live user exists and SDDM
+# autologin produced a real user session, not a password screen.
+# Result markers go to the serial port (captured by
+# scripts/ci-smoke-boot.sh), stdout/journal, and /run/dhb-smoke-result.
+set -u
+
+serial=${DHB_SMOKE_SERIAL:-/dev/ttyS0}
+result_file=${DHB_SMOKE_RESULT_FILE:-/run/dhb-smoke-result}
+cmdline_file=${DHB_SMOKE_CMDLINE_FILE:-/proc/cmdline}
+wait_seconds=${DHB_SMOKE_WAIT:-300}
+poll_seconds=${DHB_SMOKE_POLL:-5}
+
+# Live username: explicit override, else username= from the cmdline
+# (auto/config sets username=dhb), else dhb.
+user=${DHB_SMOKE_USER:-}
+if [ -z "$user" ] && [ -r "$cmdline_file" ]; then
+	for token in $(cat "$cmdline_file"); do
+		case "$token" in
+			username=*) user=${token#username=} ;;
+		esac
+	done
+fi
+[ -n "$user" ] || user=dhb
+
+emit() {
+	echo "$1"
+	if [ -e "$serial" ]; then
+		echo "$1" >> "$serial" 2>/dev/null || true
+	fi
+}
+
+check_once() {
+	reasons=""
+	if getent passwd "$user" >/dev/null 2>&1; then
+		user_ok=1
+	else
+		user_ok=0; reasons="$reasons no-user:$user"
+	fi
+	if systemctl is-active --quiet sddm.service 2>/dev/null; then
+		sddm_ok=1
+	else
+		sddm_ok=0; reasons="$reasons sddm-not-active"
+	fi
+	session_ok=0
+	sessions=$(loginctl show-user "$user" -p Sessions --value 2>/dev/null || true)
+	[ -n "$sessions" ] && session_ok=1
+	if [ "$session_ok" -eq 0 ] && pgrep -u "$user" -x plasmashell >/dev/null 2>&1; then
+		session_ok=1
+	fi
+	[ "$session_ok" -eq 1 ] || reasons="$reasons no-session:$user"
+	[ "$user_ok" -eq 1 ] && [ "$sddm_ok" -eq 1 ] && [ "$session_ok" -eq 1 ]
+}
+
+emit "DHB-SMOKE-START user=$user wait=${wait_seconds}s"
+elapsed=0
+while :; do
+	if check_once; then
+		emit "DHB-SMOKE-OK user=$user sddm=active session=present after=${elapsed}s"
+		echo "DHB-SMOKE-OK" > "$result_file" 2>/dev/null || true
+		exit 0
+	fi
+	if [ "$elapsed" -ge "$wait_seconds" ]; then
+		emit "DHB-SMOKE-FAIL:$reasons after=${elapsed}s"
+		echo "DHB-SMOKE-FAIL:$reasons" > "$result_file" 2>/dev/null || true
+		exit 1
+	fi
+	emit "DHB-SMOKE-WAITING:$reasons elapsed=${elapsed}s"
+	sleep "$poll_seconds"
+	elapsed=$((elapsed + poll_seconds))
+done

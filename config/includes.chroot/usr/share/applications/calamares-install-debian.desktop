@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install DHB-OS
+GenericName=DHB-OS Installer
+Comment=Install DHB-OS to this computer
+Exec=calamares-install-debian
+Icon=dhb-falcon
+Terminal=false
+Categories=Qt;System;
+Keywords=calamares;system;install;dhb;installer
+StartupWMClass=calamares
+StartupNotify=true

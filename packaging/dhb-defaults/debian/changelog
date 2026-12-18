@@ -1,3 +1,13 @@
+dhb-defaults (0.2.0-1) trixie; urgency=medium
+
+  * Phase A identity: GRUB distributor/theme via
+    /etc/default/grub.d/10-dhb.cfg (+ update-grub postinst),
+    desert-night wallpaper seed in skel and /etc/xdg plus
+    dhb-apply-wallpaper first-login guarantee. os-release moved
+    to dhb-branding.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Fri, 18 Dec 2026 12:00:00 +0000
+
 dhb-defaults (0.1.0-1) trixie; urgency=medium
 
   * Initial skeleton. NOT built or tested yet (2026-12-17 prep).

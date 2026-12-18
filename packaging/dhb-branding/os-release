@@ -1,0 +1,10 @@
+NAME="DHB-OS"
+PRETTY_NAME="DHB-OS 0.1"
+VERSION="0.1"
+VERSION_ID="0.1"
+ID=dhb
+ID_LIKE=debian
+HOME_URL="https://example.invalid/dhb-os"
+SUPPORT_URL="https://example.invalid/dhb-os/support"
+BUG_REPORT_URL="https://example.invalid/dhb-os/issues"
+LOGO=dhb-falcon

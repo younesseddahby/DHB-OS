@@ -20,7 +20,25 @@ for f in \
 	config/includes.chroot/etc/calamares/branding/dhb/branding.desc \
 	config/includes.chroot/usr/local/bin/dhb-welcome \
 	welcome/bundles.json docs/PLAN.md docs/PACKAGE-POLICY.md \
-	docs/BRANDING.md docs/PHASES.md scripts/verify-iso.sh; do
+	docs/BRANDING.md docs/PHASES.md scripts/verify-iso.sh \
+	scripts/ci-smoke-boot.sh \
+	config/includes.chroot/usr/local/bin/dhb-smoke-check \
+	config/includes.chroot/etc/systemd/system/dhb-smoke.service \
+	config/hooks/normal/0200-dhb-boot-menu.hook.binary \
+	config/includes.binary/boot/grub/themes/dhb/theme.txt \
+	config/includes.chroot/usr/share/grub/themes/dhb/theme.txt \
+	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
+	config/includes.chroot/usr/share/applications/calamares-install-debian.desktop \
+	config/includes.chroot/usr/local/bin/dhb-apply-wallpaper \
+	config/includes.chroot/etc/skel/.config/autostart/dhb-wallpaper.desktop \
+	config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	config/includes.chroot/etc/dhb-os-release \
+	config/includes.chroot/etc/hostname \
+	packaging/dhb-branding/os-release \
+	packaging/dhb-branding/debian/postinst \
+	packaging/dhb-branding/debian/postrm \
+	packaging/dhb-defaults/debian/postinst; do
 	[ -f "$f" ] || fail "missing file: $f"
 done
 
@@ -29,8 +47,189 @@ sh -n build.sh
 sh -n auto/config
 sh -n scripts/check.sh
 sh -n scripts/verify-iso.sh
+sh -n scripts/ci-smoke-boot.sh
+sh -n config/includes.chroot/usr/local/bin/dhb-smoke-check
+
+# Smoke marker must stay inert without the CI-only cmdline flag, and
+# the hook must enable it (snapshot pushes do not carry file modes or
+# symlinks, so enablement cannot live in the includes tree).
+grep -qx 'ConditionKernelCommandLine=dhb.smoke=1' \
+	config/includes.chroot/etc/systemd/system/dhb-smoke.service \
+	|| fail "dhb-smoke.service lost its ConditionKernelCommandLine gate"
+grep -q 'systemctl enable dhb-smoke.service' \
+	config/hooks/normal/0100-dhb-defaults.hook.chroot \
+	|| fail "hook does not enable dhb-smoke.service"
+grep -q 'dhb.smoke=1' scripts/ci-smoke-boot.sh \
+	|| fail "ci-smoke-boot.sh does not pass dhb.smoke=1"
+grep -q 'DHB-SMOKE-OK' config/includes.chroot/usr/local/bin/dhb-smoke-check \
+	|| fail "dhb-smoke-check does not emit DHB-SMOKE-OK"
 sh -n config/hooks/normal/0100-dhb-defaults.hook.chroot
 bash -n config/includes.chroot/usr/local/bin/dhb-welcome
+
+# --- Phase A identity (2026-12-18): no surface may call itself Debian.
+# These run in both the python and sh-fallback paths.
+sh -n config/hooks/normal/0200-dhb-boot-menu.hook.binary
+sh -n config/includes.chroot/usr/local/bin/dhb-apply-wallpaper
+sh -n packaging/dhb-branding/debian/postinst
+sh -n packaging/dhb-branding/debian/postrm
+sh -n packaging/dhb-defaults/debian/postinst
+
+# os-release: canonical in dhb-branding, ISO carrier byte-identical,
+# private repo URL must never reach users (placeholder until reveal).
+cmp -s packaging/dhb-branding/os-release \
+	config/includes.chroot/etc/dhb-os-release \
+	|| fail "os-release copies differ (packaging vs includes)"
+for line in 'NAME="DHB-OS"' 'PRETTY_NAME="DHB-OS 0.1"' 'ID=dhb' \
+	'ID_LIKE=debian' 'LOGO=dhb-falcon'; do
+	grep -qx "$line" packaging/dhb-branding/os-release \
+		|| fail "os-release missing: $line"
+done
+grep -q 'packaging/dhb-branding/os-release usr/lib/' \
+	packaging/dhb-branding/debian/dhb-branding.install \
+	|| fail "dhb-branding does not ship os-release to usr/lib"
+if grep -rqi 'github.com/younesseddahby/DHB-OS' \
+	packaging/dhb-branding/os-release \
+	config/includes.chroot/etc/calamares/branding/dhb/branding.desc \
+	packaging/dhb-branding/debian/control \
+	packaging/dhb-defaults/debian/control \
+	packaging/dhb-welcome/debian/control; then
+	fail "private repo URL in a user-visible identity file"
+fi
+
+# Hostnames: live dhb-live (bootappend), installed default dhb
+# (/etc/hostname + Calamares users template, user-editable).
+grep -q 'hostname=dhb-live' auto/config \
+	|| fail "live hostname is not dhb-live in auto/config"
+grep -qx 'dhb' config/includes.chroot/etc/hostname \
+	|| fail "installed default hostname is not dhb"
+grep -q 'template: "dhb"' \
+	config/includes.chroot/etc/calamares/modules/users.conf \
+	|| fail "Calamares hostname template is not dhb"
+
+# Install icon: DHB-OS override of the calamares-settings-debian
+# desktop file; removal of that package on install removes the icon
+# mechanism, so it stays live-only.
+install_desktop=config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
+grep -qx 'Name=Install DHB-OS' "$install_desktop" \
+	|| fail "install icon does not say Install DHB-OS"
+grep -qx 'Icon=dhb-falcon' "$install_desktop" \
+	|| fail "install icon is not the falcon"
+# Exec=calamares-install-debian is the internal wrapper name from
+# calamares-settings-debian, not user-visible text.
+if grep -v '^Exec=' "$install_desktop" | grep -qi 'debian'; then
+	fail "install desktop file still mentions Debian"
+fi
+grep -q -- '- calamares-settings-debian' \
+	config/includes.chroot/etc/calamares/modules/packages.conf \
+	|| fail "calamares-settings-debian not in Calamares removal list"
+
+# Wallpaper: skel and /etc/xdg seeds identical, desert-night default,
+# first-login apply guarantee wired.
+cmp -s config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	|| fail "wallpaper seeds differ (skel vs /etc/xdg)"
+grep -q 'Image=file:///usr/share/wallpapers/dhb/default.jpg' \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	|| fail "wallpaper seed does not select default.jpg"
+grep -q 'plasma-apply-wallpaperimage' \
+	config/includes.chroot/usr/local/bin/dhb-apply-wallpaper \
+	|| fail "dhb-apply-wallpaper does not apply the wallpaper"
+grep -qx 'Exec=/usr/local/bin/dhb-apply-wallpaper' \
+	config/includes.chroot/etc/skel/.config/autostart/dhb-wallpaper.desktop \
+	|| fail "wallpaper autostart does not run dhb-apply-wallpaper"
+
+# Installed GRUB: distributor + theme via dhb-defaults grub.d drop-in;
+# live and installed theme files identical, locked colors present.
+grep -qx 'GRUB_DISTRIBUTOR="DHB-OS"' \
+	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
+	|| fail "GRUB_DISTRIBUTOR is not DHB-OS"
+grep -qx 'GRUB_THEME="/usr/share/grub/themes/dhb/theme.txt"' \
+	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
+	|| fail "GRUB_THEME does not point at the DHB theme"
+cmp -s config/includes.binary/boot/grub/themes/dhb/theme.txt \
+	config/includes.chroot/usr/share/grub/themes/dhb/theme.txt \
+	|| fail "GRUB theme copies differ (binary vs chroot)"
+for color in '#111214' '#C7C9CC' '#F4F4F5'; do
+	grep -q "$color" config/includes.binary/boot/grub/themes/dhb/theme.txt \
+		|| fail "GRUB theme missing locked color $color"
+done
+
+# Boot menu hook, proven on a fixture: generated menus saying
+# "Live Debian" must come out as DHB-OS Live / safe graphics, the
+# UEFI entry untouched, theme wired, .disk/info rewritten.
+fixture="$(mktemp -d)"
+trap 'rm -rf "$fixture"' EXIT INT TERM
+mkdir -p "$fixture/binary/boot/grub" "$fixture/binary/isolinux" \
+	"$fixture/binary/.disk"
+cat > "$fixture/binary/boot/grub/grub.cfg" <<'EOF'
+set default=0
+set timeout=-1
+menuentry "Live Debian" --class debian {
+	linux /live/vmlinuz boot=live components quiet splash
+	initrd /live/initrd.img
+}
+menuentry "Live Debian (failsafe)" {
+	linux /live/vmlinuz boot=live components nomodeset
+	initrd /live/initrd.img
+}
+menuentry "UEFI Firmware Settings" {
+	fwsetup
+}
+EOF
+cat > "$fixture/binary/isolinux/live.cfg" <<'EOF'
+label live-amd64
+	menu label ^Live (amd64)
+	kernel /live/vmlinuz
+	append initrd=/live/initrd.img boot=live components
+label live-amd64-failsafe
+	menu label ^Live (amd64 failsafe)
+	kernel /live/vmlinuz
+	append initrd=/live/initrd.img boot=live components nomodeset
+EOF
+printf 'menu title Boot menu\n' > "$fixture/binary/isolinux/menu.cfg"
+printf 'menu background splash.png\nmenu color sel * #ffffffff #76a1d0ff *\n' \
+	> "$fixture/binary/isolinux/stdmenu.cfg"
+printf 'timeout 0\n' > "$fixture/binary/isolinux/isolinux.cfg"
+echo 'Debian GNU/Linux - Official Snapshot amd64 LIVE Binary' \
+	> "$fixture/binary/.disk/info"
+DHB_BINARY_DIR="$fixture/binary" DHB_SOURCE_DIR="$PWD" \
+	sh config/hooks/normal/0200-dhb-boot-menu.hook.binary >/dev/null \
+	|| fail "boot menu hook failed on fixture"
+grep -q 'menuentry "DHB-OS Live"' "$fixture/binary/boot/grub/grub.cfg" \
+	|| fail "fixture grub.cfg has no DHB-OS Live entry"
+grep -q 'menuentry "DHB-OS Live (safe graphics)"' \
+	"$fixture/binary/boot/grub/grub.cfg" \
+	|| fail "fixture grub.cfg has no safe-graphics entry"
+grep -q 'menuentry "UEFI Firmware Settings"' \
+	"$fixture/binary/boot/grub/grub.cfg" \
+	|| fail "fixture grub.cfg lost the UEFI entry"
+grep -q 'set theme=/boot/grub/themes/dhb/theme.txt' \
+	"$fixture/binary/boot/grub/grub.cfg" \
+	|| fail "fixture grub.cfg does not load the DHB theme"
+grep -q 'menu label \^DHB-OS Live$' "$fixture/binary/isolinux/live.cfg" \
+	|| fail "fixture live.cfg has no DHB-OS Live entry"
+grep -q 'menu label DHB-OS Live (safe graphics)$' \
+	"$fixture/binary/isolinux/live.cfg" \
+	|| fail "fixture live.cfg has no safe-graphics entry"
+grep -qx 'menu title DHB-OS' "$fixture/binary/isolinux/menu.cfg" \
+	|| fail "fixture isolinux title is not DHB-OS"
+grep -qx 'timeout 50' "$fixture/binary/isolinux/isolinux.cfg" \
+	|| fail "fixture isolinux timeout is not 50"
+grep -qx 'DHB-OS 0.1 - amd64 LIVE Binary' "$fixture/binary/.disk/info" \
+	|| fail "fixture .disk/info was not rewritten"
+if grep -rqi 'debian' "$fixture/binary/boot/grub/grub.cfg" \
+	"$fixture/binary/isolinux/live.cfg" "$fixture/binary/.disk/info"; then
+	# --class debian on the GRUB entry is internal, not user-visible.
+	grep -v -- '--class debian' "$fixture/binary/boot/grub/grub.cfg" \
+		| grep -qi 'debian' \
+		&& fail "fixture boot menus still mention Debian"
+	grep -qi 'debian' "$fixture/binary/isolinux/live.cfg" \
+		&& fail "fixture live.cfg still mentions Debian"
+	grep -qi 'debian' "$fixture/binary/.disk/info" \
+		&& fail "fixture .disk/info still mentions Debian"
+fi
+rm -rf "$fixture"
+trap - EXIT INT TERM
 
 # Package lists: valid names, no duplicates, no Snap, live packages stay live.
 # Full validation with python3 when available; a POSIX sh fallback covers

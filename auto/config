@@ -26,5 +26,5 @@ lb config noauto \
 	--updates true \
 	--backports false \
 	--source false \
-	--bootappend-live "boot=live components quiet splash username=dhb hostname=dhb-os" \
+	--bootappend-live "boot=live components quiet splash username=dhb hostname=dhb-live" \
 	"${@}"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DHB-OS Default Wallpaper
+Comment=Apply the DHB-OS desert-night wallpaper on first login
+Exec=/usr/local/bin/dhb-apply-wallpaper
+Icon=dhb-falcon
+Terminal=false
+OnlyShowIn=KDE;
+X-GNOME-Autostart-enabled=true
