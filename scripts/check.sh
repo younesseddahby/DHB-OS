@@ -456,6 +456,15 @@ if [ -f packaging/dhb-defaults/dhb-archive-keyring.asc ]; then
 	grep -q 'BEGIN PGP PUBLIC KEY' \
 		packaging/dhb-defaults/dhb-archive-keyring.asc \
 		|| fail "dhb-archive-keyring.asc is not a public key"
+	# dhb.sources is enabled in the live-build chroot, so apt parses
+	# Signed-By during the ISO build: the keyring must also exist in
+	# includes.chroot, not only inside the dhb-defaults .deb (run #5
+	# failed exactly here). Both copies must stay identical.
+	[ -f config/includes.chroot/usr/share/keyrings/dhb-archive-keyring.asc ] \
+		|| fail "keyring missing from includes.chroot (chroot apt will fail)"
+	cmp -s packaging/dhb-defaults/dhb-archive-keyring.asc \
+		config/includes.chroot/usr/share/keyrings/dhb-archive-keyring.asc \
+		|| fail "includes.chroot keyring differs from packaging keyring"
 fi
 
 echo "DHB-OS scaffold check: PASS"
