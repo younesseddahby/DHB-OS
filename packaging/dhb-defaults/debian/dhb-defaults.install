@@ -1,9 +1,6 @@
 config/includes.chroot/etc/xdg/kdeglobals etc/xdg/
 config/includes.chroot/etc/xdg/kcminputrc etc/xdg/
 config/includes.chroot/etc/xdg/kscreenlockerrc etc/xdg/
-config/includes.chroot/etc/apt/apt.conf.d/20auto-upgrades etc/apt/apt.conf.d/
-config/includes.chroot/etc/apt/apt.conf.d/50unattended-upgrades etc/apt/apt.conf.d/
-config/includes.chroot/etc/default/grub etc/default/
 config/includes.chroot/etc/default/grub.d/10-dhb.cfg etc/default/grub.d/
 config/includes.chroot/etc/skel/.config/baloofilerc etc/skel/.config/
 config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc etc/skel/.config/

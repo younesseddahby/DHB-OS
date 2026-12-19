@@ -1,3 +1,9 @@
+dhb-defaults (0.6.12-1) trixie; urgency=medium
+
+  * Drop conffiles owned/created by other packages (50unattended-upgrades, 20auto-upgrades, /etc/default/grub) from package; overlay still ships them in ISO. Fixes v0.1.2 ISO build conffile prompt EOF
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 15:42:17 +0000
+
 dhb-defaults (0.6.11-1) trixie; urgency=medium
 
   * First-login seeds panel layout (falcon launchers applet 4/9) matching Super binding; falcon gone + Super dead in VM
