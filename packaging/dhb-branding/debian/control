@@ -9,6 +9,7 @@ Homepage: https://younesseddahby.github.io/DHB-OS/
 Package: dhb-branding
 Architecture: all
 Depends: ${misc:Depends}, plymouth, sddm-theme-breeze
+Replaces: base-files
 Description: DHB-OS visual identity
  Falcon logo and icon, wallpapers, os-release identity, GRUB theme,
  SDDM/Calamares/Plymouth theme assets, WhiteSur-dark icons +

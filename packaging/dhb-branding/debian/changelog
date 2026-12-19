@@ -1,3 +1,9 @@
+dhb-branding (0.3.2-1) trixie; urgency=medium
+
+  * Declare Replaces: base-files so dpkg allows overwriting /usr/lib/os-release with the DHB identity (VM report 2026-12-19: dhb-branding failed to unpack, other dhb packages installed)
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 12:02:15 +0000
+
 dhb-branding (0.3.1-1) trixie; urgency=medium
 
   * SDDM power-button icons: fetch-whitesur rewrites hardcoded /usr/share/sddm/themes/WhiteSur/ asset paths to WhiteSur-dark (VM report 2026-12-19)
