@@ -137,7 +137,7 @@ if xorriso -osirrox on -indev "$iso" \
 		assert_in_squashfs usr/share/dhb-defaults/dhb.sources \
 			'Enabled: yes' "DHB update repo enabled in image"
 		assert_in_squashfs usr/share/dhb-defaults/dhb.sources \
-			'URIs: https://younesseddahby.github.io/DHB-OS/apt/' \
+			'URIs: https://dhb.eddahby.dev/apt/' \
 			"DHB update repo URI in image"
 		assert_in_squashfs \
 			usr/share/applications/calamares-install-debian.desktop \

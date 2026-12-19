@@ -61,6 +61,6 @@ echo "ok: tampered Release rejected (signature failure)"
 # The shipped sources entry is enabled at the live Pages repo
 # (hosting + signing key went live 2026-12-18).
 grep -qx 'Enabled: yes' config/includes.chroot/etc/apt/sources.list.d/dhb.sources
-grep -qx 'URIs: https://younesseddahby.github.io/DHB-OS/apt/' config/includes.chroot/etc/apt/sources.list.d/dhb.sources
+grep -qx 'URIs: https://dhb.eddahby.dev/apt/' config/includes.chroot/etc/apt/sources.list.d/dhb.sources
 echo "ok: shipped dhb.sources is enabled at the live Pages apt repo"
 echo "apt repo test: PASS"

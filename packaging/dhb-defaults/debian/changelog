@@ -1,3 +1,9 @@
+dhb-defaults (0.6.15-1) trixie; urgency=medium
+
+  * APT repo moves to dhb.eddahby.dev
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 18:42:26 +0000
+
 dhb-defaults (0.6.14-1) trixie; urgency=medium
 
   * Noto Sans UI font, JetBrains Mono terminal, drop Inter

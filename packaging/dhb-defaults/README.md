@@ -30,7 +30,7 @@ guarantee is unchanged.
 
 Phase D/E (2026-12-18): ships /etc/apt/sources.list.d/dhb.sources
 ENABLED at the live signed repo
-https://younesseddahby.github.io/DHB-OS/apt/ (docs/PACKAGE-REPO.md),
+https://dhb.eddahby.dev/apt/ (docs/PACKAGE-REPO.md),
 with the public keyring
 /usr/share/keyrings/dhb-archive-keyring.asc from Youness's key
 ceremony. dhb-defaults 0.4.1-1.

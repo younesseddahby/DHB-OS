@@ -564,7 +564,7 @@ sh -n scripts/bump-dhb-package.sh
 dhb_sources=config/includes.chroot/etc/apt/sources.list.d/dhb.sources
 grep -qx 'Enabled: yes' "$dhb_sources" \
 	|| fail "dhb.sources must ship enabled (hosting is live)"
-grep -qx 'URIs: https://younesseddahby.github.io/DHB-OS/apt/' "$dhb_sources" \
+grep -qx 'URIs: https://dhb.eddahby.dev/apt/' "$dhb_sources" \
 	|| fail "dhb.sources URI is not the live Pages apt repo"
 grep -qx 'Signed-By: /usr/share/keyrings/dhb-archive-keyring.asc' "$dhb_sources" \
 	|| fail "dhb.sources does not pin the dhb archive keyring"

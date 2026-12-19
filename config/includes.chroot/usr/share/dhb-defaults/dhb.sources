@@ -3,7 +3,7 @@
 # /usr/share/keyrings/dhb-archive-keyring.asc (includes.chroot for
 # the build chroot, dhb-defaults .deb for installed updates).
 Types: deb
-URIs: https://younesseddahby.github.io/DHB-OS/apt/
+URIs: https://dhb.eddahby.dev/apt/
 Suites: ./
 Signed-By: /usr/share/keyrings/dhb-archive-keyring.asc
 Enabled: yes
