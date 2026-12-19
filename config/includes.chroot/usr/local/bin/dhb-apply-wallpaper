@@ -23,13 +23,13 @@ marker="$config_home/dhb-wallpaper-applied"
 # Super dead (VM report 2026-12-19). Marker below stops repeats,
 # so later user changes are never overridden.
 mkdir -p "$config_home"
-[ -f /etc/xdg/kglobalshortcutsrc ] && cp /etc/xdg/kglobalshortcutsrc "$config_home/kglobalshortcutsrc"
-[ -f /etc/xdg/ksplashrc ] && cp /etc/xdg/ksplashrc "$config_home/ksplashrc"
+[ -f /etc/xdg/kglobalshortcutsrc ] && [ ! -e "$config_home/kglobalshortcutsrc" ] && cp /etc/xdg/kglobalshortcutsrc "$config_home/kglobalshortcutsrc"
+[ -f /etc/xdg/ksplashrc ] && [ ! -e "$config_home/ksplashrc" ] && cp /etc/xdg/ksplashrc "$config_home/ksplashrc"
 # Panel layout too: falcon launchers (kickoff applet 4 top bar,
 # kickerdash applet 9 dock) must match the Super binding's
 # "activate widget 9" or Super does nothing and the falcon is
 # gone from the dock (VM report 2026-12-19).
-[ -f /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc ] && cp /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc "$config_home/plasma-org.kde.plasma.desktop-appletsrc"
+[ -f /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc ] && [ ! -e "$config_home/plasma-org.kde.plasma.desktop-appletsrc" ] && cp /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc "$config_home/plasma-org.kde.plasma.desktop-appletsrc"
 
 ok=0
 if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then

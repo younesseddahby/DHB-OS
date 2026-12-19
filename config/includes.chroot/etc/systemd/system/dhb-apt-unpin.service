@@ -6,7 +6,6 @@
 # the DHB repo work normally.
 [Unit]
 Description=Remove DHB-OS build-time APT pin
-ConditionPathExists=/etc/apt/preferences.d/dhb-repo.pref
 Before=apt-daily.service apt-daily-upgrade.service
 
 [Service]

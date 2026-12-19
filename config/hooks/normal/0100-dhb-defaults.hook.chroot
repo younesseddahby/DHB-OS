@@ -26,6 +26,10 @@ grep -qx 'LOGO=dhb-falcon' /usr/lib/os-release
 # for package installs.
 if [ -f /etc/calamares/branding/dhb/logo.png ]; then
 	mkdir -p /usr/share/icons/hicolor/256x256/apps /usr/share/pixmaps
+	# branding postinst symlinks these to the falcon mark; cp
+	# would write through and corrupt it. Remove first.
+	rm -f /usr/share/icons/hicolor/256x256/apps/dhb-falcon.png \
+		/usr/share/pixmaps/dhb-falcon.png
 	cp /etc/calamares/branding/dhb/logo.png \
 		/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png
 	cp /etc/calamares/branding/dhb/logo.png \

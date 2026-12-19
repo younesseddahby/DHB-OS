@@ -93,7 +93,7 @@ if xorriso -osirrox on -indev "$iso" \
 			pipewire pipewire-pulse wireplumber \
 			grub-efi-amd64 shim-signed firefox-esr \
 			plasma-discover flatpak sudo \
-			dhb-defaults dhb-branding dhb-welcome dhb-control \
+			dhb-defaults dhb-branding dhb-welcome dhb-control dhb-todo \
 			systemd-zram-generator; do
 			if grep -qx "Package: $pkg" "$tmpdir/dpkg-status"; then
 				pass "installed in image: $pkg"
@@ -134,6 +134,11 @@ if xorriso -osirrox on -indev "$iso" \
 			"os-release LOGO is dhb-falcon"
 		assert_in_squashfs etc/hostname 'dhb' \
 			"installed default hostname is dhb"
+		assert_in_squashfs etc/apt/sources.list.d/dhb.sources \
+			'Enabled: yes' "DHB update repo enabled in image"
+		assert_in_squashfs etc/apt/sources.list.d/dhb.sources \
+			'URIs: https://younesseddahby.github.io/DHB-OS/apt/' \
+			"DHB update repo URI in image"
 		assert_in_squashfs \
 			usr/share/applications/calamares-install-debian.desktop \
 			'Name=Install DHB-OS' "desktop icon says Install DHB-OS"
