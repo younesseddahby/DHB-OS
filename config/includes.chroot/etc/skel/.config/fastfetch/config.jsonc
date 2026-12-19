@@ -5,7 +5,7 @@
     "logo": {
         "source": "/usr/share/dhb-branding/falcon-ascii.txt",
         "type": "file",
-        "color": { "1": "red" },
+        "color": { "1": "white", "2": "red" },
         "padding": { "top": 1, "left": 1, "right": 2 }
     },
     "display": { "separator": " " },

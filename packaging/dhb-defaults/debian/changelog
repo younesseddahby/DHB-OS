@@ -1,3 +1,9 @@
+dhb-defaults (0.6.8-1) trixie; urgency=medium
+
+  * fastfetch logo colors: 1=white falcon, 2=red eye
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 13:00:26 +0000
+
 dhb-defaults (0.6.7-1) trixie; urgency=medium
 
   * Window decoration DHB-dark (mac-style circle buttons) in kwinrc + global theme; smaller fastfetch falcon so text stops wrapping at 1280px (VM screenshot 2026-12-19)
