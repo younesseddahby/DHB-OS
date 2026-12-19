@@ -213,3 +213,9 @@ gstreamer1.0-plugins-ugly
 ufw
 apparmor
 apparmor-profiles
+
+# VM guest agents (2026-12-19): host<->guest clipboard + display
+# resize in KVM/SPICE (spice-vdagent) and QEMU guest channel.
+# Tiny, inert on bare metal.
+spice-vdagent
+qemu-guest-agent
