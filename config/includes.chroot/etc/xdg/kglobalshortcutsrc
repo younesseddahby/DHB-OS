@@ -1,11 +1,17 @@
-# DHB-OS launcher shortcuts (defaults, not locks): Alt+F1 opens
-# the dock Application Dashboard (kickerdash, full all-apps
-# drawer), not the top-bar Kickoff small menu. The Meta/Win key
-# alone is KWin's modifier-only shortcut to PlasmaShell
-# activateLauncherMenu; which launcher applet it picks when both
-# kickoff and kickerdash exist needs VM proof (see check.sh note).
+# DHB-OS launcher shortcuts (defaults, not locks): Meta/Win key
+# and Alt+F1 open the dock Application Dashboard (kickerdash
+# applet 9, full all-apps drawer), matching the dock falcon.
+# Plasma's default "activate application launcher" (Meta+Alt+F1)
+# picks the top-bar Kickoff small menu (applet 4) instead, so it
+# is unbound here and the keys move to "activate widget 9"
+# (VM report 2026-12-19: Win key opened the top menu).
+# Format: current,default,friendly-name; tab separates keys.
+[plasmashell]
+activate application launcher=none,Meta	Alt+F1,Activate Application Launcher
+activate widget 9=Meta	Alt+F1,none,Activate Application Dashboard Widget
+
 [org.kde.plasma.kickerdash]
-_launch=Alt+F1
+_launch=none
 
 [org.kde.plasma.kickoff]
 _launch=none

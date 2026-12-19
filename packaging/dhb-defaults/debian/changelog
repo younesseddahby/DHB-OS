@@ -1,3 +1,9 @@
+dhb-defaults (0.6.4-1) trixie; urgency=medium
+
+  * Meta/Win key + Alt+F1 open the dock Application Dashboard (activate widget 9, kickerdash) like the dock falcon; unbind Plasma default activate-application-launcher which picked the top-bar Kickoff menu (VM report 2026-12-19). Existing accounts keep their user kglobalshortcutsrc; fresh installs get the seed.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 12:10:48 +0000
+
 dhb-defaults (0.6.3-1) trixie; urgency=medium
 
   * Package kglobalshortcutsrc (xdg+skel) so shortcut defaults can update via APT; ISO now installs dhb packages into the image via config/packages.chroot instead of overlay-only files (VM report 2026-12-19: no dhb packages registered, apt upgrade upgraded nothing)

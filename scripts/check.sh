@@ -455,10 +455,9 @@ seed=config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc
 	|| fail "exactly one Application Dashboard (dock) expected in panel seed"
 grep -qx 'plasma-widgets-addons' config/package-lists/dhb-core.list.chroot \
 	|| fail "plasma-widgets-addons missing from core (kickerdash provider)"
-grep -A1 '^\[org.kde.plasma.kickerdash\]$' \
+grep -q '^activate widget 9=Meta' \
 	config/includes.chroot/etc/xdg/kglobalshortcutsrc \
-	| grep -qx '_launch=Alt+F1' \
-	|| fail "Alt+F1 does not open the Application Dashboard"
+	|| fail "Meta/Alt+F1 do not open the Application Dashboard (widget 9)"
 cmp -s config/includes.chroot/etc/xdg/kglobalshortcutsrc \
 	config/includes.chroot/etc/skel/.config/kglobalshortcutsrc \
 	|| fail "kglobalshortcutsrc seeds differ between xdg and skel"
@@ -681,6 +680,10 @@ grep -q 'build-dhb-packages.sh config/packages.chroot' build.sh \
 	|| fail "build.sh does not install dhb packages into the image (APT updates would upgrade nothing)"
 grep -q 'kglobalshortcutsrc' packaging/dhb-defaults/debian/dhb-defaults.install \
 	|| fail "kglobalshortcutsrc not packaged in dhb-defaults (shortcut seed cannot update via APT)"
+grep -q '^activate widget 9=Meta' config/includes.chroot/etc/xdg/kglobalshortcutsrc \
+	|| fail "Meta key not bound to dock dashboard (activate widget 9) in shortcut seed"
+grep -q '^activate application launcher=none' config/includes.chroot/etc/xdg/kglobalshortcutsrc \
+	|| fail "default launcher shortcut not unbound (Win key would open top-bar Kickoff)"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
 grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \
