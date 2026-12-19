@@ -90,28 +90,26 @@ cp -dR --no-preserve=all "$kde/plasma/look-and-feel/com.github.vinceliuice.White
 	"$dest/plasma/look-and-feel/"
 cp "$kde/color-schemes/WhiteSurDark.colors" "$dest/color-schemes/"
 cp -dR --no-preserve=all "$kde/aurorae/main/WhiteSur-dark" "$dest/aurorae/themes/"
-cp "$kde/aurorae/main/WhiteSur-darkrc" "$dest/aurorae/themes/"
-# Upstream install.sh also copies the button SVGs from
-# aurorae/common/assets-dark/ into the theme dir; without them KWin
-# falls back to old Breeze buttons and the theme looks wrong
-# (VM reports 2026-12-19). Same buttons for our DHB-dark variant.
+# Replicate upstream install_aurorae() exactly (VM loop 2026-12-19:
+# KWin log "Couldn't find QML Decoration" because we placed the rc
+# beside the theme dir; aurorae.cpp only accepts the SVG theme when
+# aurorae/themes/<name>/<name>rc exists INSIDE the theme dir).
+# Buttons come from aurorae/common/assets-dark/, metadata from
+# aurorae/ root with the theme name substituted.
 cp "$kde/aurorae/common/assets-dark/"*.svg "$dest/aurorae/themes/WhiteSur-dark/"
+cp "$kde/aurorae/metadata.desktop" "$kde/aurorae/metadata.json" \
+	"$dest/aurorae/themes/WhiteSur-dark/"
+cp "$kde/aurorae/main/WhiteSur-darkrc" \
+	"$dest/aurorae/themes/WhiteSur-dark/WhiteSur-darkrc"
+sed -i 's/WhiteSur/WhiteSur-dark/g' \
+	"$dest/aurorae/themes/WhiteSur-dark/metadata.desktop" \
+	"$dest/aurorae/themes/WhiteSur-dark/metadata.json"
+# DHB-dark: same frame + buttons, our rc/metadata from the overlay
+# (packaged by dhb-branding.install / ISO overlay).
 mkdir -p "$dest/aurorae/themes/DHB-dark"
 cp "$kde/aurorae/common/assets-dark/"*.svg "$dest/aurorae/themes/DHB-dark/"
 cp "$dest/aurorae/themes/WhiteSur-dark/decoration.svg" \
 	"$dest/aurorae/themes/DHB-dark/decoration.svg"
-# Aurorae themes need metadata.desktop or Settings cannot see them.
-cat > "$dest/aurorae/themes/WhiteSur-dark/metadata.desktop" <<'EOF'
-[Desktop Entry]
-Name=WhiteSur-dark
-Comment=WhiteSur dark window decoration
-Type=Service
-X-KDE-ServiceTypes=KWin/Decoration
-X-KDE-PluginInfo-Name=WhiteSur-dark
-X-KDE-PluginInfo-Author=vinceliuice
-X-KDE-PluginInfo-License=GPL
-X-KDE-PluginInfo-Version=1.0
-EOF
 cp -dR --no-preserve=all "$kde/sddm/WhiteSur-6.2" "$dest/sddm/themes/WhiteSur-dark"
 # Upstream Main.qml hardcodes /usr/share/sddm/themes/WhiteSur/assets/
 # for the suspend/restart/shutdown/switch icons; we install the theme

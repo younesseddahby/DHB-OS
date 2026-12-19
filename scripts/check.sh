@@ -713,7 +713,7 @@ grep -qx 'theme=__aurorae__svg__DHB-dark' config/includes.chroot/etc/xdg/kwinrc 
 	|| fail "kwinrc decoration is not DHB-dark"
 [ -s config/includes.chroot/usr/share/aurorae/themes/DHB-dark/metadata.desktop ] \
 	|| fail "DHB decoration metadata.desktop missing (theme invisible in Settings)"
-grep -q 'aurorae/common/assets-dark' scripts/fetch-whitesur.sh \
+grep -q "WhiteSur-dark/WhiteSur-darkrc" scripts/fetch-whitesur.sh \
 	|| fail "fetch-whitesur does not install WhiteSur button SVGs (Breeze fallback)"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
