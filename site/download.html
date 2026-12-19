@@ -116,6 +116,28 @@ footer a:hover{color:var(--offwhite)}
 </div>
 <p style="margin-top:36px;max-width:680px">Boot the live session first; it changes nothing on your disk. English is the default language; Arabic is selectable in the installer and desktop. Prefer building it yourself? Clone the <a href="https://github.com/younesseddahby/DHB-OS">repository</a> on Debian 13 and run <code>sudo sh build.sh</code>.</p>
 </div></section>
+<section><div class="wrap">
+<p class="eyebrow">REQUIREMENTS</p>
+<h2>What you need.</h2>
+<ul>
+<li><strong>CPU:</strong> 64-bit (amd64) — Intel or AMD</li>
+<li><strong>RAM:</strong> 2 GB minimum, 4 GB recommended</li>
+<li><strong>Disk:</strong> 16 GB minimum, 32 GB recommended</li>
+<li><strong>USB:</strong> 4 GB or larger for the installer</li>
+<li><strong>Firmware:</strong> UEFI or legacy BIOS</li>
+</ul>
+</div></section>
+<section><div class="wrap">
+<p class="eyebrow">INSTALL</p>
+<h2>Three steps.</h2>
+<ol>
+<li><strong>Verify</strong> the ISO: <code>sha256sum -c SHA256SUMS</code></li>
+<li><strong>Write</strong> it to USB with Ventoy, balenaEtcher, or <code>dd</code>.</li>
+<li><strong>Boot</strong> from USB, try the live desktop, then run <strong>Install DHB-OS</strong>. Encryption (LUKS) is offered in the installer.</li>
+</ol>
+<p>Alpha software: test in a virtual machine first, and back up anything you cannot lose.</p>
+<p><a href="https://github.com/younesseddahby/DHB-OS/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/younesseddahby/DHB-OS/releases">All releases</a></p>
+</div></section>
 <footer><div class="wrap">
 <div class="foot">
 <div>
