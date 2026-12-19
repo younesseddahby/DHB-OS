@@ -1,0 +1,5 @@
+// Build-time only: live-build binary-stage apt upgrade treats
+// same-version dhb-* packages from the online repo as downgrades
+// of the locally built ones and aborts the ISO build. Removed on
+// first boot by dhb-apt-unpin.service.
+APT::Get::AllowDowngrades "true";
