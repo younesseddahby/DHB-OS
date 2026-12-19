@@ -647,9 +647,9 @@ grep -qx 'Theme=WhiteSur-dark' config/includes.chroot/etc/xdg/kdeglobals \
 	|| fail "kdeglobals icon theme is not WhiteSur-dark"
 grep -qx 'widgetStyle=kvantum' config/includes.chroot/etc/xdg/kdeglobals \
 	|| fail "kdeglobals widgetStyle is not kvantum"
-grep -qx 'LookAndFeelPackage=com.github.vinceliuice.WhiteSur-dark' \
+grep -qx 'LookAndFeelPackage=me.eddahby.dhb' \
 	config/includes.chroot/etc/xdg/kdeglobals \
-	|| fail "kdeglobals LookAndFeel is not WhiteSur-dark"
+	|| fail "kdeglobals LookAndFeel is not the DHB global theme"
 grep -qx 'name=WhiteSur-dark' config/includes.chroot/etc/xdg/plasmarc \
 	|| fail "plasmarc theme is not WhiteSur-dark"
 grep -qx 'theme=WhiteSurDark' config/includes.chroot/etc/xdg/Kvantum/kvantum.kvconfig \
@@ -684,6 +684,19 @@ grep -q '^activate widget 9=Meta' config/includes.chroot/etc/xdg/kglobalshortcut
 	|| fail "Meta key not bound to dock dashboard (activate widget 9) in shortcut seed"
 grep -q '^activate application launcher=none' config/includes.chroot/etc/xdg/kglobalshortcutsrc \
 	|| fail "default launcher shortcut not unbound (Win key would open top-bar Kickoff)"
+grep -qx 'LookAndFeelPackage=me.eddahby.dhb' config/includes.chroot/etc/xdg/kdeglobals \
+	|| fail "kdeglobals does not select the DHB global theme"
+[ -f config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/metadata.json ] \
+	|| fail "DHB look-and-feel metadata missing"
+[ -f config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/defaults ] \
+	|| fail "DHB look-and-feel defaults missing"
+for f in kdeglobals kwinrc plasmarc kcminputrc dolphinrc konsolerc katerc kscreenlockerrc; do
+	cmp -s "config/includes.chroot/etc/xdg/$f" "config/includes.chroot/etc/skel/.config/$f" \
+		|| fail "skel $f differs from xdg (first login would not get the designed look)"
+done
+grep -q 'plasma-apply-lookandfeel -a me.eddahby.dhb' \
+	config/includes.chroot/usr/local/bin/dhb-apply-wallpaper \
+	|| fail "first-login script does not apply the DHB look"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
 grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \

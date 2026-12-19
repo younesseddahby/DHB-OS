@@ -2,7 +2,7 @@
 # Files in /etc/xdg are defaults, not locks: every user can change
 # all of this in System Settings.
 [KDE]
-LookAndFeelPackage=com.github.vinceliuice.WhiteSur-dark
+LookAndFeelPackage=me.eddahby.dhb
 widgetStyle=kvantum
 SingleClick=false
 

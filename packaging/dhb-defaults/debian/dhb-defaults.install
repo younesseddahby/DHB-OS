@@ -32,3 +32,11 @@ config/includes.chroot/etc/xdg/dolphinrc etc/xdg/
 config/includes.chroot/etc/xdg/katerc etc/xdg/
 config/includes.chroot/etc/xdg/konsolerc etc/xdg/
 config/includes.chroot/usr/share/konsole/DHB.profile usr/share/konsole/
+config/includes.chroot/etc/skel/.config/kdeglobals etc/skel/.config/
+config/includes.chroot/etc/skel/.config/kwinrc etc/skel/.config/
+config/includes.chroot/etc/skel/.config/plasmarc etc/skel/.config/
+config/includes.chroot/etc/skel/.config/kcminputrc etc/skel/.config/
+config/includes.chroot/etc/skel/.config/dolphinrc etc/skel/.config/
+config/includes.chroot/etc/skel/.config/konsolerc etc/skel/.config/
+config/includes.chroot/etc/skel/.config/katerc etc/skel/.config/
+config/includes.chroot/etc/skel/.config/kscreenlockerrc etc/skel/.config/

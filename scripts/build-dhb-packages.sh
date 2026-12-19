@@ -57,6 +57,11 @@ for pkg in dhb-welcome dhb-defaults dhb-branding dhb-control; do
 	[ -s "$stage/DEBIAN/conffiles" ] || rm -f "$stage/DEBIAN/conffiles"
 	if [ "$pkg" = dhb-branding ]; then
 		sh scripts/fetch-whitesur.sh "$stage/usr/share"
+		# DHB global-theme preview: falcon logo (binary, generated
+		# at build time so no binary needs pushing to the repo).
+		mkdir -p "$stage/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/previews"
+		cp branding/falcon-logo.png \
+			"$stage/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/previews/preview.png"
 	fi
 	dpkg-deb --root-owner-group --build "$stage" "$out/${pkg}_${version}_all.deb" >/dev/null
 	echo "built $out/${pkg}_${version}_all.deb"

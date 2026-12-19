@@ -1,3 +1,9 @@
+dhb-defaults (0.6.5-1) trixie; urgency=medium
+
+  * Designed look on first login (VM report 2026-12-19: stock Plasma look, customize-from-zero): skel copies of kdeglobals/kwinrc/plasmarc/kcminputrc/dolphinrc/konsolerc/katerc/kscreenlockerrc identical to xdg, LookAndFeelPackage=me.eddahby.dhb, first-login script applies DHB global theme + wallpaper once, launcher falcon icon by full path
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 12:43:51 +0000
+
 dhb-defaults (0.6.4-1) trixie; urgency=medium
 
   * Meta/Win key + Alt+F1 open the dock Application Dashboard (activate widget 9, kickerdash) like the dock falcon; unbind Plasma default activate-application-launcher which picked the top-bar Kickoff menu (VM report 2026-12-19). Existing accounts keep their user kglobalshortcutsrc; fresh installs get the seed.

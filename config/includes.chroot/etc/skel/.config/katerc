@@ -1,0 +1,27 @@
+# DHB-OS Kate defaults (/etc/xdg: defaults, not locks; the user's
+# ~/.config/katerc wins key by key). Spellcheck dictionaries for
+# English and Arabic ship in core (hunspell-en-us, hunspell-ar).
+[General]
+Show Full Path in Title=true
+
+[KTextEditor Document]
+Encoding=UTF-8
+Indentation Mode=normal
+Indentation Width=4
+Newline at End of File=true
+On-The-Fly Spellcheck=true
+ReplaceTabsDyn=true
+Tab Width=4
+Use Editor Config=true
+
+[KTextEditor Renderer]
+Font=Noto Sans Mono,11,-1,5,50,0,0,0,0,0
+Schema=Breeze Dark
+Show Indentation Lines=true
+
+[KTextEditor View]
+Auto Brackets=true
+Dynamic Word Wrap=true
+Line Numbers=true
+Scroll Bar Marks=true
+Smart Home=true

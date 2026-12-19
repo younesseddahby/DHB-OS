@@ -1,0 +1,141 @@
+# DHB-OS KDE defaults (Phase 2 prep, graphite colors Phase B).
+# Files in /etc/xdg are defaults, not locks: every user can change
+# all of this in System Settings.
+[KDE]
+LookAndFeelPackage=me.eddahby.dhb
+widgetStyle=kvantum
+SingleClick=false
+
+[General]
+# Default apps: Firefox ESR is the only browser, Konsole the
+# terminal (both in the core list). Arabic glyphs fall back to
+# Noto Sans Arabic via /etc/fonts/conf.d/60-dhb-fonts.conf.
+BrowserApplication=firefox-esr.desktop
+TerminalApplication=konsole
+AccentColor=166,25,46
+ColorScheme=DHBGraphite
+Name=DHB Graphite
+font=Noto Sans,10,-1,5,50,0,0,0,0,0
+fixed=Noto Sans Mono,10,-1,5,50,0,0,0,0,0
+smallestReadableFont=Noto Sans,8,-1,5,50,0,0,0,0,0
+toolBarFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+menuFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+
+[Icons]
+Theme=WhiteSur-dark
+
+[Sounds]
+Theme=oxygen
+
+# Graphite identity (docs/BRANDING.md, mockups v2) layered over
+# Breeze Dark: graphite #111214, panel #1A1B1E, silver #C7C9CC,
+# off-white #F4F4F5, muted #8A8D91. Deep red #A6192E stays an
+# accent: selection + focus (2026-12-18 VM feedback: stock
+# Breeze blue selection read as plain Debian). kdeglobals values win per-key over the named scheme, so
+# panels (Complementary) and windows go graphite while the scheme
+# file is the shipped DHBGraphite.colors scheme. Re-applying a scheme in Settings
+# replaces these, which is the user's right.
+[Colors:Complementary]
+BackgroundAlternate=26,27,30
+BackgroundNormal=17,18,20
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=199,201,204
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:Header]
+BackgroundAlternate=30,31,35
+BackgroundNormal=26,27,30
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:Selection]
+BackgroundAlternate=140,20,40
+BackgroundNormal=166,25,46
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=199,201,204
+ForegroundLink=244,244,245
+ForegroundNegative=244,244,245
+ForegroundNeutral=244,244,245
+ForegroundNormal=244,244,245
+ForegroundPositive=244,244,245
+ForegroundVisited=199,201,204
+
+[Colors:Tooltip]
+BackgroundAlternate=30,31,35
+BackgroundNormal=26,27,30
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:Button]
+BackgroundAlternate=42,43,48
+BackgroundNormal=35,36,41
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:View]
+BackgroundAlternate=26,27,30
+BackgroundNormal=23,24,27
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[Colors:Window]
+BackgroundAlternate=35,36,41
+BackgroundNormal=30,31,35
+DecorationFocus=199,201,204
+DecorationHover=199,201,204
+ForegroundActive=244,244,245
+ForegroundInactive=138,141,145
+ForegroundLink=199,201,204
+ForegroundNegative=166,25,46
+ForegroundNeutral=199,201,204
+ForegroundNormal=244,244,245
+ForegroundPositive=199,201,204
+ForegroundVisited=138,141,145
+
+[WM]
+activeFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+activeBackground=26,27,30
+activeForeground=244,244,245
+inactiveBackground=17,18,20
+inactiveForeground=138,141,145

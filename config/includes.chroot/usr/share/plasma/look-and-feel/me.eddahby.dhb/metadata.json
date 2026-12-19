@@ -1,0 +1,25 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "y.eddahby@edu.umi.ac.ma",
+                "Name": "Youness Eddahby"
+            }
+        ],
+        "Category": "Global Themes (Plasma 6)",
+        "ServiceTypes": [
+            "Plasma/LookAndFeel"
+        ],
+        "EnabledByDefault": true,
+        "Description": "DHB-OS graphite identity: falcon, deep-red accent, WhiteSur-dark icons and decoration, Kvantum, blur",
+        "Id": "me.eddahby.dhb",
+        "License": "GPLv3",
+        "Name": "DHB-OS",
+        "Website": "https://younesseddahby.github.io/DHB-OS/"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Logout;Lock;Suspend;Shutdown;Hibernate;",
+    "X-KDE-fallbackPackage": "org.kde.breeze.desktop",
+    "X-Plasma-MainScript": "defaults",
+    "X-Plasma-APIVersion": "2"
+}

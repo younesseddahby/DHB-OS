@@ -30,6 +30,10 @@ chmod +x auto/config build.sh scripts/check.sh scripts/fetch-whitesur.sh
 # WhiteSur-dark icons + Plasma/Kvantum/SDDM theme (GPL-3.0,
 # dark only, pinned upstream; not in Debian trixie).
 sh scripts/fetch-whitesur.sh config/includes.chroot/usr/share
+# DHB global-theme preview (falcon logo) into the ISO overlay.
+mkdir -p config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/previews
+cp branding/falcon-logo.png \
+	config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/previews/preview.png
 chmod +x config/hooks/normal/*.hook.chroot
 chmod +x config/hooks/normal/*.hook.binary
 chmod +x config/includes.chroot/usr/local/bin/dhb-welcome

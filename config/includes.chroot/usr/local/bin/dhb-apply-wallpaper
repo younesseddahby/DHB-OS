@@ -1,14 +1,15 @@
 #!/bin/sh
-# DHB-OS first-login wallpaper guarantee.
+# DHB-OS first-login look guarantee.
 #
-# The skel + /etc/xdg appletsrc seeds ask Plasma for the desert-night
-# default, but a seeded appletsrc containment can be orphaned when
-# Plasma creates its own desktop containment for the real activity /
-# screen (empty activityId in the seed), and then the stock wallpaper
-# wins. This runs once per user at first login (live and installed)
-# and applies the default through Plasma's own tool, which always
-# targets the real containments. After that the marker stops it, so
-# any wallpaper the user picks later is never overridden.
+# Seeds ask for the designed look (DHB global theme, graphite
+# colors, WhiteSur-dark icons/decoration, Kvantum, blur, falcon
+# panels/dock, default wallpaper), but first login can generate
+# user config that overrides /etc/xdg fallbacks, leaving a stock
+# Plasma look the user must customize from zero (VM report
+# 2026-12-19). This runs once per user at first login (live and
+# installed) and applies the DHB look-and-feel + wallpaper
+# through Plasma's own tools. After that the marker stops it, so
+# any look the user picks later is never overridden.
 set -u
 
 wallpaper=/usr/share/wallpapers/dhb/default.jpg
@@ -16,10 +17,15 @@ config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
 marker="$config_home/dhb-wallpaper-applied"
 
 [ -e "$marker" ] && exit 0
-[ -f "$wallpaper" ] || exit 0
-command -v plasma-apply-wallpaperimage >/dev/null 2>&1 || exit 0
 
-if plasma-apply-wallpaperimage "$wallpaper" >/dev/null 2>&1; then
+ok=0
+if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
+	plasma-apply-lookandfeel -a me.eddahby.dhb >/dev/null 2>&1 && ok=1
+fi
+if [ -f "$wallpaper" ] && command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+	plasma-apply-wallpaperimage "$wallpaper" >/dev/null 2>&1 && ok=1
+fi
+if [ "$ok" = 1 ]; then
 	mkdir -p "$config_home"
 	: > "$marker"
 fi

@@ -1,0 +1,7 @@
+# DHB-OS Dolphin defaults (/etc/xdg: defaults, not locks; the
+# user's ~/.config/dolphinrc wins key by key).
+[General]
+BrowseThroughArchives=true
+FilterBar=true
+RememberOpenedTabs=false
+ShowFullPath=true

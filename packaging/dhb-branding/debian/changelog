@@ -1,3 +1,9 @@
+dhb-branding (0.3.3-1) trixie; urgency=medium
+
+  * Ship DHB-OS global theme (me.eddahby.dhb look-and-feel: graphite colors, WhiteSur-dark icons/decoration, Kvantum, Bibata cursor, blur, default wallpaper; falcon preview generated at build time) instead of WhiteSur-dark with Apple preview
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 12:43:51 +0000
+
 dhb-branding (0.3.2-1) trixie; urgency=medium
 
   * Declare Replaces: base-files so dpkg allows overwriting /usr/lib/os-release with the DHB identity (VM report 2026-12-19: dhb-branding failed to unpack, other dhb packages installed)
