@@ -1,6 +1,6 @@
 # DHB-OS
 
-[![Release](https://img.shields.io/github/v/release/younesseddahby/DHB-OS?include_prereleases)](https://github.com/younesseddahby/DHB-OS/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Website](https://img.shields.io/badge/website-live-brightgreen)](https://younesseddahby.github.io/DHB-OS/)
+[![Release](https://img.shields.io/github/v/release/younesseddahby/DHB-OS?include_prereleases)](https://github.com/younesseddahby/DHB-OS/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Website](https://img.shields.io/badge/website-live-brightgreen)](https://dhb.eddahby.dev/)
 
 A light, tight Linux desktop. It ships with the essentials and nothing
 you didn't ask for — you add the rest.
@@ -23,7 +23,7 @@ bars, Bibata Modern Ice cursor and Oxygen sounds.
 > testing has barely begun. There is no stable release yet. Do not install
 > this on a machine you care about. Test in a virtual machine first.
 >
-> Real screenshot on the [website](https://younesseddahby.github.io/DHB-OS/).
+> Real screenshot on the [website](https://dhb.eddahby.dev/).
 > Wi-Fi is verified on real hardware; Bluetooth/audio/suspend proof
 > is on the next test checklist (docs/VM-CHECKLIST.md).
 
