@@ -823,6 +823,16 @@ grep -qx 'Recommends: systemd-zram-generator' \
 grep -q 'docs/VM-CHECKLIST.md' docs/PACKAGE-POLICY.md \
 	|| fail "PACKAGE-POLICY does not point at VM-CHECKLIST"
 
+[ -s config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/splash/Splash.qml ] \
+	|| fail "DHB splash Splash.qml missing (stock KDE splash would show)"
+grep -qx 'Theme=me.eddahby.dhb' config/includes.chroot/etc/xdg/ksplashrc \
+	|| fail "ksplashrc does not select DHB splash"
+cmp -s config/includes.chroot/etc/xdg/ksplashrc \
+	config/includes.chroot/etc/skel/.config/ksplashrc \
+	|| fail "ksplashrc seeds differ between xdg and skel"
+grep -q 'kglobalshortcutsrc' config/includes.chroot/usr/local/bin/dhb-apply-wallpaper \
+	|| fail "first-login script does not seed Super-key binding"
+
 echo "DHB-OS scaffold check: PASS"
 
 # --- 2026-12-18 pre-build audit -------------------------------------------

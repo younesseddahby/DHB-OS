@@ -18,6 +18,14 @@ marker="$config_home/dhb-wallpaper-applied"
 
 [ -e "$marker" ] && exit 0
 
+# Seed Super-key dashboard binding + DHB splash into user config
+# once: xdg/skel fallbacks lose to generated user config, leaving
+# Super dead (VM report 2026-12-19). Marker below stops repeats,
+# so later user changes are never overridden.
+mkdir -p "$config_home"
+[ -f /etc/xdg/kglobalshortcutsrc ] && cp /etc/xdg/kglobalshortcutsrc "$config_home/kglobalshortcutsrc"
+[ -f /etc/xdg/ksplashrc ] && cp /etc/xdg/ksplashrc "$config_home/ksplashrc"
+
 ok=0
 if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
 	plasma-apply-lookandfeel -a me.eddahby.dhb >/dev/null 2>&1 && ok=1

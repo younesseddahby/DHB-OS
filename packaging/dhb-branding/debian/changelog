@@ -1,3 +1,9 @@
+dhb-branding (0.3.11-1) trixie; urgency=medium
+
+  * Own DHB splash (graphite, falcon, deep-red progress) in look-and-feel, not KDE/Apple stock
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 13:45:17 +0000
+
 dhb-branding (0.3.10-1) trixie; urgency=medium
 
   * Aurorae layout fixed per upstream install_aurorae: rc INSIDE theme dir (WhiteSur-dark/WhiteSur-darkrc, DHB-dark/DHB-darkrc), upstream metadata.desktop+json; KWin log proved sibling rc = decoration not found (VM loop 2026-12-19)

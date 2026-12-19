@@ -42,3 +42,5 @@ config/includes.chroot/etc/skel/.config/katerc etc/skel/.config/
 config/includes.chroot/etc/skel/.config/kscreenlockerrc etc/skel/.config/
 config/includes.chroot/etc/xdg/fastfetch/config.jsonc etc/xdg/fastfetch/
 config/includes.chroot/etc/skel/.config/fastfetch/config.jsonc etc/skel/.config/fastfetch/
+config/includes.chroot/etc/xdg/ksplashrc etc/xdg/
+config/includes.chroot/etc/skel/.config/ksplashrc etc/skel/.config/
