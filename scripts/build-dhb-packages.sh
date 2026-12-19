@@ -73,4 +73,23 @@ for pkg in dhb-welcome dhb-defaults dhb-branding dhb-control; do
 	echo "built $out/${pkg}_${version}_all.deb"
 	rm -rf "$stage"
 done
+# Carry dhb-todo over: it builds only on include_todo runs, but every
+# publish rebuilds the flat repo — without this, a site-only publish
+# silently drops dhb-todo from the APT repo (2026-12-19).
+if ! ls "$out"/dhb-todo_*.deb >/dev/null 2>&1; then
+	repo="https://dhb.eddahby.dev/apt"
+	stanza="$(curl -fsSL --retry 3 "$repo/Packages" 2>/dev/null \
+		| awk 'BEGIN{RS=""} /^Package: dhb-todo\n/{print; exit}' || true)"
+	file="$(printf '%s\n' "$stanza" | sed -n 's|^Filename: \./||p')"
+	sha="$(printf '%s\n' "$stanza" | sed -n 's|^SHA256: ||p')"
+	if [ -n "$file" ] && [ -n "$sha" ]; then
+		curl -fsSL --retry 3 "$repo/$file" -o "$out/$file"
+		echo "$sha  $out/$file" | sha256sum -c - >/dev/null \
+			|| { echo "FAIL: carried dhb-todo sha256 mismatch" >&2; exit 1; }
+		echo "carried over $file from live repo"
+	else
+		echo "WARNING: no dhb-todo in live repo to carry over;" >&2
+		echo "run publish-apt once with include_todo=true to reseed" >&2
+	fi
+fi
 echo "dhb packages: PASS"
