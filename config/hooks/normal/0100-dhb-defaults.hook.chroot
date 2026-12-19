@@ -85,6 +85,8 @@ chmod +x /usr/local/bin/dhb-apply-wallpaper
 # live/installed boots. Only scripts/ci-smoke-boot.sh passes the flag.
 chmod +x /usr/local/bin/dhb-smoke-check
 systemctl enable dhb-smoke.service
+# Removes the build-time DHB repo APT pin on first boot (see unit).
+systemctl enable dhb-apt-unpin.service
 
 # Locales: English default, Arabic ready to select. Generate both
 # now so the live session and installer can switch to Arabic without

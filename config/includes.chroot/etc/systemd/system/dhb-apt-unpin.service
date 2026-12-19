@@ -1,0 +1,17 @@
+# The ISO build pins the DHB APT repo to priority 50 so live-build's
+# binary-stage apt upgrade cannot treat the repo copy of a dhb-*
+# package (same version, different binary) as a downgrade of the
+# locally built one (v0.1.4/v0.1.5 build failures). On first boot of
+# the live/installed system the pin is removed so dhb-* updates from
+# the DHB repo work normally.
+[Unit]
+Description=Remove DHB-OS build-time APT pin
+ConditionPathExists=/etc/apt/preferences.d/dhb-repo.pref
+Before=apt-daily.service apt-daily-upgrade.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/rm -f /etc/apt/preferences.d/dhb-repo.pref
+
+[Install]
+WantedBy=multi-user.target
