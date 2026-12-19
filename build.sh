@@ -44,6 +44,19 @@ fi
 
 sh scripts/check.sh
 
+# Install the dhb-* packages INTO the image (live-build installs
+# config/packages.chroot/*.deb), not just their files via the
+# includes.chroot overlay. Without this the installed system has
+# dhb files but no dhb packages registered, so APT updates from
+# the DHB repo upgrade nothing (VM report 2026-12-19). Preserve
+# dhb-todo_*.deb, which CI builds into the same directory.
+mkdir -p config/packages.chroot
+rm -f config/packages.chroot/dhb-defaults_*.deb \
+	config/packages.chroot/dhb-branding_*.deb \
+	config/packages.chroot/dhb-welcome_*.deb \
+	config/packages.chroot/dhb-control_*.deb
+sh scripts/build-dhb-packages.sh config/packages.chroot
+
 lb clean
 lb config
 lb build

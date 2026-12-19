@@ -677,6 +677,10 @@ grep -qx 'Current=WhiteSur-dark' config/includes.chroot/etc/sddm.conf.d/dhb.conf
 grep -q 'WhiteSur-icon-theme' scripts/fetch-whitesur.sh \
 	|| fail "fetch-whitesur.sh does not fetch icon theme"
 grep -q 'fetch-whitesur' build.sh || fail "build.sh does not fetch WhiteSur"
+grep -q 'build-dhb-packages.sh config/packages.chroot' build.sh \
+	|| fail "build.sh does not install dhb packages into the image (APT updates would upgrade nothing)"
+grep -q 'kglobalshortcutsrc' packaging/dhb-defaults/debian/dhb-defaults.install \
+	|| fail "kglobalshortcutsrc not packaged in dhb-defaults (shortcut seed cannot update via APT)"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
 grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \

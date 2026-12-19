@@ -93,6 +93,7 @@ if xorriso -osirrox on -indev "$iso" \
 			pipewire pipewire-pulse wireplumber \
 			grub-efi-amd64 shim-signed firefox-esr \
 			plasma-discover flatpak sudo \
+			dhb-defaults dhb-branding dhb-welcome dhb-control \
 			systemd-zram-generator; do
 			if grep -qx "Package: $pkg" "$tmpdir/dpkg-status"; then
 				pass "installed in image: $pkg"

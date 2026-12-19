@@ -16,6 +16,8 @@ config/includes.chroot/usr/local/bin/dhb-apply-wallpaper usr/local/bin/
 config/includes.chroot/etc/apt/sources.list.d/dhb.sources etc/apt/sources.list.d/
 packaging/dhb-defaults/dhb-archive-keyring.asc usr/share/keyrings/
 config/includes.chroot/etc/xdg/kwinrc etc/xdg/
+config/includes.chroot/etc/xdg/kglobalshortcutsrc etc/xdg/
+config/includes.chroot/etc/skel/.config/kglobalshortcutsrc etc/skel/.config/
 config/includes.chroot/usr/share/color-schemes/DHBGraphite.colors usr/share/color-schemes/
 config/includes.chroot/etc/xdg/plasmarc etc/xdg/
 config/includes.chroot/etc/xdg/Kvantum/kvantum.kvconfig etc/xdg/Kvantum/
