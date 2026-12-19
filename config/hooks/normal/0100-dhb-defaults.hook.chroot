@@ -105,6 +105,13 @@ if [ -f /etc/locale.gen ]; then
 	locale-gen en_US.UTF-8 ar_MA.UTF-8
 fi
 
+# Remove the DHB online repo from the build chroot: live-build's
+# binary-stage apt upgrade treats same-version dhb-* packages from
+# the online repo as downgrades of the locally built ones and
+# aborts (v0.1.4-v0.1.8). dhb-apt-unpin.service restores dhb.sources
+# from /usr/share/dhb-defaults on first boot.
+rm -f /etc/apt/sources.list.d/dhb.sources
+
 # Debug for ISO build apt downgrade failures (v0.1.4/v0.1.5):
 # show exactly which dhb versions apt sees and at what priority.
 echo "DHB apt policy debug:"

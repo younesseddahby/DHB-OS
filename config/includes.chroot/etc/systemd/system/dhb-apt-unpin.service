@@ -10,7 +10,7 @@ Before=apt-daily.service apt-daily-upgrade.service
 
 [Service]
 Type=oneshot
-ExecStart=/bin/rm -f /etc/apt/preferences.d/dhb-repo.pref /etc/apt/preferences.d/dhb.pref /etc/apt/apt.conf.d/99dhb-build-allow-downgrades
+ExecStart=/bin/sh -c "cp -n /usr/share/dhb-defaults/dhb.sources /etc/apt/sources.list.d/dhb.sources; rm -f /etc/apt/preferences.d/dhb-repo.pref /etc/apt/preferences.d/dhb.pref /etc/apt/apt.conf.d/99dhb-build-allow-downgrades"
 
 [Install]
 WantedBy=multi-user.target

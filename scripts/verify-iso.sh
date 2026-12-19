@@ -134,9 +134,9 @@ if xorriso -osirrox on -indev "$iso" \
 			"os-release LOGO is dhb-falcon"
 		assert_in_squashfs etc/hostname 'dhb' \
 			"installed default hostname is dhb"
-		assert_in_squashfs etc/apt/sources.list.d/dhb.sources \
+		assert_in_squashfs usr/share/dhb-defaults/dhb.sources \
 			'Enabled: yes' "DHB update repo enabled in image"
-		assert_in_squashfs etc/apt/sources.list.d/dhb.sources \
+		assert_in_squashfs usr/share/dhb-defaults/dhb.sources \
 			'URIs: https://younesseddahby.github.io/DHB-OS/apt/' \
 			"DHB update repo URI in image"
 		assert_in_squashfs \
