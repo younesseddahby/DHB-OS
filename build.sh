@@ -34,6 +34,12 @@ sh scripts/fetch-whitesur.sh config/includes.chroot/usr/share
 mkdir -p config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/previews
 cp branding/falcon-logo.png \
 	config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/previews/preview.png
+# Default wallpaper everywhere (desktop, login/lock, GRUB via
+# default.jpg): black wavy lines, Pexels 2387532, sha256-pinned.
+sh scripts/fetch-default-wallpaper.sh \
+	config/includes.chroot/usr/share/wallpapers/dhb
+cp config/includes.chroot/usr/share/wallpapers/dhb/default.jpg \
+	config/includes.chroot/usr/share/sddm/themes/WhiteSur-dark/background.jpeg
 chmod +x config/hooks/normal/*.hook.chroot
 chmod +x config/hooks/normal/*.hook.binary
 chmod +x config/includes.chroot/usr/local/bin/dhb-welcome

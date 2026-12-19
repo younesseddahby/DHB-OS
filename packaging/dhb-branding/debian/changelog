@@ -1,3 +1,9 @@
+dhb-branding (0.3.4-1) trixie; urgency=medium
+
+  * New default wallpaper everywhere (Youness pick 2026-12-19, replaces moon/desert-night): black diagonal wavy lines, Adrien Olichon Pexels 2387532 free license, sha256-pinned fetch at build time; default.jpg (desktop+GRUB), login.jpg (lock), SDDM background
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 12:46:16 +0000
+
 dhb-branding (0.3.3-1) trixie; urgency=medium
 
   * Ship DHB-OS global theme (me.eddahby.dhb look-and-feel: graphite colors, WhiteSur-dark icons/decoration, Kvantum, Bibata cursor, blur, default wallpaper; falcon preview generated at build time) instead of WhiteSur-dark with Apple preview

@@ -62,6 +62,12 @@ for pkg in dhb-welcome dhb-defaults dhb-branding dhb-control; do
 		mkdir -p "$stage/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/previews"
 		cp branding/falcon-logo.png \
 			"$stage/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/previews/preview.png"
+		# Default wallpaper everywhere (desktop, login/lock, GRUB
+		# via default.jpg postinst symlink, SDDM background).
+		sh scripts/fetch-default-wallpaper.sh \
+			"$stage/usr/share/wallpapers/dhb"
+		cp "$stage/usr/share/wallpapers/dhb/default.jpg" \
+			"$stage/usr/share/sddm/themes/WhiteSur-dark/background.jpeg"
 	fi
 	dpkg-deb --root-owner-group --build "$stage" "$out/${pkg}_${version}_all.deb" >/dev/null
 	echo "built $out/${pkg}_${version}_all.deb"

@@ -697,6 +697,13 @@ done
 grep -q 'plasma-apply-lookandfeel -a me.eddahby.dhb' \
 	config/includes.chroot/usr/local/bin/dhb-apply-wallpaper \
 	|| fail "first-login script does not apply the DHB look"
+grep -q 'b0142f7f0a7c5e29dc4c75043087e9ced471bb0ffad1d97e55dcfb228748b7cd' \
+	scripts/fetch-default-wallpaper.sh \
+	|| fail "default wallpaper fetch lost its sha256 pin"
+grep -q 'fetch-default-wallpaper' build.sh \
+	|| fail "build.sh does not fetch the default wallpaper"
+grep -q 'fetch-default-wallpaper' scripts/build-dhb-packages.sh \
+	|| fail "package build does not fetch the default wallpaper"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
 grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \
