@@ -16,7 +16,7 @@
         "Id": "me.eddahby.dhb",
         "License": "GPLv3",
         "Name": "DHB-OS",
-        "Website": "https://younesseddahby.github.io/DHB-OS/"
+        "Website": "https://dhb.eddahby.dev/"
     },
     "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Logout;Lock;Suspend;Shutdown;Hibernate;",
     "X-KDE-fallbackPackage": "org.kde.breeze.desktop",

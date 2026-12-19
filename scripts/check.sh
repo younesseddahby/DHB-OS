@@ -106,7 +106,7 @@ done
 grep -q 'packaging/dhb-branding/os-release usr/lib/' \
 	packaging/dhb-branding/debian/dhb-branding.install \
 	|| fail "dhb-branding does not ship os-release to usr/lib"
-grep -qx 'HOME_URL="https://younesseddahby.github.io/DHB-OS/"' \
+grep -qx 'HOME_URL="https://dhb.eddahby.dev/"' \
 	packaging/dhb-branding/os-release \
 	|| fail "os-release HOME_URL is not the live site"
 if grep -rqi 'example.invalid' \
@@ -510,7 +510,7 @@ fi
 grep -q '"DisableTelemetry": true' \
 	config/includes.chroot/etc/firefox/policies/policies.json \
 	|| fail "Firefox telemetry is not disabled by policy"
-grep -q '"URL": "https://younesseddahby.github.io/DHB-OS/"' \
+grep -q '"URL": "https://dhb.eddahby.dev/"' \
 	config/includes.chroot/etc/firefox/policies/policies.json \
 	|| fail "Firefox homepage is not the DHB-OS site"
 # Fonts: Noto Sans + Arabic + Mono in kdeglobals and fontconfig,
