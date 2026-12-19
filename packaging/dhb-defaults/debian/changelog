@@ -1,3 +1,9 @@
+dhb-defaults (0.6.7-1) trixie; urgency=medium
+
+  * Window decoration DHB-dark (mac-style circle buttons) in kwinrc + global theme; smaller fastfetch falcon so text stops wrapping at 1280px (VM screenshot 2026-12-19)
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 12:57:54 +0000
+
 dhb-defaults (0.6.6-1) trixie; urgency=medium
 
   * fastfetch config (xdg+skel) with falcon ascii logo; stock fastfetch fell back to the Debian swirl via ID_LIKE (VM screenshot 2026-12-19)

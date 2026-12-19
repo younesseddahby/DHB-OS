@@ -16,7 +16,7 @@ widgetStyle=kvantum
 ButtonsOnLeft=XAI
 ButtonsOnRight=
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__WhiteSur-dark
+theme=__aurorae__svg__DHB-dark
 
 [kwinrc][Plugins]
 blurEnabled=true

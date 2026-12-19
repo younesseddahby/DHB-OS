@@ -9,7 +9,7 @@ BorderlessMaximizedWindows=false
 
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__WhiteSur-dark
+theme=__aurorae__svg__DHB-dark
 ButtonsOnLeft=XAI
 ButtonsOnRight=
 

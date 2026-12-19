@@ -668,8 +668,8 @@ grep -qx 'qt6-style-kvantum' config/package-lists/dhb-core.list.chroot \
 	|| fail "qt6-style-kvantum missing from core list"
 grep -qx 'blurEnabled=true' config/includes.chroot/etc/xdg/kwinrc \
 	|| fail "KWin blur effect not enabled"
-grep -qx 'theme=__aurorae__svg__WhiteSur-dark' config/includes.chroot/etc/xdg/kwinrc \
-	|| fail "Aurorae decoration is not WhiteSur-dark"
+grep -qx 'theme=__aurorae__svg__DHB-dark' config/includes.chroot/etc/xdg/kwinrc \
+	|| fail "Aurorae decoration is not DHB-dark"
 grep -qx 'Current=WhiteSur-dark' config/includes.chroot/etc/sddm.conf.d/dhb.conf \
 	|| fail "SDDM theme is not WhiteSur-dark"
 [ -f scripts/fetch-whitesur.sh ] || fail "fetch-whitesur.sh missing"
@@ -709,6 +709,12 @@ grep -qx 'fastfetch' config/package-lists/dhb-core.list.chroot \
 grep -q 'falcon-ascii.txt' config/includes.chroot/etc/xdg/fastfetch/config.jsonc \
 	|| fail "fastfetch config does not use the falcon logo (Debian swirl leak)"
 [ -s branding/falcon-ascii.txt ] || fail "falcon ascii logo missing"
+grep -qx 'theme=__aurorae__svg__DHB-dark' config/includes.chroot/etc/xdg/kwinrc \
+	|| fail "kwinrc decoration is not DHB-dark"
+for b in close minimize maximize restore; do
+	[ -s "config/includes.chroot/usr/share/aurorae/themes/DHB-dark/$b.svg" ] \
+		|| fail "DHB decoration button $b.svg missing (Breeze fallback)"
+done
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
 grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \
