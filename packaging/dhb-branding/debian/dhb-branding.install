@@ -15,3 +15,4 @@ config/includes.chroot/usr/share/aurorae/themes/DHB-dark/minimize.svg usr/share/
 config/includes.chroot/usr/share/aurorae/themes/DHB-dark/maximize.svg usr/share/aurorae/themes/DHB-dark/
 config/includes.chroot/usr/share/aurorae/themes/DHB-dark/restore.svg usr/share/aurorae/themes/DHB-dark/
 config/includes.chroot/usr/share/aurorae/themes/DHB-darkrc usr/share/aurorae/themes/
+config/includes.chroot/usr/share/aurorae/themes/DHB-dark/metadata.desktop usr/share/aurorae/themes/DHB-dark/

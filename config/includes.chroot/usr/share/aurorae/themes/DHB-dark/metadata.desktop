@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=DHB-dark
+Comment=DHB-OS window decoration: graphite frame, red/yellow/green circle buttons
+Type=Service
+X-KDE-ServiceTypes=KWin/Decoration
+X-KDE-PluginInfo-Name=DHB-dark
+X-KDE-PluginInfo-Author=Youness Eddahby
+X-KDE-PluginInfo-Email=y.eddahby@edu.umi.ac.ma
+X-KDE-PluginInfo-License=GPL
+X-KDE-PluginInfo-Version=1.0
+X-KWin-Config-TranslationDomain=kwin

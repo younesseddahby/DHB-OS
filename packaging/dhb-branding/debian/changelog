@@ -1,3 +1,9 @@
+dhb-branding (0.3.8-1) trixie; urgency=medium
+
+  * DHB-dark decoration metadata.desktop so the theme actually appears in Settings > Window Decorations (VM screenshot 2026-12-19: only Breeze/Plastik listed)
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 13:11:53 +0000
+
 dhb-branding (0.3.7-1) trixie; urgency=medium
 
   * fastfetch falcon white with red eye (fastfetch $1/$2 color placeholders, eye mapped from real falcon red pixels)

@@ -715,6 +715,8 @@ for b in close minimize maximize restore; do
 	[ -s "config/includes.chroot/usr/share/aurorae/themes/DHB-dark/$b.svg" ] \
 		|| fail "DHB decoration button $b.svg missing (Breeze fallback)"
 done
+[ -s config/includes.chroot/usr/share/aurorae/themes/DHB-dark/metadata.desktop ] \
+	|| fail "DHB decoration metadata.desktop missing (theme invisible in Settings)"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
 grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \
