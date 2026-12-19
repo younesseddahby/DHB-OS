@@ -1,3 +1,9 @@
+dhb-control (0.1.2-1) trixie; urgency=medium
+
+  * Drop qml6-module-org-kde-notificationmanager from Depends: that package does not exist in trixie (Plasma 6.3 ships the module inside plasma-workspace; Debian split it out later), so dhb-control was uninstallable (VM report 2026-12-19). All other dhb Depends audited against the trixie index.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 11:55:59 +0000
+
 dhb-control (0.1.1-1) trixie; urgency=medium
 
   * Greeting: generic accounts (live, dhb, user, debian, root,

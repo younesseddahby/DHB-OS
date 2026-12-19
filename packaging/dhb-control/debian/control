@@ -10,7 +10,6 @@ Package: dhb-control
 Architecture: all
 Depends: ${misc:Depends}, plasma-workspace, plasma-desktop,
  qml6-module-org-kde-plasma-plasma5support,
- qml6-module-org-kde-notificationmanager,
  powerdevil, upower, network-manager, bluez, wireplumber,
  kde-spectacle, systemd
 Description: DHB-OS control center plasmoid
