@@ -711,12 +711,10 @@ grep -q 'falcon-ascii.txt' config/includes.chroot/etc/xdg/fastfetch/config.jsonc
 [ -s branding/falcon-ascii.txt ] || fail "falcon ascii logo missing"
 grep -qx 'theme=__aurorae__svg__DHB-dark' config/includes.chroot/etc/xdg/kwinrc \
 	|| fail "kwinrc decoration is not DHB-dark"
-for b in close minimize maximize restore; do
-	[ -s "config/includes.chroot/usr/share/aurorae/themes/DHB-dark/$b.svg" ] \
-		|| fail "DHB decoration button $b.svg missing (Breeze fallback)"
-done
 [ -s config/includes.chroot/usr/share/aurorae/themes/DHB-dark/metadata.desktop ] \
 	|| fail "DHB decoration metadata.desktop missing (theme invisible in Settings)"
+grep -q 'aurorae/common/assets-dark' scripts/fetch-whitesur.sh \
+	|| fail "fetch-whitesur does not install WhiteSur button SVGs (Breeze fallback)"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
 grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \

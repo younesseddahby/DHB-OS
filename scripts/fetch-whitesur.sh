@@ -91,6 +91,27 @@ cp -dR --no-preserve=all "$kde/plasma/look-and-feel/com.github.vinceliuice.White
 cp "$kde/color-schemes/WhiteSurDark.colors" "$dest/color-schemes/"
 cp -dR --no-preserve=all "$kde/aurorae/main/WhiteSur-dark" "$dest/aurorae/themes/"
 cp "$kde/aurorae/main/WhiteSur-darkrc" "$dest/aurorae/themes/"
+# Upstream install.sh also copies the button SVGs from
+# aurorae/common/assets-dark/ into the theme dir; without them KWin
+# falls back to old Breeze buttons and the theme looks wrong
+# (VM reports 2026-12-19). Same buttons for our DHB-dark variant.
+cp "$kde/aurorae/common/assets-dark/"*.svg "$dest/aurorae/themes/WhiteSur-dark/"
+mkdir -p "$dest/aurorae/themes/DHB-dark"
+cp "$kde/aurorae/common/assets-dark/"*.svg "$dest/aurorae/themes/DHB-dark/"
+cp "$dest/aurorae/themes/WhiteSur-dark/decoration.svg" \
+	"$dest/aurorae/themes/DHB-dark/decoration.svg"
+# Aurorae themes need metadata.desktop or Settings cannot see them.
+cat > "$dest/aurorae/themes/WhiteSur-dark/metadata.desktop" <<'EOF'
+[Desktop Entry]
+Name=WhiteSur-dark
+Comment=WhiteSur dark window decoration
+Type=Service
+X-KDE-ServiceTypes=KWin/Decoration
+X-KDE-PluginInfo-Name=WhiteSur-dark
+X-KDE-PluginInfo-Author=vinceliuice
+X-KDE-PluginInfo-License=GPL
+X-KDE-PluginInfo-Version=1.0
+EOF
 cp -dR --no-preserve=all "$kde/sddm/WhiteSur-6.2" "$dest/sddm/themes/WhiteSur-dark"
 # Upstream Main.qml hardcodes /usr/share/sddm/themes/WhiteSur/assets/
 # for the suspend/restart/shutdown/switch icons; we install the theme

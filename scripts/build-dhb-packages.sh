@@ -68,11 +68,6 @@ for pkg in dhb-welcome dhb-defaults dhb-branding dhb-control; do
 			"$stage/usr/share/wallpapers/dhb"
 		cp "$stage/usr/share/wallpapers/dhb/default.jpg" \
 			"$stage/usr/share/sddm/themes/WhiteSur-dark/background.jpeg"
-		# DHB decoration: WhiteSur frame + our mac-style circle
-		# buttons (upstream ships no button SVGs, KWin fell back
-		# to old Breeze buttons; VM report 2026-12-19).
-		cp "$stage/usr/share/aurorae/themes/WhiteSur-dark/decoration.svg" \
-			"$stage/usr/share/aurorae/themes/DHB-dark/decoration.svg"
 	fi
 	dpkg-deb --root-owner-group --build "$stage" "$out/${pkg}_${version}_all.deb" >/dev/null
 	echo "built $out/${pkg}_${version}_all.deb"

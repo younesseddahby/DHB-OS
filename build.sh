@@ -40,9 +40,6 @@ sh scripts/fetch-default-wallpaper.sh \
 	config/includes.chroot/usr/share/wallpapers/dhb
 cp config/includes.chroot/usr/share/wallpapers/dhb/default.jpg \
 	config/includes.chroot/usr/share/sddm/themes/WhiteSur-dark/background.jpeg
-# DHB decoration frame from WhiteSur (buttons are ours, in overlay).
-cp config/includes.chroot/usr/share/aurorae/themes/WhiteSur-dark/decoration.svg \
-	config/includes.chroot/usr/share/aurorae/themes/DHB-dark/decoration.svg
 chmod +x config/hooks/normal/*.hook.chroot
 chmod +x config/hooks/normal/*.hook.binary
 chmod +x config/includes.chroot/usr/local/bin/dhb-welcome

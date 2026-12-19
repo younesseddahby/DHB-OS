@@ -10,9 +10,5 @@ config/includes.chroot/usr/share/grub/themes/dhb/theme.txt usr/share/grub/themes
 config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/metadata.json usr/share/plasma/look-and-feel/me.eddahby.dhb/
 config/includes.chroot/usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/defaults usr/share/plasma/look-and-feel/me.eddahby.dhb/contents/
 branding/falcon-ascii.txt usr/share/dhb-branding/
-config/includes.chroot/usr/share/aurorae/themes/DHB-dark/close.svg usr/share/aurorae/themes/DHB-dark/
-config/includes.chroot/usr/share/aurorae/themes/DHB-dark/minimize.svg usr/share/aurorae/themes/DHB-dark/
-config/includes.chroot/usr/share/aurorae/themes/DHB-dark/maximize.svg usr/share/aurorae/themes/DHB-dark/
-config/includes.chroot/usr/share/aurorae/themes/DHB-dark/restore.svg usr/share/aurorae/themes/DHB-dark/
 config/includes.chroot/usr/share/aurorae/themes/DHB-darkrc usr/share/aurorae/themes/
 config/includes.chroot/usr/share/aurorae/themes/DHB-dark/metadata.desktop usr/share/aurorae/themes/DHB-dark/
