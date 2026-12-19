@@ -1,0 +1,19 @@
+# DHB-OS window rules (defaults, not locks): slight transparency
+# on Dolphin so KWin blur shows through like a finished desktop,
+# not flat stock grey (his Arch comparison 2026-12-19).
+[1]
+Description=DHB Dolphin translucency
+clientmachine=localhost
+clientmachinematch=0
+opacityactive=96
+opacityactiverule=2
+opacityinactive=92
+opacityinactiverule=2
+types=1
+wmclass=dolphin
+wmclasscomplete=false
+wmclassmatch=1
+
+[General]
+count=1
+rules=1

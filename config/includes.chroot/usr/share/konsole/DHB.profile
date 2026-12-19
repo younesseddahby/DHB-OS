@@ -2,7 +2,7 @@
 # generous scrollback. Users can clone/edit it in Konsole settings;
 # their copy in ~/.local/share/konsole wins over this one.
 [Appearance]
-ColorScheme=Breeze
+ColorScheme=DHB
 Font=Noto Sans Mono,11,-1,5,50,0,0,0,0,0
 
 [General]

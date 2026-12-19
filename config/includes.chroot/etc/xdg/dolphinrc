@@ -5,3 +5,12 @@ BrowseThroughArchives=true
 FilterBar=true
 RememberOpenedTabs=false
 ShowFullPath=true
+
+[IconsMode]
+PreviewSize=64
+
+[PreviewSettings]
+Plugins=ffmpegthumbs,imagethumbnail,svgthumbnail,exrthumbnail,kraorathumbnail,windowsexethumbnail,appimagethumbnail,comicbookthumbnail,cursorthumbnail,djvuthumbnail,epsthumbnail,exiv2thumbnail,fontthumbnail,opendocumentthumbnail,rawthumbnail,blenderthumbnail,gsthumbnail,mobithumbnail
+
+[MainWindow]
+MenuBar=Disabled

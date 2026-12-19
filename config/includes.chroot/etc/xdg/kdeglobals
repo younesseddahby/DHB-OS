@@ -15,11 +15,11 @@ TerminalApplication=konsole
 AccentColor=166,25,46
 ColorScheme=DHBGraphite
 Name=DHB Graphite
-font=Noto Sans,10,-1,5,50,0,0,0,0,0
+font=Inter,10,-1,5,50,0,0,0,0,0
 fixed=Noto Sans Mono,10,-1,5,50,0,0,0,0,0
-smallestReadableFont=Noto Sans,8,-1,5,50,0,0,0,0,0
-toolBarFont=Noto Sans,10,-1,5,50,0,0,0,0,0
-menuFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+smallestReadableFont=Inter,8,-1,5,50,0,0,0,0,0
+toolBarFont=Inter,10,-1,5,50,0,0,0,0,0
+menuFont=Inter,10,-1,5,50,0,0,0,0,0
 
 [Icons]
 Theme=WhiteSur-dark
@@ -134,7 +134,7 @@ ForegroundPositive=199,201,204
 ForegroundVisited=138,141,145
 
 [WM]
-activeFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+activeFont=Inter,10,-1,5,50,0,0,0,0,0
 activeBackground=26,27,30
 activeForeground=244,244,245
 inactiveBackground=17,18,20

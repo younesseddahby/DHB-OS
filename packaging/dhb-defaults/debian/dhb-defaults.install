@@ -44,3 +44,6 @@ config/includes.chroot/etc/xdg/fastfetch/config.jsonc etc/xdg/fastfetch/
 config/includes.chroot/etc/skel/.config/fastfetch/config.jsonc etc/skel/.config/fastfetch/
 config/includes.chroot/etc/xdg/ksplashrc etc/xdg/
 config/includes.chroot/etc/skel/.config/ksplashrc etc/skel/.config/
+config/includes.chroot/usr/share/konsole/DHB.colorscheme usr/share/konsole/
+config/includes.chroot/etc/xdg/kwinrulesrc etc/xdg/
+config/includes.chroot/etc/skel/.config/kwinrulesrc etc/skel/.config/
