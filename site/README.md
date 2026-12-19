@@ -7,13 +7,18 @@ off-white `#F4F4F5`, deep red `#A6192E` as the single accent), no slogan.
 The falcon image loads from the repo's `branding/falcon-logo.png` via
 raw.githubusercontent.com, so the page works from any static host.
 
-## Publishing (Youness's step)
+## Publishing
 
-GitHub Pages: repo **Settings → Pages → Build and deployment →
-Source: Deploy from a branch → Branch: `main`, folder: `/site`** → Save.
-The site then serves at `https://younesseddahby.github.io/DHB-OS/`
-within a few minutes. A custom domain can be added later in the same
-settings page.
+Published by GitHub Actions: `.github/workflows/publish-apt.yml`
+("Publish site + DHB APT repo") deploys `site/` plus the signed
+APT repo (`/apt/`) in one GitHub Pages deployment. Pages source
+is **GitHub Actions** (repo Settings → Pages → Build and
+deployment → Source: GitHub Actions) — do not switch it to
+branch deployment, that would break the APT repo. Pushes touching
+`site/**` auto-trigger a publish. Site:
+`https://younesseddahby.github.io/DHB-OS/`. A custom domain can
+be added later in the same settings page (mind the dhb.sources
+apt URL on installed systems).
 
 ## Honesty rules for this page
 

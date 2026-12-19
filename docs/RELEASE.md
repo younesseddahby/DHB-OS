@@ -2,19 +2,22 @@
 
 Status: repo is public (Youness flipped it 2026-12-18 after the
 old `key` file was deleted and purged from history). Website +
-signed APT repo live on GitHub Pages. No Release published yet;
-first release is `v0.1.0-alpha` once the ISO build is green.
+signed APT repo live on GitHub Pages. Releases published:
+`v0.1.0-alpha` (2026-12-18) and `v0.1.1-alpha` (2026-12-18,
+current site download).
 
 ## Direct-download release — exact steps (Youness)
 
-1. Commit the prepared workflow as
-   `.github/workflows/release-iso.yml` (Muse cannot push
-   workflow files; file is handed over in chat).
-2. Tag the exact commit CI built green and push the tag:
+Workflow `.github/workflows/release-iso.yml` is committed and
+proven (v0.1.0-alpha, v0.1.1-alpha). For each new release:
+
+1. Pull latest main so the tag points at the intended commit.
+2. Tag and push:
 
    ```bash
-   git tag v0.1.0-alpha
-   git push origin v0.1.0-alpha
+   git pull
+   git tag v0.1.1-alpha
+   git push origin v0.1.1-alpha
    ```
 
    (Equivalent: `gh release create v0.1.0-alpha` creates the tag,
@@ -22,14 +25,17 @@ first release is `v0.1.0-alpha` once the ISO build is green.
 3. The workflow builds the ISO (dhb-todo included), runs
    verify-iso + QEMU smoke boot, then publishes a GitHub Release
    (marked pre-release for alpha/beta/rc tags) with:
-   `dhb-os-v0.1.0-alpha-amd64.iso` + `SHA256SUMS` and honest
+   `dhb-os-<tag>-amd64.iso` + `SHA256SUMS` and honest
    alpha notes (VM-first, checksum command, unproven list).
 4. Direct download URL (no login, click starts download):
 
-   https://github.com/younesseddahby/DHB-OS/releases/download/v0.1.0-alpha/dhb-os-v0.1.0-alpha-amd64.iso
+   https://github.com/younesseddahby/DHB-OS/releases/download/v0.1.1-alpha/dhb-os-v0.1.1-alpha-amd64.iso
 
-   Only after the Release exists: point the site Download
-   button at that URL (never before — no dead links).
+   Only after the Release exists and its ISO asset is verified:
+   manually repoint the site Download button (site/download.html)
+   at the new URL. Repointing is manual per release, never
+   automatic — the button must never point at a broken or
+   half-published release (never before — no dead links).
 5. Never replace a published ISO in place — new version, new
    tag, new file.
 
