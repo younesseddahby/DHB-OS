@@ -99,4 +99,10 @@ if [ -f /etc/locale.gen ]; then
 	locale-gen en_US.UTF-8 ar_MA.UTF-8
 fi
 
+# Debug for ISO build apt downgrade failures (v0.1.4/v0.1.5):
+# show exactly which dhb versions apt sees and at what priority.
+echo "DHB apt policy debug:"
+apt-cache policy dhb-defaults dhb-branding dhb-welcome dhb-control || true
+dpkg-query -W 'dhb-*' || true
+
 echo "DHB-OS defaults applied."
