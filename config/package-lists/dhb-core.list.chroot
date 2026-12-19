@@ -219,3 +219,7 @@ apparmor-profiles
 # Tiny, inert on bare metal.
 spice-vdagent
 qemu-guest-agent
+
+# fastfetch preinstalled with falcon logo config (2026-12-19:
+# stock fastfetch shows the Debian swirl via ID_LIKE fallback).
+fastfetch

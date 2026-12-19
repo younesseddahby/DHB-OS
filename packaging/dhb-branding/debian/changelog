@@ -1,3 +1,9 @@
+dhb-branding (0.3.5-1) trixie; urgency=medium
+
+  * Ship falcon ascii logo for fastfetch (usr/share/dhb-branding/falcon-ascii.txt)
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 12:49:06 +0000
+
 dhb-branding (0.3.4-1) trixie; urgency=medium
 
   * New default wallpaper everywhere (Youness pick 2026-12-19, replaces moon/desert-night): black diagonal wavy lines, Adrien Olichon Pexels 2387532 free license, sha256-pinned fetch at build time; default.jpg (desktop+GRUB), login.jpg (lock), SDDM background

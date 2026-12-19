@@ -1,0 +1,19 @@
+{
+    // DHB-OS fastfetch default: falcon logo instead of the
+    // Debian fallback fastfetch picks from ID_LIKE=debian.
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "source": "/usr/share/dhb-branding/falcon-ascii.txt",
+        "type": "file",
+        "color": { "1": "red" },
+        "padding": { "top": 1, "left": 2, "right": 4 }
+    },
+    "display": { "separator": " " },
+    "modules": [
+        "title", "separator", "os", "host", "kernel", "uptime",
+        "packages", "shell", "display", "de", "wm", "wmtheme",
+        "theme", "icons", "font", "cursor", "terminal",
+        "terminalfont", "cpu", "gpu", "memory", "swap", "disk",
+        "localip", "locale", "break", "colors"
+    ]
+}

@@ -1,3 +1,9 @@
+dhb-defaults (0.6.6-1) trixie; urgency=medium
+
+  * fastfetch config (xdg+skel) with falcon ascii logo; stock fastfetch fell back to the Debian swirl via ID_LIKE (VM screenshot 2026-12-19)
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 12:49:06 +0000
+
 dhb-defaults (0.6.5-1) trixie; urgency=medium
 
   * Designed look on first login (VM report 2026-12-19: stock Plasma look, customize-from-zero): skel copies of kdeglobals/kwinrc/plasmarc/kcminputrc/dolphinrc/konsolerc/katerc/kscreenlockerrc identical to xdg, LookAndFeelPackage=me.eddahby.dhb, first-login script applies DHB global theme + wallpaper once, launcher falcon icon by full path

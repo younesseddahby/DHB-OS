@@ -704,6 +704,11 @@ grep -q 'fetch-default-wallpaper' build.sh \
 	|| fail "build.sh does not fetch the default wallpaper"
 grep -q 'fetch-default-wallpaper' scripts/build-dhb-packages.sh \
 	|| fail "package build does not fetch the default wallpaper"
+grep -qx 'fastfetch' config/package-lists/dhb-core.list.chroot \
+	|| fail "fastfetch not in core list"
+grep -q 'falcon-ascii.txt' config/includes.chroot/etc/xdg/fastfetch/config.jsonc \
+	|| fail "fastfetch config does not use the falcon logo (Debian swirl leak)"
+[ -s branding/falcon-ascii.txt ] || fail "falcon ascii logo missing"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
 grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \
