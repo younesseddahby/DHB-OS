@@ -92,6 +92,16 @@ cp "$kde/color-schemes/WhiteSurDark.colors" "$dest/color-schemes/"
 cp -dR --no-preserve=all "$kde/aurorae/main/WhiteSur-dark" "$dest/aurorae/themes/"
 cp "$kde/aurorae/main/WhiteSur-darkrc" "$dest/aurorae/themes/"
 cp -dR --no-preserve=all "$kde/sddm/WhiteSur-6.2" "$dest/sddm/themes/WhiteSur-dark"
+# Upstream Main.qml hardcodes /usr/share/sddm/themes/WhiteSur/assets/
+# for the suspend/restart/shutdown/switch icons; we install the theme
+# as WhiteSur-dark, so rewrite the paths or those buttons render
+# icon-less (VM report 2026-12-19).
+find "$dest/sddm/themes/WhiteSur-dark" -name '*.qml' -exec \
+	sed -i 's|/usr/share/sddm/themes/WhiteSur/|/usr/share/sddm/themes/WhiteSur-dark/|g' {} +
+if grep -rq '/usr/share/sddm/themes/WhiteSur/' "$dest/sddm/themes/WhiteSur-dark"; then
+	echo "FAIL: SDDM theme still references unrenamed WhiteSur path" >&2
+	exit 1
+fi
 cp "$kde/sddm/images/background-dark.jpeg" \
 	"$dest/sddm/themes/WhiteSur-dark/background.jpeg"
 

@@ -1,8 +1,11 @@
 # DHB-OS KWin defaults (defaults, not locks).
 [Windows]
-# Maximized windows lose their border/titlebar frame so they
-# merge cleanly under the top bar (his Arch layout behavior).
-BorderlessMaximizedWindows=true
+# Maximized windows KEEP their titlebar: borderless maximized
+# (tried 2026-12-18) removed minimize/maximize/close with no
+# replacement controls in the top bar, and left nothing to grab
+# to drag the window back down (VM report 2026-12-19). Revisit
+# only once top-bar window buttons exist.
+BorderlessMaximizedWindows=false
 
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae

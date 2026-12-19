@@ -1,3 +1,9 @@
+dhb-branding (0.3.1-1) trixie; urgency=medium
+
+  * SDDM power-button icons: fetch-whitesur rewrites hardcoded /usr/share/sddm/themes/WhiteSur/ asset paths to WhiteSur-dark (VM report 2026-12-19)
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Sat, 19 Dec 2026 11:09:47 +0000
+
 dhb-branding (0.3.0-1) trixie; urgency=medium
 
   * WhiteSur-dark icons + Plasma/Aurorae/Kvantum/SDDM theme (GPL-3.0, pinned fetch at build, dark only)

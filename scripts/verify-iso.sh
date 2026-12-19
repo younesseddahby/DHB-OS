@@ -152,6 +152,12 @@ if xorriso -osirrox on -indev "$iso" \
 			'zram-size = min(ram / 2, 4096)' "zram size config present"
 		assert_in_squashfs etc/systemd/system.conf.d/10-dhb-timeouts.conf \
 			'DefaultTimeoutStopSec=30s' "systemd stop timeout is 30s"
+		assert_in_squashfs etc/xdg/kwinrc \
+			'BorderlessMaximizedWindows=false' \
+			"maximized windows keep titlebar buttons"
+		assert_in_squashfs usr/share/sddm/themes/WhiteSur-dark/Main.qml \
+			'/usr/share/sddm/themes/WhiteSur-dark/assets/shutdown_primary.svgz' \
+			"SDDM power icons point at WhiteSur-dark"
 		for path in usr/local/bin/dhb-apply-wallpaper \
 			usr/share/grub/themes/dhb/theme.txt \
 			usr/share/icons/hicolor/256x256/apps/dhb-falcon.png \

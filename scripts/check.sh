@@ -629,7 +629,8 @@ grep -q 'menu color sel .*#a6192e' \
 
 # Major round 2026-12-18 (panel behavior + identity):
 # dock dodges maximized/fullscreen windows, adaptive opacity,
-# DHB Graphite scheme shipped + referenced, borderless maximized.
+# DHB Graphite scheme shipped + referenced, titlebar kept on
+# maximized windows (borderless removed the window buttons).
 grep -qx 'panelVisibility=2' config/includes.chroot/etc/xdg/plasmashellrc \
 	|| fail "dock panelVisibility is not 2 (dodge windows)"
 [ "$(grep -cx 'panelOpacity=0' config/includes.chroot/etc/xdg/plasmashellrc)" = 2 ] \
@@ -638,8 +639,8 @@ grep -qx 'panelVisibility=2' config/includes.chroot/etc/xdg/plasmashellrc \
 	|| fail "DHBGraphite color scheme file missing"
 grep -qx 'ColorScheme=DHBGraphite' config/includes.chroot/etc/xdg/kdeglobals \
 	|| fail "kdeglobals does not reference DHBGraphite scheme"
-grep -qx 'BorderlessMaximizedWindows=true' config/includes.chroot/etc/xdg/kwinrc \
-	|| fail "kwinrc borderless maximized missing"
+grep -qx 'BorderlessMaximizedWindows=false' config/includes.chroot/etc/xdg/kwinrc \
+	|| fail "kwinrc must keep titlebar on maximized windows (buttons + drag) until top-bar window controls exist"
 
 # WhiteSur-dark look (his Arch): icons, Plasma style, Aurorae,
 # Kvantum dark, SDDM, blur. Themes fetched pinned at build time.
@@ -678,6 +679,8 @@ grep -q 'WhiteSur-icon-theme' scripts/fetch-whitesur.sh \
 grep -q 'fetch-whitesur' build.sh || fail "build.sh does not fetch WhiteSur"
 grep -q 'fetch-whitesur' scripts/build-dhb-packages.sh \
 	|| fail "dhb-branding build does not fetch WhiteSur"
+grep -q 'sddm/themes/WhiteSur-dark/' scripts/fetch-whitesur.sh \
+	|| fail "fetch-whitesur.sh does not rewrite SDDM icon paths to WhiteSur-dark (power buttons lose icons)"
 
 # Installer audit 2026-12-18: LUKS chain + live-user removal must
 # stay in the exec sequence (mirrors calamares-settings-debian;
