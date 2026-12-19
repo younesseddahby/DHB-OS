@@ -26,7 +26,7 @@ trap 'rm -rf "$work"' EXIT
 
 fetch() { # repo commit, rest: paths to extract (data only)
 	repo="$1"; commit="$2"; shift 2
-	curl -fsSL "https://codeload.github.com/vinceliuice/$repo/tar.gz/$commit" \
+	curl -fsSL --retry 3 --retry-delay 5 "https://codeload.github.com/vinceliuice/$repo/tar.gz/$commit" \
 		-o "$work/$repo.tar.gz"
 	for path in "$@"; do
 		tar --no-same-owner --no-same-permissions -xzf "$work/$repo.tar.gz" \

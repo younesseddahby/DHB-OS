@@ -3,7 +3,7 @@
 # their copy in ~/.local/share/konsole wins over this one.
 [Appearance]
 ColorScheme=DHB
-Font=Noto Sans Mono,11,-1,5,50,0,0,0,0,0
+Font=JetBrains Mono,11,-1,5,50,0,0,0,0,0
 
 [General]
 Name=DHB

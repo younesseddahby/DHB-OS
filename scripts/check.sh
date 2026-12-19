@@ -515,9 +515,9 @@ grep -q '"URL": "https://younesseddahby.github.io/DHB-OS/"' \
 	|| fail "Firefox homepage is not the DHB-OS site"
 # Fonts: Noto Sans + Arabic + Mono in kdeglobals and fontconfig,
 # provided by fonts-noto-core/mono via the core list.
-grep -qx 'font=Inter,10,-1,5,50,0,0,0,0,0' \
+grep -qx 'font=Noto Sans,10,-1,5,50,0,0,0,0,0' \
 	config/includes.chroot/etc/xdg/kdeglobals \
-	|| fail "kdeglobals UI font is not Inter"
+	|| fail "kdeglobals UI font is not Noto Sans"
 grep -qx 'fixed=Noto Sans Mono,10,-1,5,50,0,0,0,0,0' \
 	config/includes.chroot/etc/xdg/kdeglobals \
 	|| fail "kdeglobals fixed font is not Noto Sans Mono"
@@ -859,3 +859,21 @@ grep -q '"id": "accessibility"' welcome/bundles.json \
 cmp -s welcome/bundles.json \
 	config/includes.chroot/usr/share/dhb-welcome/bundles.json \
 	|| fail "bundles.json copies differ"
+
+# --- 2026-12-19 conffile guard -------------------------------------------
+# Every /etc file a dhb package ships becomes a conffile; if the
+# overlay also ships that path with different bytes, dpkg prompts
+# interactively in the chroot and the ISO build dies (v0.1.2).
+# Package /etc sources must BE the overlay files.
+for install in packaging/*/debian/*.install; do
+	while read -r src dest; do
+		case "$dest" in
+		etc/*|etc)
+			case "$src" in
+			config/includes.chroot/etc/*) ;;
+			*) fail "$install ships /etc file from non-overlay source: $src" ;;
+			esac
+			;;
+		esac
+	done < "$install"
+done

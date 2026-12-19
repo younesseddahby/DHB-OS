@@ -12,7 +12,7 @@ sha=b0142f7f0a7c5e29dc4c75043087e9ced471bb0ffad1d97e55dcfb228748b7cd
 mkdir -p "$dest"
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
-curl -fsSL -o "$tmp" "$url"
+curl -fsSL --retry 3 --retry-delay 5 -o "$tmp" "$url"
 echo "$sha  $tmp" | sha256sum -c - >/dev/null
 cp "$tmp" "$dest/default.jpg"
 cp "$tmp" "$dest/login.jpg"

@@ -56,7 +56,7 @@ kde-style-breeze
 # (plasma-nm, plasma-pa, powerdevil, bluedevil, plasma-desktop/-workspace).
 plasma-widgets-addons
 fonts-noto
-fonts-inter
+fonts-jetbrains-mono
 fonts-noto-color-emoji
 plymouth
 
