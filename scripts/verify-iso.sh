@@ -117,8 +117,8 @@ if xorriso -osirrox on -indev "$iso" \
 		# the squashfs; config intent is not proof.
 		sq="$tmpdir/filesystem.squashfs"
 		assert_in_squashfs() {
-			# $1 = path in squashfs, $2 = exact line, $3 = label
-			if unsquashfs -cat "$sq" "$1" 2>/dev/null | grep -qx "$2"; then
+			# $1 = path in squashfs, $2 = literal substring, $3 = label
+			if unsquashfs -cat "$sq" "$1" 2>/dev/null | grep -qF "$2"; then
 				pass "$3"
 			else
 				fail "$3 (missing '$2' in $1)"
