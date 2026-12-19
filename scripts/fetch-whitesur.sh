@@ -110,6 +110,11 @@ mkdir -p "$dest/aurorae/themes/DHB-dark"
 cp "$kde/aurorae/common/assets-dark/"*.svg "$dest/aurorae/themes/DHB-dark/"
 cp "$dest/aurorae/themes/WhiteSur-dark/decoration.svg" \
 	"$dest/aurorae/themes/DHB-dark/decoration.svg"
+# DHB rc = WhiteSur rc verbatim: our trimmed rc lacked the
+# Padding* shadow values, leaving buttons floating above the
+# window (VM screenshot 2026-12-19).
+cp "$kde/aurorae/main/WhiteSur-darkrc" \
+	"$dest/aurorae/themes/DHB-dark/DHB-darkrc"
 cp -dR --no-preserve=all "$kde/sddm/WhiteSur-6.2" "$dest/sddm/themes/WhiteSur-dark"
 # Upstream Main.qml hardcodes /usr/share/sddm/themes/WhiteSur/assets/
 # for the suspend/restart/shutdown/switch icons; we install the theme
