@@ -30,10 +30,8 @@ if [ -f /etc/calamares/branding/dhb/logo.png ]; then
 	# would write through and corrupt it. Remove first.
 	rm -f /usr/share/icons/hicolor/256x256/apps/dhb-falcon.png \
 		/usr/share/pixmaps/dhb-falcon.png
-	cp /etc/calamares/branding/dhb/logo.png \
-		/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png
-	cp /etc/calamares/branding/dhb/logo.png \
-		/usr/share/pixmaps/dhb-falcon.png
+	# Square falcon icon generated in the PyQt6 block below
+	# (raw mark is wide with margins, tiny in launcher slots).
 	if command -v gtk-update-icon-cache >/dev/null 2>&1; then
 		gtk-update-icon-cache -q /usr/share/icons/hicolor || true
 	fi
@@ -46,7 +44,7 @@ if [ -f /etc/calamares/branding/dhb/logo.png ]; then
 	# with explicit QML sizes, unaffected.
 	QT_QPA_PLATFORM=offscreen python3 - <<'PYEOF'
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QImage
+from PyQt6.QtGui import QImage, QPainter
 
 src = "/etc/calamares/branding/dhb/logo.png"
 dst = "/etc/calamares/branding/dhb/welcome.png"
@@ -56,6 +54,35 @@ out = img.scaledToWidth(320, Qt.TransformationMode.SmoothTransformation)
 assert out.width() == 320 and out.height() < img.height()
 assert out.save(dst), f"cannot save {dst}"
 print(f"Calamares welcome image: {out.width()}x{out.height()} -> {dst}")
+# Square tightly-cropped falcon launcher icon (dhb-branding
+# postinst does the same for package installs).
+alpha = img.convertToFormat(QImage.Format.Format_Alpha8)
+w, h = alpha.width(), alpha.height()
+ptr = alpha.bits(); ptr.setsize(alpha.sizeInBytes())
+data = bytes(ptr); stride = alpha.bytesPerLine()
+minx, miny, maxx, maxy = w, h, -1, -1
+for y in range(h):
+    row = data[y * stride:(y + 1) * stride]
+    xs = [x for x in range(w) if row[x] > 8]
+    if xs:
+        miny = min(miny, y); maxy = y
+        minx = min(minx, xs[0]); maxx = max(maxx, xs[-1])
+assert maxx >= minx and maxy >= miny
+art = img.copy(minx, miny, maxx - minx + 1, maxy - miny + 1)
+canvas = 512; target = int(canvas * 0.92)
+scaled = art.scaled(target, target,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation)
+icon = QImage(canvas, canvas, QImage.Format.Format_ARGB32)
+icon.fill(Qt.GlobalColor.transparent)
+painter = QPainter(icon)
+painter.drawImage((canvas - scaled.width()) // 2,
+                  (canvas - scaled.height()) // 2, scaled)
+painter.end()
+for icon_dst in ("/usr/share/pixmaps/dhb-falcon.png",
+                 "/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png"):
+    assert icon.save(icon_dst), f"cannot save {icon_dst}"
+print("dhb-falcon square icon generated")
 PYEOF
 	test -f /etc/calamares/branding/dhb/welcome.png
 fi

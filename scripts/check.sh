@@ -464,6 +464,21 @@ cmp -s config/includes.chroot/etc/xdg/kglobalshortcutsrc \
 cmp -s config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
 	config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
 	|| fail "panel seeds differ between xdg and skel"
+# Dock "?" icon (2026-12-20): System Settings desktop id is
+# systemsettings.desktop (Icon=preferences-system, WhiteSur-dark
+# ships it); org.kde.systemsettings.desktop does not exist and
+# icontasks rendered the unknown-document icon.
+if grep -q 'org\.kde\.systemsettings\.desktop' "$seed"; then
+	fail "panel seed pins nonexistent org.kde.systemsettings.desktop"
+fi
+grep -q 'applications:systemsettings\.desktop' "$seed" \
+	|| fail "panel seed missing systemsettings.desktop launcher"
+grep -q 'org\.kde\.systemsettings' packaging/dhb-defaults/debian/postinst \
+	|| fail "dhb-defaults postinst lost dock icon migration"
+grep -q 'square icon' packaging/dhb-branding/debian/postinst \
+	|| fail "dhb-branding postinst lost square falcon icon generation"
+grep -q 'square icon' config/hooks/normal/0100-dhb-defaults.hook.chroot \
+	|| fail "ISO hook lost square falcon icon generation"
 cmp -s welcome/dhb_welcome.py \
 	config/includes.chroot/usr/share/dhb-welcome/dhb_welcome.py \
 	|| fail "welcome GUI mirror differs from canonical"

@@ -1,9 +1,9 @@
 #!/bin/sh
 # dhb-branding postinst: falcon icon under the name os-release
 # LOGO=dhb-falcon and the desktop files reference, plus the GRUB
-# theme background. Symlinks, so artwork updates stay one file.
-# DPKG_ROOT is set for --root installs (fake-root tests); create the
-# links under it, but only refresh caches / grub on a real system.
+# theme background. DPKG_ROOT is set for --root installs
+# (fake-root tests); create files under it, but only refresh
+# caches on a real system.
 set -e
 root=${DPKG_ROOT:-}
 
@@ -11,10 +11,62 @@ if [ "$1" = "configure" ]; then
 	mkdir -p "$root/usr/share/icons/hicolor/256x256/apps" \
 		"$root/usr/share/pixmaps" \
 		"$root/usr/share/grub/themes/dhb"
-	ln -sf /usr/share/dhb-branding/falcon-mark-transparent.png \
-		"$root/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png"
-	ln -sf /usr/share/dhb-branding/falcon-mark-transparent.png \
+	# Square, tightly-cropped falcon icon (2026-12-20): the raw
+	# mark is 1056x816 with transparent margins, so in the square
+	# dock/top-bar launcher slot it rendered tiny next to the
+	# full-bleed WhiteSur icons. Generate a 512x512 icon: crop to
+	# the artwork, scale to ~92% of the canvas, center. PyQt6 is
+	# in the core list; fall back to the plain symlink if the
+	# generation ever fails, never break configure.
+	rm -f "$root/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png" \
 		"$root/usr/share/pixmaps/dhb-falcon.png"
+	if ! DHB_ROOT="$root" QT_QPA_PLATFORM=offscreen python3 - <<'PYEOF'
+import os
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QImage, QPainter
+
+root = os.environ.get("DHB_ROOT", "")
+src = root + "/usr/share/dhb-branding/falcon-mark-transparent.png"
+img = QImage(src)
+assert not img.isNull(), f"cannot load {src}"
+# Crop to non-transparent artwork.
+alpha = img.convertToFormat(QImage.Format.Format_Alpha8)
+w, h = alpha.width(), alpha.height()
+ptr = alpha.bits()
+ptr.setsize(alpha.sizeInBytes())
+data = bytes(ptr)
+stride = alpha.bytesPerLine()
+minx, miny, maxx, maxy = w, h, -1, -1
+for y in range(h):
+    row = data[y * stride:(y + 1) * stride]
+    xs = [x for x in range(w) if row[x] > 8]
+    if xs:
+        miny = min(miny, y); maxy = y
+        minx = min(minx, xs[0]); maxx = max(maxx, xs[-1])
+assert maxx >= minx and maxy >= miny, "falcon mark is empty"
+art = img.copy(minx, miny, maxx - minx + 1, maxy - miny + 1)
+canvas = 512
+target = int(canvas * 0.92)
+scaled = art.scaled(target, target,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation)
+out = QImage(canvas, canvas, QImage.Format.Format_ARGB32)
+out.fill(Qt.GlobalColor.transparent)
+p = QPainter(out)
+p.drawImage((canvas - scaled.width()) // 2,
+            (canvas - scaled.height()) // 2, scaled)
+p.end()
+for dst in (root + "/usr/share/pixmaps/dhb-falcon.png",
+            root + "/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png"):
+    assert out.save(dst), f"cannot save {dst}"
+print("dhb-falcon square icon generated")
+PYEOF
+	then
+		ln -sf /usr/share/dhb-branding/falcon-mark-transparent.png \
+			"$root/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png"
+		ln -sf /usr/share/dhb-branding/falcon-mark-transparent.png \
+			"$root/usr/share/pixmaps/dhb-falcon.png"
+	fi
 	if [ -f "$root/usr/share/wallpapers/dhb/default.jpg" ]; then
 		ln -sf /usr/share/wallpapers/dhb/default.jpg \
 			"$root/usr/share/grub/themes/dhb/background.jpg"

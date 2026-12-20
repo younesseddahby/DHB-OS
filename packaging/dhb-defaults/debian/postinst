@@ -11,4 +11,21 @@ if [ "$1" = "configure" ] && [ -z "${DPKG_ROOT:-}" ] && \
 	update-grub || true
 fi
 
+# Dock "?" icon fix (2026-12-20): panel seed pinned a desktop id
+# that does not exist (org.kde.systemsettings.desktop; the real
+# file is systemsettings.desktop, Icon=preferences-system), so
+# icontasks showed the unknown-document icon. Seed is fixed for
+# fresh accounts; existing user panel configs already copied from
+# the seed need the same one-string repair. Targeted replace of
+# the broken id only, never fatal.
+if [ "$1" = "configure" ] && [ -z "${DPKG_ROOT:-}" ]; then
+	for cfg in /home/*/.config/plasma-org.kde.plasma.desktop-appletsrc; do
+		[ -f "$cfg" ] || continue
+		if grep -q 'org\.kde\.systemsettings\.desktop' "$cfg"; then
+			sed -i 's/applications:org\.kde\.systemsettings\.desktop/applications:systemsettings.desktop/g' \
+				"$cfg" || true
+		fi
+	done
+fi
+
 exit 0
