@@ -83,6 +83,13 @@ for icon_dst in ("/usr/share/pixmaps/dhb-falcon.png",
                  "/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png"):
     assert icon.save(icon_dst), f"cannot save {icon_dst}"
 print("dhb-falcon square icon generated")
+# Plymouth logo, same generation as dhb-branding postinst.
+# Logo only -- the theme stays disabled (spinner, below).
+import os
+os.makedirs("/usr/share/plymouth/themes/dhb", exist_ok=True)
+logo = art.scaledToWidth(320, Qt.TransformationMode.SmoothTransformation)
+assert logo.save("/usr/share/plymouth/themes/dhb/logo.png")
+print("dhb plymouth logo generated (theme not enabled)")
 PYEOF
 	test -f /etc/calamares/branding/dhb/welcome.png
 fi
@@ -100,8 +107,10 @@ if [ -f /usr/share/wallpapers/dhb/default.jpg ] && \
 		/usr/share/grub/themes/dhb/background.jpg
 fi
 
-# Plymouth boot splash (falcon theme is Phase 2 gate work, needs the
-# binary logo assets in the repo first).
+# Plymouth boot splash: falcon theme is prepared but DISABLED
+# (docs/PLYMOUTH.md gate: VM snapshot proof incl. LUKS prompt
+# first). The hook must keep selecting spinner; enabling is a
+# human step via dhb-plymouth, never a build/postinst default.
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
 	plymouth-set-default-theme spinner || true
 fi
@@ -110,6 +119,8 @@ fi
 # installed system (snapshot pushes do not carry file modes).
 chmod +x /usr/local/bin/dhb-welcome
 chmod +x /usr/local/bin/dhb-apply-wallpaper
+chmod +x /usr/local/bin/dhb-launcher
+chmod +x /usr/local/bin/dhb-plymouth
 
 # CI smoke marker: enabled always, but the unit's
 # ConditionKernelCommandLine=dhb.smoke=1 makes it inert in normal

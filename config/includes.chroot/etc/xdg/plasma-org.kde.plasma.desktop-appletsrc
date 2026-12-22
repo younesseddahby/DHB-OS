@@ -125,6 +125,15 @@ plugin=org.kde.plasma.kickerdash
 favoriteApps=applications:org.kde.discover.desktop,applications:org.kde.dolphin.desktop,applications:firefox-esr.desktop,applications:systemsettings.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:org.kde.ark.desktop,applications:org.kde.spectacle.desktop,applications:com.eddahby.todo.desktop
 icon=/usr/share/pixmaps/dhb-falcon.png
 
+# Super key (2026-12-22 root cause): a widget's global shortcut
+# is authoritative HERE. Plasma re-registers "activate widget 9"
+# from this entry every login; the kglobalshortcutsrc seed alone
+# was clobbered back to unbound, so Meta stayed dead. If Plasma
+# recreates containments and the applet ID drifts, dhb-launcher
+# repair (xdg autostart) rewrites this entry for the real ID.
+[Containments][3][Applets][9][Shortcuts]
+global=Meta,Alt+F1
+
 [Containments][3][Applets][10]
 immutability=1
 plugin=org.kde.plasma.marginsseparator

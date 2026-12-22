@@ -1,3 +1,9 @@
+dhb-branding (0.3.16-1) trixie; urgency=medium
+
+  * Plymouth falcon prepared, still disabled: complete script theme with LUKS password/question/message callbacks, logo.png generated in postinst (no binary in git), dhb-plymouth status/enable/disable helper (root-only, refuses without logo/password callback); spinner stays default until VM snapshot proof
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Tue, 22 Dec 2026 11:00:00 +0000
+
 dhb-branding (0.3.15-1) trixie; urgency=medium
 
   * Square tightly-cropped falcon launcher icon generated in postinst (raw wide mark rendered tiny in dock/top-bar slots, VM report 2026-12-20)

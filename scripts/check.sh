@@ -848,6 +848,66 @@ cmp -s config/includes.chroot/etc/xdg/ksplashrc \
 grep -q 'kglobalshortcutsrc' config/includes.chroot/usr/local/bin/dhb-apply-wallpaper \
 	|| fail "first-login script does not seed Super-key binding"
 
+# --- 2026-12-22 Super root cause + Plymouth/snapshot gates -------
+# Widget shortcut is authoritative in appletsrc [Shortcuts]
+# global=; kglobalshortcutsrc-only seed was clobbered each login
+# and Meta stayed dead. Seed must carry it on kickerdash applet 9,
+# dhb-launcher repair must ship + autostart for drifted accounts.
+grep -A1 '^\[Containments\]\[3\]\[Applets\]\[9\]\[Shortcuts\]$' \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	| grep -qx 'global=Meta,Alt+F1' \
+	|| fail "kickerdash seed lost [Shortcuts] global=Meta,Alt+F1 (Super dead again)"
+sh -n config/includes.chroot/usr/local/bin/dhb-launcher
+sh -n config/includes.chroot/usr/local/bin/dhb-plymouth
+grep -q 'usr/local/bin/dhb-launcher' \
+	packaging/dhb-defaults/debian/dhb-defaults.install \
+	|| fail "dhb-launcher not packaged in dhb-defaults"
+grep -q 'dhb-super-repair.desktop' \
+	packaging/dhb-defaults/debian/dhb-defaults.install \
+	|| fail "Super repair autostart not packaged in dhb-defaults"
+grep -qx 'Exec=/usr/local/bin/dhb-launcher repair' \
+	config/includes.chroot/etc/xdg/autostart/dhb-super-repair.desktop \
+	|| fail "Super repair autostart Exec wrong"
+grep -q 'chmod +x /usr/local/bin/dhb-launcher' \
+	config/hooks/normal/0100-dhb-defaults.hook.chroot \
+	|| fail "hook does not chmod dhb-launcher"
+sh scripts/test-super-repair.sh >/dev/null \
+	|| fail "super-repair fixture test failed"
+# Plymouth falcon: prepared, DISABLED. Hook keeps spinner, script
+# keeps LUKS callbacks, logo generated (never committed/enabled).
+grep -q 'plymouth-set-default-theme spinner' \
+	config/hooks/normal/0100-dhb-defaults.hook.chroot \
+	|| fail "hook no longer selects spinner (Plymouth gate bypassed)"
+if grep -q 'plymouth-set-default-theme -R dhb\|plymouth-set-default-theme dhb' \
+	config/hooks/normal/0100-dhb-defaults.hook.chroot \
+	packaging/dhb-branding/debian/postinst \
+	packaging/dhb-defaults/debian/postinst; then
+	fail "Plymouth falcon enabled by build/postinst (gate: docs/PLYMOUTH.md)"
+fi
+for cb in SetDisplayPasswordFunction SetDisplayQuestionFunction \
+		SetDisplayNormalFunction SetMessageFunction; do
+	grep -q "$cb" \
+		config/includes.chroot/usr/share/plymouth/themes/dhb/dhb.script \
+		|| fail "Plymouth script lost $cb (blind LUKS prompt)"
+done
+grep -q 'plymouth/themes/dhb/logo.png' packaging/dhb-branding/debian/postinst \
+	|| fail "dhb-branding postinst does not generate Plymouth logo"
+grep -q 'usr/local/bin/dhb-plymouth' \
+	packaging/dhb-branding/debian/dhb-branding.install \
+	|| fail "dhb-plymouth not packaged in dhb-branding"
+[ -f docs/PLYMOUTH.md ] || fail "docs/PLYMOUTH.md missing"
+# Snapshots: design only. No blind enable: ext4 stays default,
+# snapper stays out of core, no mount.conf override ships.
+[ -f docs/SNAPSHOTS.md ] || fail "docs/SNAPSHOTS.md missing"
+grep -qx 'defaultFileSystemType: ext4' \
+	config/includes.chroot/etc/calamares/modules/partition.conf \
+	|| fail "partition default changed without snapshot gate (docs/SNAPSHOTS.md)"
+if grep -qx 'snapper' config/package-lists/dhb-core.list.chroot; then
+	fail "snapper in core without snapshot gate (docs/SNAPSHOTS.md)"
+fi
+[ ! -f config/includes.chroot/etc/calamares/modules/mount.conf ] \
+	|| fail "mount.conf override shipped without snapshot gate (docs/SNAPSHOTS.md)"
+
 echo "DHB-OS scaffold check: PASS"
 
 # --- 2026-12-18 pre-build audit -------------------------------------------

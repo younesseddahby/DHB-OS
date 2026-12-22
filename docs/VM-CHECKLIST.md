@@ -75,22 +75,48 @@ ls /usr/share/icons/WhiteSur-dark/index.theme \
 
 ## 3. Launcher: Meta dashboard vs top Kickoff
 
-Expected design: top-bar falcon = small **Kickoff** menu; dock
-falcon + Meta key + Alt+F1 = full **Application Dashboard**
-(kickerdash). Meta alone is KWin's modifier-only shortcut to
-PlasmaShell `activateLauncherMenu`; which applet it picks when both
-exist is exactly what this section proves.
+Expected design: top-bar falcon = small **Kickoff** menu
+(click only); dock falcon + Meta key + Alt+F1 = full
+**Application Dashboard** (kickerdash). Mechanism (Plasma 6.3,
+root-caused 2026-12-22 after Meta stayed dead): modifier-only
+Meta is a normal kglobalaccel binding since 6.1; the widget
+binding is authoritative in appletsrc
+`[Containments][3][Applets][9][Shortcuts] global=Meta,Alt+F1`
+(Plasma re-registers "activate widget <id>" from there each
+login, clobbering kglobalshortcutsrc-only seeds), the
+"activate application launcher" action is unbound so it cannot
+pick the top-bar Kickoff, and `dhb-launcher repair` (xdg
+autostart) rewrites the binding for the real applet ID on
+existing/drifted accounts. This section proves it on screen,
+fresh and drifted.
 
 - [ ] Click **top-bar falcon** → small Kickoff menu (favorites,
       search, power row), not full-screen. [SHOT]
 - [ ] Click **dock falcon** → full-screen Application Dashboard
       grid. Esc closes it. [SHOT]
-- [ ] Press **Meta/Win alone** → record which opened. Pass =
-      Application Dashboard. If Kickoff opens, that is a ❌ with
-      this note attached (shortcut seed needs rework), not a pass.
-- [ ] **Alt+F1** → Application Dashboard (seeded shortcut).
+- [ ] Press **Meta/Win alone** → Application Dashboard.
+      Press Meta again → it closes (toggle). If Kickoff opens
+      or nothing happens, ❌ with the config truth below attached.
+- [ ] **Alt+F1** → Application Dashboard; Esc closes.
 - [ ] Type-to-search in both launchers finds Firefox/Kate/To Do;
       To Do launches from the dock.
+- [ ] **Existing/drifted account** (the real-world case): on an
+      account where Meta was dead, `sudo apt update && sudo apt
+      upgrade` (dhb-defaults 0.6.18+), log out, log in, then
+      Meta alone → Application Dashboard, top-bar falcon still
+      small Kickoff. No manual shortcut editing.
+- [ ] Config truth (Konsole, paste into the report):
+
+```sh
+dhb-launcher id        # containment + kickerdash applet ID
+grep -A1 Shortcuts ~/.config/plasma-org.kde.plasma.desktop-appletsrc
+grep -E 'activate (application launcher|widget)' ~/.config/kglobalshortcutsrc
+cat ~/.config/dhb-super-repair-v2   # repaired applet ID
+```
+
+Pass = `[Shortcuts] global=Meta,Alt+F1` under the kickerdash
+applet ID that `dhb-launcher id` prints, launcher action
+`=none,...`, and Meta/Alt+F1 both toggle the dashboard.
 
 ## 4. Installer full flow (erase, ext4, swap file)
 

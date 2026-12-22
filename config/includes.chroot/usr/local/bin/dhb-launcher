@@ -1,0 +1,240 @@
+#!/bin/sh
+# DHB-OS Application Dashboard launcher + Super-key repair.
+#
+# Why this exists (2026-12-22, Super still dead after two seed
+# fixes): a widget's global shortcut is authoritative in
+# plasma-org.kde.plasma.desktop-appletsrc, under
+# [Containments][C][Applets][ID][Shortcuts] global=... . Plasma
+# re-registers "activate widget <ID>" from that entry at every
+# login, so a binding written only into kglobalshortcutsrc (the
+# old seed) is clobbered back to unbound. Two more traps:
+# kglobalacceld reads ONLY ~/.config/kglobalshortcutsrc
+# (KConfig::SimpleConfig, no /etc/xdg cascade), and applet IDs
+# drift when Plasma recreates containments (seed dock dashboard
+# is 9; a real account had 171), so any hardcoded ID is a no-op
+# there. Modifier-only Meta itself is fine in Plasma 6.3: since
+# 6.1 it is a normal kglobalaccel binding, kwinrc
+# [ModifierOnlyShortcuts] is dead.
+#
+# Modes:
+#   dhb-launcher          toggle the dashboard (discovers the
+#                         kickerdash applet ID at runtime, so it
+#                         works whatever ID Plasma assigned)
+#   dhb-launcher id       print "<containment> <applet-id>"
+#   dhb-launcher repair   one-shot-per-applet-ID binding repair,
+#                         run at login from
+#                         /etc/xdg/autostart/dhb-super-repair.desktop
+#                         (existing accounts included). Writes the
+#                         appletsrc [Shortcuts] entry (authoritative),
+#                         mirrors it into kglobalshortcutsrc, unbinds
+#                         "activate application launcher" (which
+#                         would open the top-bar Kickoff small menu),
+#                         clears stale "activate widget <old-id>"
+#                         Meta/Alt+F1 bindings, and pushes the change
+#                         live via kglobalaccel setForeignShortcutKeys
+#                         so no relogin is needed when D-Bus answers.
+#                         A marker records the repaired applet ID:
+#                         later user rebinds for that same applet are
+#                         respected; if the ID drifts again the
+#                         repair runs once more. Top-bar Kickoff
+#                         stays click-only, as designed.
+set -u
+
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+appletsrc="$config_home/plasma-org.kde.plasma.desktop-appletsrc"
+shortcutsrc="$config_home/kglobalshortcutsrc"
+marker="$config_home/dhb-super-repair-v2"
+
+# First-login race: plasmashell may not have copied the panel seed
+# into the user config yet. Seed it ourselves (same as
+# dhb-apply-wallpaper) so discovery has something to find.
+seed_appletsrc() {
+	if [ ! -f "$appletsrc" ] && \
+	   [ -f /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc ]; then
+		mkdir -p "$config_home"
+		cp /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+			"$appletsrc" 2>/dev/null || true
+	fi
+}
+
+# Print "<containment> <applet-id>" of the first kickerdash applet.
+find_kickerdash() {
+	[ -f "$appletsrc" ] || return 1
+	awk '
+		/^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ {
+			line = $0
+			sub(/^\[Containments\]\[/, "", line)
+			split(line, parts, /\]\[Applets\]\[/)
+			containment = parts[1]
+			applet = parts[2]
+			sub(/\]$/, "", applet)
+			next
+		}
+		/^\[/ { containment = ""; applet = ""; next }
+		/^plugin=org\.kde\.plasma\.kickerdash$/ && applet != "" {
+			print containment, applet
+			exit
+		}
+	' "$appletsrc"
+}
+
+toggle_dashboard() {
+	seed_appletsrc
+	set -- $(find_kickerdash)
+	if [ $# -eq 2 ] && command -v qdbus6 >/dev/null 2>&1; then
+		qdbus6 org.kde.kglobalaccel /component/plasmashell \
+			org.kde.kglobalaccel.Component.invokeShortcut \
+			"activate widget $2" >/dev/null 2>&1 && return 0
+	fi
+	if [ $# -eq 2 ] && command -v busctl >/dev/null 2>&1; then
+		busctl --user call org.kde.kglobalaccel \
+			/component/plasmashell \
+			org.kde.kglobalaccel.Component invokeShortcut s \
+			"activate widget $2" >/dev/null 2>&1 && return 0
+	fi
+	# No dashboard applet (user removed it): fall back to
+	# Plasma's own launcher activation rather than doing nothing.
+	if command -v qdbus6 >/dev/null 2>&1; then
+		qdbus6 org.kde.plasmashell /PlasmaShell \
+			org.kde.PlasmaShell.activateLauncherMenu \
+			>/dev/null 2>&1 || true
+	fi
+	return 0
+}
+
+# Live-apply one binding. $1=action unique name, $2=friendly name,
+# rest = Qt key codes (Meta=0x01000022, Alt+F1=0x08000000|0x01000030).
+# No codes = unbind. Best-effort: files are already written, so a
+# failed call only means "applies at next login".
+live_set() {
+	[ -n "${DHB_NO_DBUS:-}" ] && return 0
+	command -v busctl >/dev/null 2>&1 || return 0
+	action=$1; friendly=$2; shift 2
+	keys=""
+	for code in "$@"; do keys="$keys 1 $code"; done
+	# shellcheck disable=SC2086
+	timeout 5 busctl --user call org.kde.kglobalaccel /kglobalaccel \
+		org.kde.KGlobalAccel setForeignShortcutKeys 'asa(ai)' \
+		4 plasmashell plasmashell "$action" "$friendly" \
+		$# $keys >/dev/null 2>&1 || true
+}
+
+repair() {
+	seed_appletsrc
+	set -- $(find_kickerdash)
+	# No dashboard applet yet (or user removed it): do not mark,
+	# retry next login; never fight a layout without kickerdash.
+	[ $# -eq 2 ] || return 0
+	containment=$1; applet=$2
+	# Already repaired for this exact applet ID: user changes win.
+	if [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "$applet" ]; then
+		return 0
+	fi
+	mkdir -p "$config_home"
+	# File repair. Python preserves every unrelated line; only the
+	# named sections/keys are touched. Prints stale widget IDs
+	# (old "activate widget N" Meta/Alt+F1 bindings) for live unbind.
+	stale=$(DHB_APPLETSRC="$appletsrc" DHB_SHORTCUTSRC="$shortcutsrc" \
+		DHB_CONTAINMENT="$containment" DHB_APPLET="$applet" \
+		python3 - <<'PYEOF'
+import os
+
+appletsrc = os.environ["DHB_APPLETSRC"]
+shortcutsrc = os.environ["DHB_SHORTCUTSRC"]
+containment = os.environ["DHB_CONTAINMENT"]
+applet = os.environ["DHB_APPLET"]
+TAB = "\t"
+
+def set_key(path, section, key, value):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except FileNotFoundError:
+        lines = []
+    header = "[" + "][".join(section) + "]"
+    out, in_section, done = [], False, False
+    for line in lines:
+        if line.strip().startswith("["):
+            if in_section and not done:
+                out.append(f"{key}={value}")
+                done = True
+            in_section = line.strip() == header
+            out.append(line)
+            continue
+        if in_section and line.split("=", 1)[0].strip() == key:
+            if not done:
+                out.append(f"{key}={value}")
+                done = True
+            continue
+        out.append(line)
+    if in_section and not done:
+        out.append(f"{key}={value}")
+        done = True
+    if not done:
+        if out and out[-1].strip():
+            out.append("")
+        out.append(header)
+        out.append(f"{key}={value}")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out) + "\n")
+
+# 1. Authoritative entry Plasma re-registers from at login.
+set_key(appletsrc,
+        ["Containments", containment, "Applets", applet, "Shortcuts"],
+        "global", "Meta,Alt+F1")
+
+# 2. Mirror into kglobalshortcutsrc + unbind the launcher action
+#    that picks the top-bar Kickoff, + clear stale widget bindings
+#    left by ID drift (they would steal Meta for a dead widget).
+stale = []
+try:
+    with open(shortcutsrc, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+except FileNotFoundError:
+    lines = []
+out, in_plasma = [], False
+for line in lines:
+    if line.strip().startswith("["):
+        in_plasma = line.strip() == "[plasmashell]"
+        out.append(line)
+        continue
+    if in_plasma and "=" in line:
+        key, _, value = line.partition("=")
+        first = value.split(",", 1)[0]
+        if key.startswith("activate widget ") and \
+                key != f"activate widget {applet}" and \
+                ("Meta" in first or "Alt+F1" in first):
+            stale.append(key.rsplit(" ", 1)[1])
+            friendly = value.split(",", 2)[2] if value.count(",") >= 2 \
+                else "Activate Widget"
+            out.append(f"{key}=none,none,{friendly}")
+            continue
+    out.append(line)
+with open(shortcutsrc, "w", encoding="utf-8") as fh:
+    fh.write("\n".join(out) + ("\n" if out else ""))
+set_key(shortcutsrc, ["plasmashell"], "activate application launcher",
+        f"none,Meta{TAB}Alt+F1,Activate Application Launcher")
+set_key(shortcutsrc, ["plasmashell"], f"activate widget {applet}",
+        f"Meta{TAB}Alt+F1,none,Activate Application Dashboard Widget")
+print(" ".join(stale))
+PYEOF
+	) || return 0
+	# Live-apply: unbind first so Meta/Alt+F1 are free to move.
+	live_set "activate application launcher" \
+		"Activate Application Launcher"
+	for old in $stale; do
+		live_set "activate widget $old" "Activate Widget"
+	done
+	live_set "activate widget $applet" \
+		"Activate Application Dashboard Widget" 16777250 150994992
+	printf '%s\n' "$applet" > "$marker" 2>/dev/null || true
+	return 0
+}
+
+case "${1:-toggle}" in
+toggle) toggle_dashboard ;;
+id) seed_appletsrc; find_kickerdash ;;
+repair) repair ;;
+*) echo "usage: dhb-launcher [toggle|id|repair]" >&2; exit 2 ;;
+esac
+exit 0

@@ -1,0 +1,64 @@
+#!/bin/sh
+# DHB-OS Plymouth falcon splash: status / enable / disable.
+#
+# Disabled by default and stays that way until the VM snapshot
+# proof in docs/PLYMOUTH.md passes (plain boot + LUKS prompt).
+# Nothing in any postinst or ISO hook enables this theme; the
+# only enable path is a human running:
+#   pkexec dhb-plymouth enable
+# Fallback at any time (also the recovery command):
+#   pkexec dhb-plymouth disable
+# which returns to the stock spinner theme and rebuilds the
+# initramfs. Enable refuses if the theme files or the generated
+# logo.png are missing, or if the script lost its LUKS password
+# callback -- a blind passphrase prompt must never ship.
+set -u
+theme_dir=/usr/share/plymouth/themes/dhb
+
+status() {
+	if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+		plymouth-set-default-theme 2>/dev/null || echo unknown
+	else
+		echo unknown
+	fi
+}
+
+require_root() {
+	if [ "$(id -u)" != 0 ]; then
+		echo "dhb-plymouth: run as root, e.g. pkexec dhb-plymouth $1" >&2
+		exit 1
+	fi
+}
+
+case "${1:-status}" in
+status)
+	echo "current theme: $(status)"
+	if [ -f "$theme_dir/logo.png" ]; then
+		echo "falcon theme: ready (logo.png present, not enabled unless current)"
+	else
+		echo "falcon theme: NOT ready (logo.png missing; reinstall dhb-branding)"
+	fi
+	;;
+enable)
+	require_root enable
+	for f in "$theme_dir/dhb.plymouth" "$theme_dir/dhb.script" \
+			"$theme_dir/logo.png"; do
+		[ -f "$f" ] || { echo "dhb-plymouth: missing $f, refusing" >&2; exit 1; }
+	done
+	grep -q 'SetDisplayPasswordFunction' "$theme_dir/dhb.script" \
+		|| { echo "dhb-plymouth: script has no LUKS password callback, refusing" >&2; exit 1; }
+	plymouth-set-default-theme -R dhb
+	echo "Falcon splash enabled. Reboot to see it."
+	echo "Fallback: pkexec dhb-plymouth disable"
+	;;
+disable)
+	require_root disable
+	plymouth-set-default-theme -R spinner
+	echo "Spinner splash restored. Reboot to see it."
+	;;
+*)
+	echo "usage: dhb-plymouth [status|enable|disable]" >&2
+	exit 2
+	;;
+esac
+exit 0

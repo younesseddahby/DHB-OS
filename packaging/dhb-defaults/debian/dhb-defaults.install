@@ -44,3 +44,5 @@ config/includes.chroot/etc/skel/.config/ksplashrc etc/skel/.config/
 config/includes.chroot/usr/share/konsole/DHB.colorscheme usr/share/konsole/
 config/includes.chroot/etc/xdg/kwinrulesrc etc/xdg/
 config/includes.chroot/etc/skel/.config/kwinrulesrc etc/skel/.config/
+config/includes.chroot/usr/local/bin/dhb-launcher usr/local/bin/
+config/includes.chroot/etc/xdg/autostart/dhb-super-repair.desktop etc/xdg/autostart/

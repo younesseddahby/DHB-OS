@@ -10,7 +10,8 @@ root=${DPKG_ROOT:-}
 if [ "$1" = "configure" ]; then
 	mkdir -p "$root/usr/share/icons/hicolor/256x256/apps" \
 		"$root/usr/share/pixmaps" \
-		"$root/usr/share/grub/themes/dhb"
+		"$root/usr/share/grub/themes/dhb" \
+		"$root/usr/share/plymouth/themes/dhb"
 	# Square, tightly-cropped falcon icon (2026-12-20): the raw
 	# mark is 1056x816 with transparent margins, so in the square
 	# dock/top-bar launcher slot it rendered tiny next to the
@@ -60,6 +61,13 @@ for dst in (root + "/usr/share/pixmaps/dhb-falcon.png",
             root + "/usr/share/icons/hicolor/256x256/apps/dhb-falcon.png"):
     assert out.save(dst), f"cannot save {dst}"
 print("dhb-falcon square icon generated")
+# Plymouth falcon logo (320px wide, aspect kept): generated here
+# so no binary asset lives in git. Generating the logo does NOT
+# enable the theme -- that stays a human, VM-proven step via
+# dhb-plymouth (docs/PLYMOUTH.md). Spinner remains default.
+logo = art.scaledToWidth(320, Qt.TransformationMode.SmoothTransformation)
+assert logo.save(root + "/usr/share/plymouth/themes/dhb/logo.png")
+print("dhb plymouth logo generated (theme not enabled)")
 PYEOF
 	then
 		ln -sf /usr/share/dhb-branding/falcon-mark-transparent.png \

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DHB-OS Super Key Repair
+Comment=Bind Meta/Alt+F1 to the dock Application Dashboard (once per applet ID; user rebinds win after)
+Exec=/usr/local/bin/dhb-launcher repair
+Icon=dhb-falcon
+Terminal=false
+OnlyShowIn=KDE;
+X-GNOME-Autostart-enabled=true

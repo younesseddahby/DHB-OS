@@ -1,10 +1,21 @@
 # DHB-OS launcher shortcuts (defaults, not locks): Meta/Win key
-# and Alt+F1 open the dock Application Dashboard (kickerdash
-# applet 9, full all-apps drawer), matching the dock falcon.
-# Plasma's default "activate application launcher" (Meta+Alt+F1)
-# picks the top-bar Kickoff small menu (applet 4) instead, so it
-# is unbound here and the keys move to "activate widget 9"
-# (VM report 2026-12-19: Win key opened the top menu).
+# and Alt+F1 open the dock Application Dashboard (kickerdash,
+# full all-apps drawer), matching the dock falcon. Top-bar falcon
+# stays a click-only small Kickoff menu.
+#
+# Mechanism (Plasma 6.3, root-caused 2026-12-22): modifier-only
+# Meta is a normal kglobalaccel binding since 6.1 (kwinrc
+# [ModifierOnlyShortcuts] is dead). The widget binding is
+# authoritative in the panel seed's [Shortcuts] global=Meta,Alt+F1
+# entry for the kickerdash applet; Plasma re-registers
+# "activate widget <id>" from there each login and would clobber
+# this file alone. This seed mirrors it for applet 9 and unbinds
+# "activate application launcher" (Plasma's default Meta/Alt+F1
+# action, which picks the top-bar Kickoff). NOTE: kglobalacceld
+# reads only ~/.config/kglobalshortcutsrc (SimpleConfig, no
+# /etc/xdg cascade) -- the skel copy seeds new accounts, and
+# dhb-launcher repair (xdg autostart) fixes existing/drifted
+# accounts once per applet ID, live via D-Bus when possible.
 # Format: current,default,friendly-name; tab separates keys.
 [plasmashell]
 activate application launcher=none,Meta	Alt+F1,Activate Application Launcher
