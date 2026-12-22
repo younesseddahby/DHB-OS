@@ -4,3 +4,4 @@ welcome/bundles.json usr/share/dhb-welcome/
 welcome/icons/*.svg usr/share/dhb-welcome/icons/
 config/includes.chroot/usr/share/applications/dhb-welcome.desktop usr/share/applications/
 config/includes.chroot/etc/skel/.config/autostart/dhb-welcome.desktop etc/skel/.config/autostart/
+scripts/dhb-bundle-cache usr/local/bin/

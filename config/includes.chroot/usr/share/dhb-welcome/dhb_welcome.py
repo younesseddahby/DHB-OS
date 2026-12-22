@@ -235,6 +235,12 @@ def validate_bundles(data):
                 raise ValueError(f"bundles.json: bad {key} list for {bid}")
         if not bundle.get("apt") and not bundle.get("flatpak"):
             raise ValueError(f"bundles.json: bundle {bid} installs nothing")
+        # Optional safety copy (usbguard): warning is shown before
+        # install, post_install after. Plain strings only.
+        for key in ("warning", "warning_ar",
+                    "post_install", "post_install_ar"):
+            if key in bundle and not isinstance(bundle[key], str):
+                raise ValueError(f"bundles.json: bad {key} for {bid}")
     return data["bundles"]
 
 
@@ -301,6 +307,19 @@ def plan_install(bundles, selected_ids):
         if bundle.get("size_note"):
             notes.append(bundle)
     return packages, flatpaks, need_i386, total_mb, notes
+
+
+def bundle_notes(bundles, selected_ids, lang, key):
+    """Warning / post-install copy for selected bundles, in the UI
+    language with English fallback. Empty string when none."""
+    localized = key + "_ar" if lang == "ar" else key
+    parts = []
+    for bundle in bundles:
+        if bundle["id"] in selected_ids:
+            text = bundle.get(localized) or bundle.get(key)
+            if text:
+                parts.append(text)
+    return "\n\n".join(parts)
 
 
 def mark_done():
@@ -613,6 +632,7 @@ class WelcomeWindow(QMainWindow):
 
     def show_confirm(self):
         ids = self.selected_ids()
+        self.selected_bundle_ids = ids
         self.plan = plan_install(self.bundles, ids)
         _, flatpaks, _, total_mb, notes = self.plan
         names = []
@@ -624,6 +644,9 @@ class WelcomeWindow(QMainWindow):
         body = " · ".join(names) + "\n\n" + self.tr("confirm_body").format(
             mb=total_mb, notes=self.notes_text(notes),
             flatpak=self.tr("confirm_flatpak") if flatpaks else "")
+        warnings = bundle_notes(self.bundles, ids, self.lang, "warning")
+        if warnings:
+            body += "\n\n" + warnings
         self.show_page(self.simple_page(
             self.tr("confirm_title"), body,
             [(self.tr("cancel"), False,
@@ -681,7 +704,8 @@ class WelcomeWindow(QMainWindow):
                 ["/bin/bash", "-c",
                  'set -e\n'
                  'if [ "$1" = "1" ]; then dpkg --add-architecture i386; fi\n'
-                 'shift\n'
+                 'usbguard_flag="$2"\n'
+                 'shift 2\n'
                  # A broken extra repo (or no network yet) must not
                  # block the install attempt itself; apt install
                  # still fails honestly if lists/packages are absent.
@@ -694,8 +718,21 @@ class WelcomeWindow(QMainWindow):
                  # functional recommends are named in the bundle.
                  'DEBIAN_FRONTEND=noninteractive apt-get '
                  '-o DPkg::Lock::Timeout=180 '
-                 'install -y --no-install-recommends "$@"\n',
-                 "dhb-welcome", "1" if need_i386 else "0"] + packages)
+                 'install -y --no-install-recommends "$@"\n'
+                 # USBGuard is opt-in twice over: selecting the
+                 # bundle installs it, but the service is left
+                 # disabled until the user generates a policy and
+                 # enables it — enabling blindly can block the
+                 # keyboard/mouse. Never remove this guard.
+                 'if [ "$usbguard_flag" = "1" ]; then\n'
+                 '  systemctl disable --now usbguard.service || true\n'
+                 '  echo "USBGuard installed, service left disabled '
+                 'until you generate a policy."\n'
+                 'fi\n',
+                 "dhb-welcome", "1" if need_i386 else "0",
+                 "1" if "usbguard" in getattr(
+                     self, "selected_bundle_ids", set()) else "0"]
+                + packages)
         else:
             self.run_flatpak_stage()
 
@@ -765,8 +802,15 @@ class WelcomeWindow(QMainWindow):
         if ok:
             self.finished_ok = True
             mark_done()
+            body = self.tr("done_body")
+            post = bundle_notes(
+                self.bundles,
+                getattr(self, "selected_bundle_ids", set()),
+                self.lang, "post_install")
+            if post:
+                body += "\n\n" + post
             self.show_page(self.simple_page(
-                self.tr("done_title"), self.tr("done_body"),
+                self.tr("done_title"), body,
                 [(self.tr("close"), True, self.close)]))
         else:
             tail = ""

@@ -82,3 +82,62 @@ ourselves. No third-party repos on user machines.
 
 - Not replacing KDE. Not shipping both sessions in one ISO (size +
   confusion). Not tracking Hyprland HEAD. Not a third-party repo.
+
+## Pinned stack — build inputs (concrete)
+
+Hyprland's own libraries move with it, so the pin is a set, not a
+single version. All of these are built in CI at one pinned,
+mutually-compatible release set and shipped as `dhb-hyprland`
+(+ `-defaults`) through the signed APT repo; bumping one means
+re-testing the set:
+
+- hyprland, aquamarine, hyprutils, hyprlang, hyprcursor,
+  hyprgraphics, hyprwayland-scanner (build-time)
+- xdg-desktop-portal-hyprland, hyprpaper, hyprlock, hypridle,
+  hyprpolkitagent — same upstream family, same pin discipline
+- Check each companion (waybar, wofi/rofi-wayland, kitty/foot,
+  mako, grim, slurp, wl-clipboard, cliphist) against the trixie
+  index at gate time: Debian package if it exists, self-built
+  pin only if it does not. Never a third-party repo.
+- Session entry `/usr/share/wayland-sessions/hyprland.desktop`;
+  SDDM stays the login manager (same as KDE edition) so the
+  falcon login and user switching behave identically.
+- Config set in `dhb-hyprland-defaults`: `/etc/xdg/hypr/`
+  (hyprland.conf, hyprpaper.conf, hyprlock.conf, hypridle.conf),
+  waybar config+style, mako config, wofi style — defaults in
+  /etc/xdg + skel copy, user edits win, nothing locked.
+
+## Cheat sheet (concrete — first login + Welcome link)
+
+One screen, EN/AR, shown once at first login (marker file, never
+nags again), reopenable from Welcome and waybar falcon menu:
+
+| Keys | Action |
+|---|---|
+| Super+Enter | Terminal |
+| Super+D | Launcher |
+| Super+Q | Close window |
+| Super+F | Fullscreen |
+| Super+V | Toggle floating |
+| Super+1..9 | Switch workspace |
+| Super+Shift+1..9 | Move window to workspace |
+| Super+arrows | Focus window |
+| Super+Shift+arrows | Move window |
+| Super+mouse drag / right-drag | Move / resize window |
+| Print | Screenshot (grim+slurp, saved + clipboard) |
+| Super+L | Lock (hyprlock) |
+| Super+Shift+E | Log out (confirm first) |
+
+Recovery line on the same sheet: if the session ever wedges,
+Ctrl+Alt+F3 gives a TTY login; `systemctl --user` / SDDM restart
+from there. Nobody should need a wiki to get back in.
+
+## VM test matrix before any ISO is called real
+
+- Login via SDDM, first-login cheat sheet once, waybar falcon
+  opens launcher, To Do + Firefox ESR + Dolphin open.
+- Fractional scaling (125%) + second monitor hotplug in VM.
+- Suspend/resume, lock/unlock, screenshot to clipboard,
+  clipboard history, Arabic keyboard us+ara switching.
+- A deliberately broken user hyprland.conf must not brick login:
+  defaults fallback or a plain error + TTY path, tested.

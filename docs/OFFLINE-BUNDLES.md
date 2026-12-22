@@ -1,7 +1,47 @@
-# Offline bundles — design only (2026-12-17)
+# Offline bundles — cache tool shipped, Welcome integration pending
 
 For slow connections: bundle packages available without downloading
-at install time. Design, not implemented.
+at install time.
+
+Status 2026-12-22: first implementation step done.
+`dhb-bundle-cache` (scripts/dhb-bundle-cache, shipped in
+dhb-welcome to /usr/local/bin) fetches a bundle's .debs
+download-only into a cache folder with a SHA256 manifest, verifies
+it, and installs from it with `apt-get install --no-download`.
+Welcome itself does not yet detect a cache USB — that stays gated
+on the VM proof below. Nothing is forced or automatic.
+
+## Using dhb-bundle-cache
+
+    dhb-bundle-cache list
+    # somewhere with a good connection, on a plain DHB-OS system:
+    dhb-bundle-cache fetch --dest /media/usb/dhb-bundles printing office
+    # at home, no network:
+    dhb-bundle-cache verify  --dest /media/usb/dhb-bundles
+    dhb-bundle-cache install --dest /media/usb/dhb-bundles printing
+
+Default cache dir: `$DHB_BUNDLE_CACHE` or `~/.cache/dhb-bundles`.
+Layout: `debs/*.deb`, `manifest.sha256`, `packages.txt`,
+`bundles.txt`. Bundle definitions come from bundles.json (same
+file Welcome reads); package names are validated before apt sees
+them.
+
+Honest limits:
+
+- apt skips packages already installed on the fetch machine, so
+  fetch on a plain DHB-OS install to get exactly the delta a
+  fresh target needs. Fetching on a machine that already has the
+  bundle produces an incomplete cache for a fresh target.
+- Install verifies .debs against the target's signed apt lists;
+  if those lists are from a different Debian snapshot than the
+  cache, apt refuses. That refusal is the protection working —
+  refresh lists online once, or re-fetch the cache.
+- Flatpak parts (Telegram in Communication) are NOT cached by
+  this tool; it warns and caches the apt part only.
+- Gaming needs i386 enabled on both machines; the tool refuses
+  with the exact command instead of changing the machine itself.
+- USBGuard installed from cache is left disabled, same rule as
+  Welcome: generate a policy first, enable it yourself.
 
 ## Options
 
@@ -20,13 +60,13 @@ C. **USB bundle pack download**: one zip per bundle, fetched once
 
 Recommendation: A + C (same format), B only if users ask.
 
-## Sizes (download estimates from welcome/bundles.json v4)
+## Sizes (download estimates from welcome/bundles.json v5)
 
 Recomputed 2026-12-18 from trixie indexes, recommends-off closure
 minus core+live (the Welcome install command is recommends-off):
 office ~110 MB, dev ~80, media ~30, creative ~190, gaming ~90
 (+Steam's own runtime download, cannot fully offline), communication
-~75 (+Telegram Flatpak), printing ~40. All bundles ≈ 615 MB.
+~75 (+Telegram Flatpak), printing ~40, usbguard ~5. All bundles ≈ 620 MB.
 A 2 GB USB partition holds everything.
 
 ## Security
@@ -46,6 +86,13 @@ A 2 GB USB partition holds everything.
 
 ## Next proof
 
+- [x] dhb-bundle-cache fetch/verify/install + manifest (2026-12-22,
+      script-level tests: list, verify PASS, tampered cache
+      refused before apt runs, unknown bundle refused)
+- [ ] Real fetch of one bundle (printing) on DHB-OS + offline
+      install on a second machine/VM with no network
 - [ ] CI job exports bundle caches + manifest for one bundle (printing)
 - [ ] VM test: no network, Welcome installs printing from cache
+      (only then does Welcome learn to detect a cache USB)
 - [ ] Tampered .deb in cache is rejected by apt signature check
+      (manifest refusal is proven; apt's own check is the VM test)

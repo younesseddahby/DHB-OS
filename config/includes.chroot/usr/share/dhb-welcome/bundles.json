@@ -154,8 +154,26 @@
       "size_mb_estimate": 55,
       "tagline": "Screen reader and magnifier",
       "tagline_ar": "قارئ شاشة ومكبّر"
+    },
+    {
+      "apt": [
+        "usbguard"
+      ],
+      "description": "USBGuard controls which USB devices may connect. Installed only, NOT enabled: you generate and review a policy first, then enable it yourself.",
+      "description_ar": "يتحكم USBGuard في أجهزة USB المسموح لها بالاتصال. يُثبَّت فقط ولا يُفعَّل: أنشئ سياسة وراجعها أولاً، ثم فعّله بنفسك.",
+      "icon": "security",
+      "id": "usbguard",
+      "name": "USBGuard",
+      "name_ar": "حماية USB",
+      "post_install": "USBGuard is installed but NOT enabled. With your keyboard and mouse plugged in, generate a first policy:\n  sudo usbguard generate-policy | sudo tee /etc/usbguard/rules.conf\nReview /etc/usbguard/rules.conf, then enable it yourself:\n  sudo systemctl enable --now usbguard\nTest by unplugging and replugging a device. If a device is blocked: sudo usbguard list-devices, then sudo usbguard allow-device <id>. To undo completely: sudo systemctl disable --now usbguard",
+      "post_install_ar": "ثُبِّت USBGuard لكنه غير مفعَّل. مع توصيل لوحة المفاتيح والفأرة، أنشئ سياسة أولى:\n  sudo usbguard generate-policy | sudo tee /etc/usbguard/rules.conf\nراجع /etc/usbguard/rules.conf ثم فعّله بنفسك:\n  sudo systemctl enable --now usbguard\nاختبر بفصل جهاز وإعادة توصيله. إذا حُظر جهاز: sudo usbguard list-devices ثم sudo usbguard allow-device <id>. للتراجع كلياً: sudo systemctl disable --now usbguard",
+      "size_mb_estimate": 5,
+      "tagline": "USB device control — opt-in, read the warning",
+      "tagline_ar": "التحكم في أجهزة USB — اختياري، اقرأ التحذير",
+      "warning": "WARNING — USBGuard can block your keyboard and mouse if it is enabled without a correct policy. Welcome installs it and explicitly leaves it disabled; nothing is enabled until you generate a policy and turn it on yourself.",
+      "warning_ar": "تحذير — قد يحظر USBGuard لوحة المفاتيح والفأرة إذا فُعِّل دون سياسة صحيحة. يثبّته Welcome ويتركه معطّلاً صراحة؛ لن يُفعَّل شيء حتى تنشئ سياسة وتشغّله بنفسك."
     }
   ],
-  "comment": "Optional first-boot bundles offered by DHB Welcome; nothing is pre-checked. size_mb_estimate = approx download MB, recomputed 2026-12-18 from Debian trixie indexes: depends-only closure (--no-install-recommends, matching the Welcome install command and the core image policy) minus packages already in core+live, rounded up to 5 MB. Functional recommends are named explicitly in each bundle instead of pulled in bulk. Gaming excludes Steam's own download; communication excludes the Telegram Flatpak. Single source of truth: dhb_welcome.py reads this file at runtime (/usr/share/dhb-welcome/bundles.json).",
-  "version": 4
+  "comment": "Optional first-boot bundles offered by DHB Welcome; nothing is pre-checked. size_mb_estimate = approx download MB, recomputed 2026-12-18 from Debian trixie indexes: depends-only closure (--no-install-recommends, matching the Welcome install command and the core image policy) minus packages already in core+live, rounded up to 5 MB; usbguard added 2026-12-22 at the same rounded-up 5 MB step (small daemon + libraries, not a full closure recompute). Functional recommends are named explicitly in each bundle instead of pulled in bulk. Gaming excludes Steam's own download; communication excludes the Telegram Flatpak. A bundle may carry warning/warning_ar (shown on the confirm page before install) and post_install/post_install_ar (shown on the done page) — usbguard uses both: installed only, service explicitly disabled, policy is the user's step. Single source of truth: dhb_welcome.py reads this file at runtime (/usr/share/dhb-welcome/bundles.json).",
+  "version": 5
 }

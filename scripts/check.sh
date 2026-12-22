@@ -892,3 +892,49 @@ for install in packaging/*/debian/*.install; do
 		esac
 	done < "$install"
 done
+
+# --- Part B 2026-12-22: USBGuard opt-in, offline cache, Core/Hyprland docs
+# USBGuard bundle exists, warns about keyboard lockout, and Welcome
+# explicitly disables the service after install (never blind-enable).
+grep -q '"id": "usbguard"' welcome/bundles.json \
+	|| fail "usbguard bundle missing"
+grep -qi 'block your keyboard' welcome/bundles.json \
+	|| fail "usbguard bundle lost its keyboard-lockout warning"
+grep -q 'usbguard generate-policy' welcome/bundles.json \
+	|| fail "usbguard bundle lost first-policy instructions"
+grep -q 'systemctl disable --now usbguard.service' welcome/dhb_welcome.py \
+	|| fail "Welcome must leave USBGuard disabled after install"
+if grep -q 'systemctl enable.*usbguard' welcome/dhb_welcome.py; then
+	fail "Welcome must never enable USBGuard itself"
+fi
+cmp -s welcome/icons/security.svg \
+	config/includes.chroot/usr/share/dhb-welcome/icons/security.svg \
+	|| fail "security icon mirror differs"
+# Offline bundle cache tool: canonical + installed mirror identical,
+# download-only / no-download only, never unauthenticated.
+sh -n scripts/dhb-bundle-cache
+cmp -s scripts/dhb-bundle-cache \
+	config/includes.chroot/usr/local/bin/dhb-bundle-cache \
+	|| fail "dhb-bundle-cache mirror differs"
+grep -q -- '--download-only' scripts/dhb-bundle-cache \
+	|| fail "dhb-bundle-cache lost download-only fetch"
+grep -q -- '--no-download' scripts/dhb-bundle-cache \
+	|| fail "dhb-bundle-cache lost no-download install"
+if grep -q 'apt-get.*--allow-unauthenticated' scripts/dhb-bundle-cache; then
+	fail "dhb-bundle-cache must never allow unauthenticated packages"
+fi
+grep -q '^scripts/dhb-bundle-cache usr/local/bin/' \
+	packaging/dhb-welcome/debian/dhb-welcome.install \
+	|| fail "dhb-welcome does not ship dhb-bundle-cache"
+# Core edition: scope doc exists, site stays honest coming-soon.
+[ -f docs/CORE-EDITION.md ] || fail "docs/CORE-EDITION.md missing"
+grep -q 'DHB-OS Core' site/download.html \
+	|| fail "download page lost the Core edition card"
+grep -q 'Not built yet, not downloadable' site/download.html \
+	|| fail "Core site copy must stay honest coming-soon"
+# Hyprland stays gated on the KDE VM gate + tagged release.
+grep -qi 'does \*\*not\*\* package Hyprland' docs/HYPRLAND-EDITION.md \
+	|| fail "Hyprland doc lost the trixie packaging fact"
+grep -q 'Cheat sheet (concrete' docs/HYPRLAND-EDITION.md \
+	|| fail "Hyprland doc lost its concrete cheat-sheet plan"
+echo "part B usbguard/offline/core/hyprland: ok"

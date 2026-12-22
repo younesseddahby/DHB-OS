@@ -1,0 +1,175 @@
+#!/bin/sh
+# dhb-bundle-cache — offline Welcome bundle cache (opt-in, manual).
+#
+# Fetch bundle .debs once where the connection is good, carry the
+# cache folder home (USB stick), install from it with no network.
+# Design + limits: docs/OFFLINE-BUNDLES.md. Nothing here runs at
+# first boot and nothing is installed without an explicit command.
+#
+#   dhb-bundle-cache list
+#   dhb-bundle-cache fetch   [--dest DIR] <bundle-id>...
+#   dhb-bundle-cache verify  [--dest DIR]
+#   dhb-bundle-cache install [--dest DIR] <bundle-id>...
+#
+# Default cache dir: $DHB_BUNDLE_CACHE or ~/.cache/dhb-bundles
+# Layout: <dest>/debs/*.deb, <dest>/manifest.sha256, <dest>/bundles.txt
+#
+# apt stays the verifier: fetch is `apt-get install --download-only`
+# and install is `apt-get install --no-download`, both with the
+# normal Debian keyrings. Never --allow-unauthenticated.
+set -eu
+
+dest="${DHB_BUNDLE_CACHE:-$HOME/.cache/dhb-bundles}"
+cmd="${1:-}"
+[ $# -ge 1 ] && shift
+if [ "${1:-}" = "--dest" ]; then
+	dest="${2:?--dest needs a directory}"
+	shift 2
+fi
+
+# bundles.json: explicit override, installed path, repo checkout.
+bundles_json="${DHB_BUNDLES_JSON:-}"
+if [ -z "$bundles_json" ]; then
+	for candidate in /usr/share/dhb-welcome/bundles.json \
+		"$(dirname "$0")/../welcome/bundles.json" \
+		./welcome/bundles.json; do
+		if [ -f "$candidate" ]; then
+			bundles_json="$candidate"
+			break
+		fi
+	done
+fi
+[ -n "$bundles_json" ] && [ -f "$bundles_json" ] || {
+	echo "FAIL: bundles.json not found (set DHB_BUNDLES_JSON)" >&2
+	exit 1
+}
+
+# Resolve bundle ids to a validated package list. Prints one package
+# per line; warnings (Flatpak parts, i386) go to stderr. Package
+# names are checked against the same strict pattern Welcome uses,
+# so a tampered bundles.json cannot smuggle apt options.
+resolve() {
+	python3 - "$bundles_json" "$@" <<'PYEOF'
+import json, re, sys
+pkg_re = re.compile(r"^[a-z0-9][a-z0-9+.\-]*(:[a-z0-9]+)?$")
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+by_id = {b["id"]: b for b in data["bundles"]}
+packages = []
+for bid in sys.argv[2:]:
+    bundle = by_id.get(bid)
+    if bundle is None:
+        sys.exit(f"FAIL: unknown bundle: {bid} "
+                 f"(known: {', '.join(sorted(by_id))})")
+    if bundle.get("flatpak"):
+        print(f"warning: bundle {bid} also has a Flatpak part "
+              f"({', '.join(bundle['flatpak'])}) — NOT cached by "
+              "this script; it still needs Flathub or a .flatpak "
+              "file carried separately", file=sys.stderr)
+    if bundle.get("add_architecture") == "i386":
+        print("NEED_I386", file=sys.stderr)
+    for pkg in bundle.get("apt", []):
+        if not pkg_re.match(pkg):
+            sys.exit(f"FAIL: refusing suspicious package name: {pkg!r}")
+        if pkg not in packages:
+            packages.append(pkg)
+print("\n".join(packages))
+PYEOF
+}
+
+sudo_if_needed() {
+	if [ "$(id -u)" = "0" ]; then
+		"$@"
+	else
+		sudo "$@"
+	fi
+}
+
+case "$cmd" in
+list)
+	python3 - "$bundles_json" <<'PYEOF'
+import json, sys
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+for b in data["bundles"]:
+    print(f"{b['id']:<15} {b['name']} "
+          f"(~{b.get('size_mb_estimate', 0)} MB)")
+PYEOF
+	;;
+fetch|install)
+	[ $# -ge 1 ] || { echo "usage: dhb-bundle-cache $cmd [--dest DIR] <bundle-id>..." >&2; exit 1; }
+	errlog="$(mktemp)"
+	trap 'rm -f "$errlog"' EXIT INT TERM
+	if ! packages="$(resolve "$@" 2>"$errlog")"; then
+		grep -v '^NEED_I386$' "$errlog" >&2 || true
+		exit 1
+	fi
+	grep -v '^NEED_I386$' "$errlog" >&2 || true
+	if grep -qx 'NEED_I386' "$errlog"; then
+		if ! dpkg --print-foreign-architectures | grep -qx i386; then
+			echo "FAIL: a selected bundle needs i386 packages." >&2
+			echo "Enable it first (changes this machine):" >&2
+			echo "  sudo dpkg --add-architecture i386 && sudo apt-get update" >&2
+			exit 1
+		fi
+	fi
+	[ -n "$packages" ] || { echo "FAIL: no apt packages resolved" >&2; exit 1; }
+	# shellcheck disable=SC2086
+	set -- $packages
+	if [ "$cmd" = fetch ]; then
+		mkdir -p "$dest/debs/partial"
+		echo "Downloading only (nothing is installed) into $dest/debs"
+		echo "Note: packages already installed on THIS machine are"
+		echo "skipped by apt, so fetch on a plain DHB-OS system to"
+		echo "get exactly the delta a fresh install needs."
+		sudo_if_needed apt-get install --download-only -y \
+			--no-install-recommends \
+			-o Dir::Cache::archives="$dest/debs" "$@"
+		(cd "$dest" && sha256sum debs/*.deb > manifest.sha256)
+		printf '%s\n' "$@" > "$dest/packages.txt"
+		date -u '+fetched %Y-%m-%dT%H:%M:%SZ' > "$dest/bundles.txt"
+		echo "Cache ready: $dest"
+		echo "Copy the whole folder to USB; on the target run:"
+		echo "  dhb-bundle-cache install --dest <copied-folder> <bundle-id>..."
+	else
+		[ -f "$dest/manifest.sha256" ] || {
+			echo "FAIL: no manifest.sha256 in $dest — not a bundle cache" >&2
+			exit 1
+		}
+		(cd "$dest" && sha256sum -c manifest.sha256 >/dev/null) || {
+			echo "FAIL: cache manifest check failed; refusing to install" >&2
+			exit 1
+		}
+		echo "Manifest OK. Installing from cache, no download."
+		echo "apt still verifies every .deb against its signed lists;"
+		echo "if the target's lists are from a different snapshot,"
+		echo "apt will refuse — that is the protection working."
+		sudo_if_needed apt-get install --no-download -y \
+			--no-install-recommends \
+			-o Dir::Cache::archives="$dest/debs" "$@"
+		# Same rule as Welcome: USBGuard is installed, never
+		# enabled blindly — a policy must exist first or the
+		# keyboard/mouse can be blocked.
+		for pkg in "$@"; do
+			if [ "$pkg" = usbguard ]; then
+				sudo_if_needed systemctl disable --now \
+					usbguard.service 2>/dev/null || true
+				echo "USBGuard installed but NOT enabled."
+				echo "With keyboard+mouse plugged in:"
+				echo "  sudo usbguard generate-policy | sudo tee /etc/usbguard/rules.conf"
+				echo "Review the file, then: sudo systemctl enable --now usbguard"
+			fi
+		done
+	fi
+	;;
+verify)
+	[ -f "$dest/manifest.sha256" ] || {
+		echo "FAIL: no manifest.sha256 in $dest" >&2
+		exit 1
+	}
+	(cd "$dest" && sha256sum -c manifest.sha256)
+	echo "bundle cache verify: PASS ($dest)"
+	;;
+*)
+	echo "usage: dhb-bundle-cache list|fetch|verify|install [--dest DIR] [bundle-id...]" >&2
+	exit 1
+	;;
+esac
