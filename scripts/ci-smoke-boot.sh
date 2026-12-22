@@ -24,7 +24,10 @@
 # DHB_SMOKE_MEMORY_MB (4096), DHB_SMOKE_CPUS (4),
 # DHB_SMOKE_VNC_DISPLAY (99, localhost only),
 # DHB_SMOKE_VGA (virtio; std is the fallback if a runner's screendump
-# of the Wayland session comes back blank).
+# of the Wayland session comes back blank),
+# DHB_SMOKE_SCREENSHOT_TIMEOUT seconds to wait/retry for a non-blank
+# frame after DHB-SMOKE-OK (default 120; compositor first frame can
+# lag the marker, a truly blank display still fails after retries).
 set -u
 
 iso=${1:-}
@@ -62,6 +65,10 @@ else
 	accel_name=tcg
 fi
 timeout_seconds=${DHB_SMOKE_TIMEOUT:-$default_timeout}
+screenshot_timeout=${DHB_SMOKE_SCREENSHOT_TIMEOUT:-120}
+case "$screenshot_timeout" in
+	''|*[!0-9]*) echo "SMOKE FAILED: bad DHB_SMOKE_SCREENSHOT_TIMEOUT '$screenshot_timeout'" >&2; exit 2 ;;
+esac
 case "$timeout_seconds" in
 	''|*[!0-9]*|0) echo "SMOKE FAILED: bad DHB_SMOKE_TIMEOUT '$timeout_seconds'" >&2; exit 2 ;;
 esac
@@ -135,49 +142,12 @@ s.close()
 PY
 }
 
-result=""
-elapsed=0
-last_dump=-30
-while [ "$elapsed" -lt "$timeout_seconds" ]; do
-	if grep -aq 'DHB-SMOKE-OK' "$serial_log"; then result=ok; break; fi
-	if grep -aq 'DHB-SMOKE-FAIL' "$serial_log"; then result=fail-marker; break; fi
-	if ! kill -0 "$qemu_pid" 2>/dev/null; then result=qemu-died; break; fi
-	if [ $((elapsed - last_dump)) -ge 30 ]; then
-		screendump || true
-		last_dump=$elapsed
-	fi
-	sleep 5
-	elapsed=$((elapsed + 5))
-done
-[ -n "$result" ] || result=timeout
-# DHB-SMOKE-OK alone is no longer enough: the seed guards must have
-# passed inside the image too (emitted just before the OK marker).
-if [ "$result" = ok ] && ! grep -aq 'DHB-SMOKE-SEEDS-OK' "$serial_log"; then
-	result=seeds-marker-missing
-fi
-
-# Final screenshot: give the desktop a moment to settle on success,
-# capture whatever is on screen on failure (e.g. the password screen).
-if kill -0 "$qemu_pid" 2>/dev/null; then
-	[ "$result" = ok ] && sleep 5
-	screendump || true
-	sleep 1
-fi
-
-echo "--- serial tail ---"
-tail -n 30 "$serial_log" 2>/dev/null | tr -d '\r'
-echo "--- end serial tail (full log: $serial_log) ---"
-
-# Screenshot must exist and be non-blank; a marker alone is not proof
-# anyone could look at, and a blank frame is how a dead display hides.
-screenshot_state=missing
-if [ -s "$screenshot" ]; then
-	screenshot_state=present
-	if command -v python3 >/dev/null 2>&1; then
-		if python3 - "$screenshot" <<'PY'
+screenshot_nonblank() {
+	[ -s "$screenshot" ] || return 1
+	command -v python3 >/dev/null 2>&1 || return 1
+	python3 - "$screenshot" <<'PYEOF'
 import sys
 data = open(sys.argv[1], "rb").read()
-# Parse binary PPM (P6): magic, width, height, maxval, raster.
 parts, idx, fields = data, 0, []
 while len(fields) < 4:
     while idx < len(parts) and chr(parts[idx]) in " \t\r\n":
@@ -204,12 +174,64 @@ for i in range(0, len(sample) - 2, 3):
 total = sum(colors.values())
 dominant = max(colors.values()) / total if total else 1
 sys.exit(0 if len(colors) >= 4 and dominant < 0.995 else 1)
-PY
-		then
-			screenshot_state=non-blank
-		else
-			screenshot_state=blank
-		fi
+PYEOF
+}
+
+result=""
+elapsed=0
+last_dump=-30
+while [ "$elapsed" -lt "$timeout_seconds" ]; do
+	if grep -aq 'DHB-SMOKE-OK' "$serial_log"; then result=ok; break; fi
+	if grep -aq 'DHB-SMOKE-FAIL' "$serial_log"; then result=fail-marker; break; fi
+	if ! kill -0 "$qemu_pid" 2>/dev/null; then result=qemu-died; break; fi
+	if [ $((elapsed - last_dump)) -ge 30 ]; then
+		screendump || true
+		last_dump=$elapsed
+	fi
+	sleep 5
+	elapsed=$((elapsed + 5))
+done
+[ -n "$result" ] || result=timeout
+# DHB-SMOKE-OK alone is no longer enough: the seed guards must have
+# passed inside the image too (emitted just before the OK marker).
+if [ "$result" = ok ] && ! grep -aq 'DHB-SMOKE-SEEDS-OK' "$serial_log"; then
+	result=seeds-marker-missing
+fi
+
+# Final screenshot: on success the marker can precede the compositor
+# first frame (run 8: DHB-SMOKE-OK with a blank screendump), so retry
+# until non-blank up to screenshot_timeout. Still blank after retries
+# is a real failure below. On failure capture whatever is on screen.
+if kill -0 "$qemu_pid" 2>/dev/null; then
+	if [ "$result" = ok ]; then
+		shot_elapsed=0
+		while :; do
+			screendump || true
+			sleep 1
+			if screenshot_nonblank; then break; fi
+			[ "$shot_elapsed" -ge "$screenshot_timeout" ] && break
+			kill -0 "$qemu_pid" 2>/dev/null || break
+			sleep 9
+			shot_elapsed=$((shot_elapsed + 10))
+			echo "smoke: screenshot still blank, retrying (${shot_elapsed}s/${screenshot_timeout}s)"
+		done
+	else
+		screendump || true
+		sleep 1
+	fi
+fi
+
+echo "--- serial tail ---"
+tail -n 30 "$serial_log" 2>/dev/null | tr -d '\r'
+echo "--- end serial tail (full log: $serial_log) ---"
+
+# Screenshot must exist and be non-blank; a marker alone is not proof
+# anyone could look at, and a blank frame is how a dead display hides.
+screenshot_state=missing
+if [ -s "$screenshot" ]; then
+	screenshot_state=present
+	if command -v python3 >/dev/null 2>&1; then
+		if screenshot_nonblank; then screenshot_state=non-blank; else screenshot_state=blank; fi
 	fi
 fi
 echo "smoke result=$result elapsed=${elapsed}s screenshot=$screenshot_state ($screenshot)"
