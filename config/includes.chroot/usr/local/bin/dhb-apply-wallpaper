@@ -30,6 +30,11 @@ mkdir -p "$config_home"
 # "activate widget 9" or Super does nothing and the falcon is
 # gone from the dock (VM report 2026-12-19).
 [ -f /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc ] && [ ! -e "$config_home/plasma-org.kde.plasma.desktop-appletsrc" ] && cp /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc "$config_home/plasma-org.kde.plasma.desktop-appletsrc"
+# Panel geometry with it (top bar floating/merging on maximize,
+# dock floating centered + dodge-windows): appletsrc alone gives
+# the widgets, plasmashellrc gives float/dodge/thickness. Copy
+# only when absent, same as above, so user geometry always wins.
+[ -f /etc/xdg/plasmashellrc ] && [ ! -e "$config_home/plasmashellrc" ] && cp /etc/xdg/plasmashellrc "$config_home/plasmashellrc"
 
 ok=0
 if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then

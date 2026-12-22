@@ -93,6 +93,7 @@ if xorriso -osirrox on -indev "$iso" \
 			pipewire pipewire-pulse wireplumber \
 			grub-efi-amd64 shim-signed firefox-esr \
 			plasma-discover flatpak sudo \
+			plymouth systemsettings plasma-widgets-addons \
 			dhb-defaults dhb-branding dhb-welcome dhb-control dhb-todo \
 			systemd-zram-generator; do
 			if grep -qx "Package: $pkg" "$tmpdir/dpkg-status"; then
@@ -124,6 +125,14 @@ if xorriso -osirrox on -indev "$iso" \
 				fail "$3 (missing '$2' in $1)"
 			fi
 		}
+		assert_not_in_squashfs() {
+			# $1 = path in squashfs, $2 = forbidden literal, $3 = label
+			if unsquashfs -cat "$sq" "$1" 2>/dev/null | grep -qF "$2"; then
+				fail "$3 (forbidden '$2' in $1)"
+			else
+				pass "$3"
+			fi
+		}
 		assert_in_squashfs usr/lib/os-release 'NAME="DHB-OS"' \
 			"os-release NAME is DHB-OS"
 		assert_in_squashfs usr/lib/os-release 'PRETTY_NAME="DHB-OS 0.1"' \
@@ -150,6 +159,68 @@ if xorriso -osirrox on -indev "$iso" \
 			"wallpaper seed selects desert-night default"
 		assert_in_squashfs etc/default/grub.d/10-dhb.cfg \
 			'GRUB_DISTRIBUTOR="DHB-OS"' "installed GRUB distributor is DHB-OS"
+		# Task C guards inside the image (mirror scripts/check.sh;
+		# config intent in the repo is not proof the ISO carries it).
+		# Meta binding seed: [Shortcuts] global= on kickerdash in
+		# BOTH panel seeds, mirrored in both shortcut seeds, and
+		# Plasma's default launcher action unbound so Meta cannot
+		# open the top-bar Kickoff instead of the dock dashboard.
+		for seed in etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+			etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc; do
+			assert_in_squashfs "$seed" 'global=Meta,Alt+F1' \
+				"Meta binding seed present ($seed)"
+			assert_in_squashfs "$seed" \
+				'plugin=org.kde.plasma.kickerdash' \
+				"dock Application Dashboard present ($seed)"
+			# Dock Settings id: systemsettings.desktop is real,
+			# org.kde.systemsettings.desktop is the "?" icon bug.
+			assert_in_squashfs "$seed" \
+				'applications:systemsettings.desktop' \
+				"dock Settings launcher id correct ($seed)"
+			assert_not_in_squashfs "$seed" \
+				'org.kde.systemsettings.desktop' \
+				"no nonexistent Settings id ($seed)"
+		done
+		tab=$(printf '\t')
+		for keys in etc/xdg/kglobalshortcutsrc \
+			etc/skel/.config/kglobalshortcutsrc; do
+			assert_in_squashfs "$keys" \
+				"activate widget 9=Meta${tab}Alt+F1,none," \
+				"Meta shortcut mirror present ($keys)"
+			assert_in_squashfs "$keys" \
+				"activate application launcher=none,Meta${tab}Alt+F1," \
+				"default launcher action unbound ($keys)"
+		done
+		# GRUB identity beyond the distributor: theme wired and
+		# titled DHB-OS, loading-line hook, EFI entry name.
+		assert_in_squashfs etc/default/grub.d/10-dhb.cfg \
+			'GRUB_THEME="/usr/share/grub/themes/dhb/theme.txt"' \
+			"installed GRUB theme is the DHB theme"
+		assert_in_squashfs usr/share/grub/themes/dhb/theme.txt \
+			'title-text: "DHB-OS"' "GRUB theme title is DHB-OS"
+		assert_in_squashfs etc/kernel/postinst.d/zzz-dhb-grub-branding \
+			'Loading DHB-OS' "GRUB loading-line hook in image"
+		assert_in_squashfs etc/calamares/modules/bootloader.conf \
+			'efiBootloaderId: "DHB-OS"' "EFI bootloader id is DHB-OS"
+		assert_in_squashfs etc/calamares/branding/dhb/branding.desc \
+			'bootloaderEntryName: "DHB-OS"' \
+			"installer bootloader entry name is DHB-OS"
+		# Plymouth gate: falcon theme complete in the image but
+		# NOT the configured default (docs/PLYMOUTH.md). A missing
+		# plymouthd.conf is fine; Theme=dhb is the bypass.
+		assert_in_squashfs usr/share/plymouth/themes/dhb/dhb.plymouth \
+			'Name=DHB-OS Falcon' "Plymouth falcon theme in image"
+		assert_in_squashfs usr/share/plymouth/themes/dhb/dhb.script \
+			'SetDisplayPasswordFunction' \
+			"Plymouth LUKS password callback in image"
+		assert_not_in_squashfs etc/plymouth/plymouthd.conf \
+			'Theme=dhb' "Plymouth falcon not default in image"
+		# Core gate, inverse side: Core is scope-only, so a main
+		# ISO must still carry To Do; a stripped image fails here
+		# instead of silently passing as the main edition.
+		assert_in_squashfs \
+			usr/share/applications/com.eddahby.todo.desktop \
+			'Name=To Do' "main edition still carries To Do (not Core)"
 		assert_in_squashfs etc/xdg/baloofilerc \
 			'Indexing-Enabled=false' "Baloo indexing off (xdg seed)"
 		assert_in_squashfs etc/skel/.config/baloofilerc \
@@ -165,6 +236,13 @@ if xorriso -osirrox on -indev "$iso" \
 			'/usr/share/sddm/themes/WhiteSur-dark/assets/shutdown_primary.svgz' \
 			"SDDM power icons point at WhiteSur-dark"
 		for path in usr/local/bin/dhb-apply-wallpaper \
+			usr/local/bin/dhb-launcher \
+			usr/local/bin/dhb-plymouth \
+			usr/local/bin/dhb-smoke-check \
+			etc/xdg/autostart/dhb-super-repair.desktop \
+			usr/share/plymouth/themes/dhb/dhb.plymouth \
+			usr/share/plymouth/themes/dhb/dhb.script \
+			usr/share/plymouth/themes/dhb/logo.png \
 			usr/share/grub/themes/dhb/theme.txt \
 			usr/share/icons/hicolor/256x256/apps/dhb-falcon.png \
 			usr/share/wallpapers/dhb/default.jpg \

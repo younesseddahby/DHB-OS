@@ -22,9 +22,12 @@ on the VM proof below. Nothing is forced or automatic.
 
 Default cache dir: `$DHB_BUNDLE_CACHE` or `~/.cache/dhb-bundles`.
 Layout: `debs/*.deb`, `manifest.sha256`, `packages.txt`,
-`bundles.txt`. Bundle definitions come from bundles.json (same
-file Welcome reads); package names are validated before apt sees
-them.
+`bundles.txt` (fetch date + the bundle ids fetched). Bundle
+definitions come from bundles.json (same file Welcome reads);
+package names are validated before apt sees them. A fetch that
+downloads nothing (bundle already installed on the fetch
+machine) now fails with that explanation instead of writing an
+empty/broken cache.
 
 Honest limits:
 
@@ -41,7 +44,10 @@ Honest limits:
 - Gaming needs i386 enabled on both machines; the tool refuses
   with the exact command instead of changing the machine itself.
 - USBGuard installed from cache is left disabled, same rule as
-  Welcome: generate a policy first, enable it yourself.
+  Welcome: generate a policy first, enable it yourself. Both
+  Welcome and the cache tool verify with `systemctl is-enabled`
+  after disabling and warn loudly if the unit is still enabled,
+  instead of merely claiming it was left disabled.
 
 ## Options
 
@@ -66,7 +72,10 @@ Recomputed 2026-12-18 from trixie indexes, recommends-off closure
 minus core+live (the Welcome install command is recommends-off):
 office ~110 MB, dev ~80, media ~30, creative ~190, gaming ~90
 (+Steam's own runtime download, cannot fully offline), communication
-~75 (+Telegram Flatpak), printing ~40, usbguard ~5. All bundles ≈ 620 MB.
+~75 (+Telegram Flatpak), printing ~40, accessibility ~55,
+usbguard ~5. All bundles ≈ 675 MB (sum of the current
+bundles.json estimates, recomputed 2026-12-22; the earlier
+620 MB predated the accessibility and usbguard bundles).
 A 2 GB USB partition holds everything.
 
 ## Security

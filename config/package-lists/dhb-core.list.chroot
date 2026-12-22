@@ -55,6 +55,13 @@ kde-style-breeze
 # Everything else in the tray is already covered above/below
 # (plasma-nm, plasma-pa, powerdevil, bluedevil, plasma-desktop/-workspace).
 plasma-widgets-addons
+# Size audit 2026-12-22: fonts-noto is a 31 KB metapackage whose
+# only Depends is fonts-noto-core (Noto Sans/Arabic/Mono, ~43 MB);
+# fonts-noto-extra (334 MB), -cjk (91 MB) and -ui-extra (72 MB)
+# are merely its Recommends and recommends are OFF, so they do
+# not ship. fonts-noto-ui-core below is the deliberate 5 MB UI
+# cut. JetBrains Mono is the Konsole profile font; emoji is
+# first-class. No safe font trim left without losing EN/AR.
 fonts-noto
 fonts-jetbrains-mono
 fonts-noto-color-emoji
@@ -91,6 +98,15 @@ libgl1-mesa-dri
 mesa-vulkan-drivers
 
 # --- Firmware and microcode (hardware must just work) -----------------------
+# Size audit 2026-12-22: firmware is the ISO's biggest block and
+# stays: "hardware must just work" outranks size, and per-vendor
+# splits below are named explicitly because recommends are OFF
+# (firmware-linux-nonfree alone is a metapackage: its Depends are
+# firmware-misc-nonfree + microcode, both named here; its
+# Recommends incl. firmware-amd-graphics/-nvidia-graphics do NOT
+# auto-ship -- amd is named explicitly further down, nvidia is a
+# deliberate deferral). The metapackage stays so future trixie
+# firmware splits arrive on upgrade instead of stranding hardware.
 firmware-linux-free
 firmware-linux-nonfree
 firmware-misc-nonfree

@@ -1,3 +1,10 @@
+dhb-defaults (0.6.21-1) trixie; urgency=medium
+
+  * Major ISO batch: clean-account seeds, GRUB hook ordering,
+    panel geometry seed, Plymouth/USBGuard honesty fixes.
+
+ -- Youness Eddahby <y.eddahby@edu.umi.ac.ma>  Tue, 22 Dec 2026 11:40:00 +0000
+
 dhb-defaults (0.6.20-1) trixie; urgency=medium
 
   * Boot branding: GRUB loading line says "Loading DHB-OS" instead

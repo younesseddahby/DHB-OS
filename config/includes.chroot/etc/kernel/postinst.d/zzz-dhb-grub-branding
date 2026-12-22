@@ -1,0 +1,24 @@
+#!/bin/sh
+# DHB-OS boot branding: GRUB's 10_linux writes
+#   echo 'Loading Linux 6.12.x+deb13-amd64 ...'
+#   echo 'Loading initial ramdisk ...'
+# into grub.cfg. The +deb13 kernel version is Debian's kernel build
+# string and stays (renaming it needs our own kernel), but the
+# loading lines are ours: say DHB-OS first.
+#
+# The zzz- prefix is load-bearing (audit 2026-12-22): kernel
+# postinst hooks run in lexical order and zz-update-grub
+# REGENERATES grub.cfg, so the old dhb-grub-branding name ran
+# BEFORE it and every kernel update silently restored
+# "Loading Linux". zzz- sorts after zz-update-grub. It must also
+# be executable or run-parts skips it: the ISO hook chmods it and
+# scripts/build-dhb-packages.sh chmods etc/kernel/postinst.d/* in
+# the .deb (its blanket 644 normalization used to strip it).
+# dhb-defaults postinst and dhb-apt-unpin.service also run it
+# directly (package upgrade / first boot after Calamares wrote
+# grub.cfg, which no kernel hook has touched yet).
+set -e
+cfg=/boot/grub/grub.cfg
+[ -f "$cfg" ] || exit 0
+sed -i "s/echo 'Loading Linux /echo 'Loading DHB-OS /g; s/echo \"Loading Linux /echo \"Loading DHB-OS /g; s/echo 'Loading initial ramdisk/echo 'Loading DHB-OS initial ramdisk/g; s/echo \"Loading initial ramdisk/echo \"Loading DHB-OS initial ramdisk/g" "$cfg" || true
+exit 0

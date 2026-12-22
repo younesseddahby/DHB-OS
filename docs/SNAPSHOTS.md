@@ -1,11 +1,19 @@
 # Btrfs snapshots (snapper) — design, gated, not enabled
 
 Status 2026-12-22: **design only**. Nothing here is wired into
-the installer. `partition.conf` still defaults to ext4 with
-btrfs selectable; snapper is not in the core package list
-(`btrfs-progs` is). Enabling blind would risk the one flow
-that must never break — install + first boot — for a feature
-that only matters after an update goes wrong.
+the installer. Decision recorded: **ext4 stays the erase-disk
+default; btrfs is a selectable bonus** for users who choose it,
+and snapshots (when built) are a btrfs-only extra — never a
+reason to flip the default inside snapshot work. The default is
+pinned with that reasoning in `partition.conf` itself. Snapper
+is not in the core package list (`btrfs-progs` is), and no
+`mount.conf` override ships (verified 2026-12-22: no snapper or
+mount.conf anywhere under `config/` or `packaging/`). Enabling
+blind would risk the one flow that must never break — install +
+first boot — for a feature that only matters after an update
+goes wrong. Until the gate below passes, a btrfs install gets
+Calamares' upstream subvolumes and **no snapshot promise** —
+do not advertise snapshots for it anywhere user-facing.
 
 ## Where we actually are
 
@@ -84,14 +92,18 @@ before adopting).
 - `/home` is not snapshotted in v1. Say so plainly in user
   docs: snapshots protect the system, not personal files.
 
-## Decisions needed before building
+## Decisions
 
-1. btrfs as the erase-disk default, or stay ext4-default with
-   snapshots as a btrfs-only bonus? (Default change = every
-   install test re-runs; bonus = fewer users protected.)
-2. Rollback UX v1: live-USB/terminal only, or invest in GRUB
+Settled 2026-12-22: ext4 default, btrfs bonus (above). The cost
+is accepted: fewer users get snapshot protection, in exchange
+for not re-running every install test or betting first boot on
+btrfs. Revisit only as its own decision with its own matrix.
+
+Still open before building:
+
+1. Rollback UX v1: live-USB/terminal only, or invest in GRUB
    snapshot entries?
-3. Snapshot trigger: APT pre/post only, or also timeline?
+2. Snapshot trigger: APT pre/post only, or also timeline?
 
 ## Gate + test matrix (all in VM, snapshot before each)
 
@@ -117,5 +129,5 @@ exact file — byte-checked, like every other seed.
 - [ ] xfs selectable still installs and boots (regression).
 
 Only after the matrix passes: ship `mount.conf` override +
-snapper packages + config in one change, default-filesystem
-decision applied separately.
+snapper packages + config in one change. The ext4 default does
+not move in that change (settled above).

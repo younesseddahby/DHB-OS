@@ -121,6 +121,9 @@ chmod +x /usr/local/bin/dhb-welcome
 chmod +x /usr/local/bin/dhb-apply-wallpaper
 chmod +x /usr/local/bin/dhb-launcher
 chmod +x /usr/local/bin/dhb-plymouth
+# GRUB loading-line hook: run-parts skips non-executable hooks
+# and snapshot pushes do not carry modes (see zzz- hook header).
+chmod +x /etc/kernel/postinst.d/zzz-dhb-grub-branding
 
 # CI smoke marker: enabled always, but the unit's
 # ConditionKernelCommandLine=dhb.smoke=1 makes it inert in normal

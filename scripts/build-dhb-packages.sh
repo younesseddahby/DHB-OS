@@ -48,6 +48,12 @@ for pkg in dhb-welcome dhb-defaults dhb-branding dhb-control; do
 	if [ -d "$stage/usr/local/bin" ]; then
 		chmod 755 "$stage"/usr/local/bin/*
 	fi
+	# Kernel postinst hooks must stay executable or run-parts
+	# skips them (zzz-dhb-grub-branding shipped 644 and the GRUB
+	# "Loading DHB-OS" line silently never applied via APT).
+	if [ -d "$stage/etc/kernel/postinst.d" ]; then
+		chmod 755 "$stage"/etc/kernel/postinst.d/*
+	fi
 	for script in postinst postrm prerm; do
 		[ -f "$stage/DEBIAN/$script" ] && chmod 755 "$stage/DEBIAN/$script"
 	done

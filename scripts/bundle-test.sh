@@ -18,7 +18,8 @@ only = sys.argv[2]
 # representative launch binary per bundle
 binary = {"office": "soffice", "dev": "git", "media": "vlc",
           "creative": "gimp", "gaming": "steam",
-          "communication": "thunderbird", "printing": "cupsd"}
+          "communication": "thunderbird", "printing": "cupsd",
+          "accessibility": "orca", "usbguard": "usbguard"}
 results = []
 for b in data["bundles"]:
     if only and b["id"] != only:

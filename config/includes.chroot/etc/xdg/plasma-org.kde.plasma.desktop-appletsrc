@@ -1,8 +1,9 @@
 # DHB-OS first-login desktop default (Phase B, mockups v2 approved
 # 2026-12-18): desert-night wallpaper, slim top bar (falcon Kickoff
 # left, clock center, system tray right) and a floating centered
-# dock at the bottom (falcon Application Dashboard, Dolphin,
-# Settings, Konsole, Discover). This is Youness's own Arch/KDE
+# dock at the bottom, in this order: falcon Application
+# Dashboard, Dolphin, Firefox, Settings (gear), Konsole,
+# Discover, To Do. This is Youness's own Arch/KDE
 # layout, as native Plasma panels -- defaults, not locks: Plasma
 # rewrites the user copy and every change the user makes wins.
 #

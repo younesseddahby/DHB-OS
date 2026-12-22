@@ -6,9 +6,13 @@
 # Usage: sh scripts/ci-smoke-boot.sh <iso> [artifact-dir]
 # Artifacts (default ./smoke-artifacts): serial.log, screenshot.ppm,
 # qemu.log. Exit 0 only if the in-ISO dhb-smoke.service prints
-# DHB-SMOKE-OK on the serial port AND the final screenshot is present
-# and non-blank. Missing marker, FAIL marker, timeout, dead QEMU, or
+# DHB-SMOKE-SEEDS-OK (Meta seed, dock Settings id, GRUB DHB-OS,
+# Plymouth not default, main edition) and DHB-SMOKE-OK on the
+# serial port AND the final screenshot is present and non-blank.
+# Missing marker, FAIL marker, timeout, dead QEMU, or
 # blank/missing screenshot all exit 1. Usage/dependency errors exit 2.
+# An ISO built before the seeds marker existed fails here on
+# purpose: rebuild, do not relax the gate.
 #
 # Route: kernel+initrd are extracted from the ISO and booted directly
 # (qemu -kernel/-initrd/-append) with the ISO attached as CD-ROM, so
@@ -91,6 +95,10 @@ for payload in vmlinuz initrd.img; do
 done
 
 append="boot=live components username=dhb hostname=dhb-os dhb.smoke=1"
+# plymouth.enable=0 is deliberate: smoke proves autologin + seeds,
+# not the splash. The Plymouth gate (falcon present, spinner stays
+# default) is asserted from config by dhb-smoke-check, and visually
+# only in the VM snapshot proof (docs/PLYMOUTH.md).
 append="$append console=tty0 console=ttyS0,115200 loglevel=7 plymouth.enable=0"
 
 echo "smoke boot: $iso (accel=$accel_name memory=${memory_mb}MB cpus=$cpus timeout=${timeout_seconds}s)"
@@ -142,6 +150,11 @@ while [ "$elapsed" -lt "$timeout_seconds" ]; do
 	elapsed=$((elapsed + 5))
 done
 [ -n "$result" ] || result=timeout
+# DHB-SMOKE-OK alone is no longer enough: the seed guards must have
+# passed inside the image too (emitted just before the OK marker).
+if [ "$result" = ok ] && ! grep -aq 'DHB-SMOKE-SEEDS-OK' "$serial_log"; then
+	result=seeds-marker-missing
+fi
 
 # Final screenshot: give the desktop a moment to settle on success,
 # capture whatever is on screen on failure (e.g. the password screen).
@@ -203,7 +216,7 @@ echo "smoke result=$result elapsed=${elapsed}s screenshot=$screenshot_state ($sc
 
 case "$result:$screenshot_state" in
 	ok:non-blank|ok:present)
-		echo "SMOKE BOOT: PASS (DHB-SMOKE-OK, screenshot $screenshot_state)"
+		echo "SMOKE BOOT: PASS (DHB-SMOKE-SEEDS-OK + DHB-SMOKE-OK, screenshot $screenshot_state)"
 		exit 0 ;;
 	ok:*)
 		echo "SMOKE BOOT: FAIL (marker OK but screenshot $screenshot_state)" >&2

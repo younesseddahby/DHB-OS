@@ -57,9 +57,15 @@ if [ -f "$grub_cfg" ]; then
 			if (block ~ /nomodeset/ || block ~ /[Ff]ailsafe/ ||
 			    block ~ /safe graphics/)
 				title = "DHB-OS Live (safe graphics)"
-			if (first ~ /[Ll]ive|[Dd]ebian/)
+			if (first ~ /[Ll]ive|[Dd]ebian/) {
 				sub(/"[^"]*"/, "\"" title "\"", first)
-			print first
+				print first
+				# Same loading line as the installed system
+				# (zzz-dhb-grub-branding): say DHB-OS, not Linux.
+				print "\techo \047Loading DHB-OS ...\047"
+			} else {
+				print first
+			}
 			printf "%s", rest
 			inblock = 0; first = ""; rest = ""; block = ""
 		}

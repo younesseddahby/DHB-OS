@@ -46,4 +46,4 @@ config/includes.chroot/etc/xdg/kwinrulesrc etc/xdg/
 config/includes.chroot/etc/skel/.config/kwinrulesrc etc/skel/.config/
 config/includes.chroot/usr/local/bin/dhb-launcher usr/local/bin/
 config/includes.chroot/etc/xdg/autostart/dhb-super-repair.desktop etc/xdg/autostart/
-config/includes.chroot/etc/kernel/postinst.d/dhb-grub-branding etc/kernel/postinst.d/
+config/includes.chroot/etc/kernel/postinst.d/zzz-dhb-grub-branding etc/kernel/postinst.d/

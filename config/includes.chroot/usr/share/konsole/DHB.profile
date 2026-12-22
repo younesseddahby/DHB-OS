@@ -1,4 +1,4 @@
-# DHB-OS Konsole profile: graphite-friendly, Noto Sans Mono,
+# DHB-OS Konsole profile: graphite-friendly, JetBrains Mono,
 # generous scrollback. Users can clone/edit it in Konsole settings;
 # their copy in ~/.local/share/konsole wins over this one.
 [Appearance]

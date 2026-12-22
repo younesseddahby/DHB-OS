@@ -112,6 +112,7 @@ fetch|install)
 		fi
 	fi
 	[ -n "$packages" ] || { echo "FAIL: no apt packages resolved" >&2; exit 1; }
+	bundle_ids="$*"
 	# shellcheck disable=SC2086
 	set -- $packages
 	if [ "$cmd" = fetch ]; then
@@ -123,9 +124,23 @@ fetch|install)
 		sudo_if_needed apt-get install --download-only -y \
 			--no-install-recommends \
 			-o Dir::Cache::archives="$dest/debs" "$@"
+		# apt skips already-installed packages, so a fetch on a
+		# machine that already has the bundle can download
+		# nothing; say that plainly instead of dying on an
+		# unexpanded glob or writing an empty manifest.
+		set -- "$dest"/debs/*.deb
+		if [ ! -f "$1" ]; then
+			echo "FAIL: no .deb files were downloaded into $dest/debs" >&2
+			echo "Everything requested is probably already installed" >&2
+			echo "on this machine; fetch on a plain DHB-OS system." >&2
+			exit 1
+		fi
 		(cd "$dest" && sha256sum debs/*.deb > manifest.sha256)
-		printf '%s\n' "$@" > "$dest/packages.txt"
-		date -u '+fetched %Y-%m-%dT%H:%M:%SZ' > "$dest/bundles.txt"
+		printf '%s\n' $packages > "$dest/packages.txt"
+		{
+			date -u '+fetched %Y-%m-%dT%H:%M:%SZ'
+			printf 'bundles: %s\n' "$bundle_ids"
+		} > "$dest/bundles.txt"
 		echo "Cache ready: $dest"
 		echo "Copy the whole folder to USB; on the target run:"
 		echo "  dhb-bundle-cache install --dest <copied-folder> <bundle-id>..."
@@ -152,7 +167,15 @@ fetch|install)
 			if [ "$pkg" = usbguard ]; then
 				sudo_if_needed systemctl disable --now \
 					usbguard.service 2>/dev/null || true
-				echo "USBGuard installed but NOT enabled."
+				# Verify, do not just claim (same rule as Welcome).
+				if systemctl is-enabled --quiet \
+						usbguard.service 2>/dev/null; then
+					echo "WARNING: usbguard.service is still enabled;" >&2
+					echo "disable it before rebooting:" >&2
+					echo "  sudo systemctl disable --now usbguard" >&2
+				else
+					echo "USBGuard installed but NOT enabled."
+				fi
 				echo "With keyboard+mouse plugged in:"
 				echo "  sudo usbguard generate-policy | sudo tee /etc/usbguard/rules.conf"
 				echo "Review the file, then: sudo systemctl enable --now usbguard"

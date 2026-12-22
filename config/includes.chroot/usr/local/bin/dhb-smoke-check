@@ -4,10 +4,19 @@
 # normal live or installed use this never executes. It proves the exact
 # thing that broke the first ISO: the live user exists and SDDM
 # autologin produced a real user session, not a password screen.
+# It also asserts the shipped seeds inside the booted image (Task C
+# guards): Meta binding on the dock dashboard, dock Settings id,
+# GRUB identity, Plymouth falcon present but NOT the default, and
+# the main edition still carrying To Do (Core is not built; see
+# docs/CORE-EDITION.md). Seed files under /etc are checked, never
+# the live user's ~/.config -- Plasma rewrites that copy and the
+# applet ID may drift (dhb-launcher repair owns that case).
 # Result markers go to the serial port (captured by
 # scripts/ci-smoke-boot.sh), stdout/journal, and /run/dhb-smoke-result.
 set -u
 
+# Prefix for fixture tests only; empty in the real image.
+root=${DHB_SMOKE_ROOT:-}
 serial=${DHB_SMOKE_SERIAL:-/dev/ttyS0}
 result_file=${DHB_SMOKE_RESULT_FILE:-/run/dhb-smoke-result}
 cmdline_file=${DHB_SMOKE_CMDLINE_FILE:-/proc/cmdline}
@@ -33,6 +42,84 @@ emit() {
 	fi
 }
 
+check_seeds() {
+	# Appends to $reasons; sets seeds_ok=0 on any miss. All paths
+	# are $root-prefixed so a fixture tree can prove this offline.
+	seeds_ok=1
+	tab=$(printf '\t')
+	for seed in \
+		"$root/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc" \
+		"$root/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc"; do
+		# Meta binding seed: authoritative [Shortcuts] entry.
+		grep -qx 'global=Meta,Alt+F1' "$seed" 2>/dev/null || {
+			seeds_ok=0; reasons="$reasons no-meta-seed:$seed"; }
+		grep -qx 'plugin=org.kde.plasma.kickerdash' "$seed" 2>/dev/null || {
+			seeds_ok=0; reasons="$reasons no-kickerdash:$seed"; }
+		# Dock Settings id: systemsettings.desktop exists,
+		# org.kde.systemsettings.desktop does not ("?" icon bug).
+		grep -q '^launchers=.*applications:systemsettings\.desktop' \
+			"$seed" 2>/dev/null || {
+			seeds_ok=0; reasons="$reasons no-dock-settings:$seed"; }
+		if grep -q 'org\.kde\.systemsettings\.desktop' "$seed" 2>/dev/null; then
+			seeds_ok=0; reasons="$reasons bad-dock-settings-id:$seed"
+		fi
+	done
+	for keys in \
+		"$root/etc/xdg/kglobalshortcutsrc" \
+		"$root/etc/skel/.config/kglobalshortcutsrc"; do
+		grep -q "^activate widget 9=Meta${tab}Alt+F1,none," \
+			"$keys" 2>/dev/null || {
+			seeds_ok=0; reasons="$reasons no-meta-shortcut:$keys"; }
+		grep -q "^activate application launcher=none,Meta${tab}Alt+F1," \
+			"$keys" 2>/dev/null || {
+			seeds_ok=0; reasons="$reasons launcher-not-unbound:$keys"; }
+	done
+	# GRUB identity in the shipped defaults/theme/installer.
+	grep -qx 'GRUB_DISTRIBUTOR="DHB-OS"' \
+		"$root/etc/default/grub.d/10-dhb.cfg" 2>/dev/null || {
+		seeds_ok=0; reasons="$reasons grub-distributor-not-dhb-os"; }
+	grep -qx 'GRUB_THEME="/usr/share/grub/themes/dhb/theme.txt"' \
+		"$root/etc/default/grub.d/10-dhb.cfg" 2>/dev/null || {
+		seeds_ok=0; reasons="$reasons grub-theme-not-dhb"; }
+	grep -qx 'title-text: "DHB-OS"' \
+		"$root/usr/share/grub/themes/dhb/theme.txt" 2>/dev/null || {
+		seeds_ok=0; reasons="$reasons grub-theme-title-not-dhb-os"; }
+	grep -q 'Loading DHB-OS' \
+		"$root/etc/kernel/postinst.d/zzz-dhb-grub-branding" 2>/dev/null || {
+		seeds_ok=0; reasons="$reasons grub-loading-hook-missing"; }
+	grep -qx 'efiBootloaderId: "DHB-OS"' \
+		"$root/etc/calamares/modules/bootloader.conf" 2>/dev/null || {
+		seeds_ok=0; reasons="$reasons efi-bootloader-id-not-dhb-os"; }
+	# Plymouth gate: falcon theme complete (incl. LUKS callback and
+	# generated logo) but NOT the default until docs/PLYMOUTH.md
+	# proof passes. Only an explicit "dhb" default fails; a missing
+	# tool/config is not proof the gate was bypassed.
+	grep -qx 'Name=DHB-OS Falcon' \
+		"$root/usr/share/plymouth/themes/dhb/dhb.plymouth" 2>/dev/null || {
+		seeds_ok=0; reasons="$reasons plymouth-theme-missing"; }
+	grep -q 'SetDisplayPasswordFunction' \
+		"$root/usr/share/plymouth/themes/dhb/dhb.script" 2>/dev/null || {
+		seeds_ok=0; reasons="$reasons plymouth-luks-callback-missing"; }
+	[ -f "$root/usr/share/plymouth/themes/dhb/logo.png" ] || {
+		seeds_ok=0; reasons="$reasons plymouth-logo-missing"; }
+	[ -f "$root/usr/local/bin/dhb-plymouth" ] || {
+		seeds_ok=0; reasons="$reasons dhb-plymouth-missing"; }
+	if [ -z "$root" ] && command -v plymouth-set-default-theme >/dev/null 2>&1; then
+		plymouth_theme=$(plymouth-set-default-theme 2>/dev/null || true)
+		if [ "$plymouth_theme" = dhb ]; then
+			seeds_ok=0; reasons="$reasons plymouth-falcon-enabled-by-default"
+		fi
+	fi
+	if grep -qx 'Theme=dhb' "$root/etc/plymouth/plymouthd.conf" 2>/dev/null; then
+		seeds_ok=0; reasons="$reasons plymouth-falcon-enabled-by-default"
+	fi
+	# Core gate, inverse side: this is the main edition, so To Do
+	# stays preinstalled; a stripped image must not pass as main.
+	[ -f "$root/usr/share/applications/com.eddahby.todo.desktop" ] || {
+		seeds_ok=0; reasons="$reasons main-edition-todo-missing"; }
+	[ "$seeds_ok" -eq 1 ]
+}
+
 check_once() {
 	reasons=""
 	if getent passwd "$user" >/dev/null 2>&1; then
@@ -52,13 +139,16 @@ check_once() {
 		session_ok=1
 	fi
 	[ "$session_ok" -eq 1 ] || reasons="$reasons no-session:$user"
-	[ "$user_ok" -eq 1 ] && [ "$sddm_ok" -eq 1 ] && [ "$session_ok" -eq 1 ]
+	check_seeds || true
+	[ "$user_ok" -eq 1 ] && [ "$sddm_ok" -eq 1 ] && \
+		[ "$session_ok" -eq 1 ] && [ "$seeds_ok" -eq 1 ]
 }
 
 emit "DHB-SMOKE-START user=$user wait=${wait_seconds}s"
 elapsed=0
 while :; do
 	if check_once; then
+		emit "DHB-SMOKE-SEEDS-OK meta=seeded dock-settings=systemsettings grub=DHB-OS plymouth=not-default edition=main"
 		emit "DHB-SMOKE-OK user=$user sddm=active session=present after=${elapsed}s"
 		echo "DHB-SMOKE-OK" > "$result_file" 2>/dev/null || true
 		exit 0

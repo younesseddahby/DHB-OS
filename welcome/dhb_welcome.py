@@ -726,8 +726,18 @@ class WelcomeWindow(QMainWindow):
                  # keyboard/mouse. Never remove this guard.
                  'if [ "$usbguard_flag" = "1" ]; then\n'
                  '  systemctl disable --now usbguard.service || true\n'
-                 '  echo "USBGuard installed, service left disabled '
+                 # Verify, do not just claim: if the unit is still
+                 # enabled (disable failed), say so loudly in the
+                 # log instead of printing a false "left disabled".
+                 '  if systemctl is-enabled --quiet '
+                 'usbguard.service 2>/dev/null; then\n'
+                 '    echo "WARNING: usbguard.service is still '
+                 'enabled; disable it before rebooting: '
+                 'sudo systemctl disable --now usbguard"\n'
+                 '  else\n'
+                 '    echo "USBGuard installed, service left disabled '
                  'until you generate a policy."\n'
+                 '  fi\n'
                  'fi\n',
                  "dhb-welcome", "1" if need_i386 else "0",
                  "1" if "usbguard" in getattr(

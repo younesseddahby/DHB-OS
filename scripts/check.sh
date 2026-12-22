@@ -176,10 +176,21 @@ grep -qx 'Exec=/usr/local/bin/dhb-apply-wallpaper' \
 grep -qx 'GRUB_DISTRIBUTOR="DHB-OS"' \
 	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
 	|| fail "GRUB_DISTRIBUTOR is not DHB-OS"
-grep -q "Loading DHB-OS" config/includes.chroot/etc/kernel/postinst.d/dhb-grub-branding \
+# zzz- prefix: kernel postinst hooks run lexically and
+# zz-update-grub regenerates grub.cfg, so the branding hook must
+# sort after it or kernel updates restore "Loading Linux". It
+# must also stay executable in the .deb (blanket 644 strip).
+grep -q "Loading DHB-OS" config/includes.chroot/etc/kernel/postinst.d/zzz-dhb-grub-branding \
 	|| fail "GRUB loading-line branding hook missing"
-grep -q 'dhb-grub-branding' packaging/dhb-defaults/debian/dhb-defaults.install \
-	|| fail "dhb-grub-branding not packaged"
+grep -q 'zzz-dhb-grub-branding' packaging/dhb-defaults/debian/dhb-defaults.install \
+	|| fail "zzz-dhb-grub-branding not packaged"
+grep -q 'etc/kernel/postinst.d' scripts/build-dhb-packages.sh \
+	|| fail "package build does not keep kernel postinst hooks executable"
+grep -q 'chmod +x /etc/kernel/postinst.d/zzz-dhb-grub-branding' \
+	config/hooks/normal/0100-dhb-defaults.hook.chroot \
+	|| fail "ISO hook does not chmod the GRUB branding hook"
+[ -f scripts/measure-system.sh ] \
+	|| fail "scripts/measure-system.sh missing (size/perf measurement)"
 grep -qx 'GRUB_THEME="/usr/share/grub/themes/dhb/theme.txt"' \
 	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
 	|| fail "GRUB_THEME does not point at the DHB theme"
@@ -1002,3 +1013,159 @@ grep -qi 'does \*\*not\*\* package Hyprland' docs/HYPRLAND-EDITION.md \
 grep -q 'Cheat sheet (concrete' docs/HYPRLAND-EDITION.md \
 	|| fail "Hyprland doc lost its concrete cheat-sheet plan"
 echo "part B usbguard/offline/core/hyprland: ok"
+
+# --- Task C 2026-12-22: CI/guards audit ---------------------------------
+# Exact-string guards the earlier sections only prefix-checked, plus
+# the smoke/verify wiring so the in-image assertions cannot be
+# dropped silently. Seeds/docs/welcome are read, never edited here.
+# Meta binding seed: [Shortcuts] global= on kickerdash applet 9 in
+# BOTH panel seeds (xdg asserted above; skel is what new accounts
+# actually copy), exact shortcut-mirror lines, _launch unbound so
+# neither launcher steals Meta, and all four seeds packaged so APT
+# updates can repair installed systems.
+for seed in \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc; do
+	grep -A1 '^\[Containments\]\[3\]\[Applets\]\[9\]\[Shortcuts\]$' \
+		"$seed" | grep -qx 'global=Meta,Alt+F1' \
+		|| fail "kickerdash [Shortcuts] global=Meta,Alt+F1 missing in $seed"
+done
+tab=$(printf '\t')
+for keys in config/includes.chroot/etc/xdg/kglobalshortcutsrc \
+	config/includes.chroot/etc/skel/.config/kglobalshortcutsrc; do
+	grep -qx "activate widget 9=Meta${tab}Alt+F1,none,Activate Application Dashboard Widget" \
+		"$keys" \
+		|| fail "exact Meta dashboard binding missing in $keys"
+	grep -qx "activate application launcher=none,Meta${tab}Alt+F1,Activate Application Launcher" \
+		"$keys" \
+		|| fail "default launcher action not exactly unbound in $keys"
+	for plugin in org.kde.plasma.kickerdash org.kde.plasma.kickoff; do
+		grep -A1 "^\[$plugin\]\$" "$keys" | grep -qx '_launch=none' \
+			|| fail "$plugin _launch not unbound in $keys"
+	done
+done
+for src in \
+	'config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc etc/xdg/' \
+	'config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc etc/skel/.config/' \
+	'config/includes.chroot/etc/xdg/kglobalshortcutsrc etc/xdg/' \
+	'config/includes.chroot/etc/skel/.config/kglobalshortcutsrc etc/skel/.config/'; do
+	grep -qxF "$src" packaging/dhb-defaults/debian/dhb-defaults.install \
+		|| fail "dhb-defaults does not ship seed: $src"
+done
+# Dock Settings id on every surface that pins it (dock launchers,
+# Kickoff favorites, dashboard favoriteApps), never the nonexistent
+# org.kde.systemsettings.desktop, in either seed; the dhb-defaults
+# migration for already-installed accounts stays exact.
+for seed in \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	config/includes.chroot/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc; do
+	for key in launchers favorites favoriteApps; do
+		grep -q "^$key=.*applications:systemsettings\\.desktop" "$seed" \
+			|| fail "$key missing systemsettings.desktop in $seed"
+	done
+	if grep -q 'org\.kde\.systemsettings\.desktop' "$seed"; then
+		fail "nonexistent org.kde.systemsettings.desktop pinned in $seed"
+	fi
+done
+grep -qx 'systemsettings' config/package-lists/dhb-core.list.chroot \
+	|| fail "systemsettings package missing from core (dock id would dangle)"
+grep -qF "sed -i 's/applications:org\\.kde\\.systemsettings\\.desktop/applications:systemsettings.desktop/g'" \
+	packaging/dhb-defaults/debian/postinst \
+	|| fail "dhb-defaults postinst lost exact dock Settings id migration"
+# GRUB DHB-OS on every identity surface: EFI entry, installer entry
+# name, theme title in both copies, timeout/os-prober, splash
+# cmdline, and the grub.d drop-in packaged for APT updates.
+grep -qx 'efiBootloaderId: "DHB-OS"' \
+	config/includes.chroot/etc/calamares/modules/bootloader.conf \
+	|| fail "EFI bootloader id is not DHB-OS"
+grep -qx '  bootloaderEntryName: "DHB-OS"' \
+	config/includes.chroot/etc/calamares/branding/dhb/branding.desc \
+	|| fail "installer bootloader entry name is not DHB-OS"
+for theme in config/includes.binary/boot/grub/themes/dhb/theme.txt \
+	config/includes.chroot/usr/share/grub/themes/dhb/theme.txt; do
+	grep -qx 'title-text: "DHB-OS"' "$theme" \
+		|| fail "GRUB theme title is not DHB-OS in $theme"
+done
+grep -qx 'GRUB_TIMEOUT=5' \
+	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
+	|| fail "GRUB_TIMEOUT is not 5"
+grep -qx 'GRUB_DISABLE_OS_PROBER=false' \
+	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
+	|| fail "os-prober disabled in GRUB defaults (dual-boot entries vanish)"
+grep -qx 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"' \
+	config/includes.chroot/etc/default/grub \
+	|| fail "GRUB cmdline lost quiet splash"
+grep -qxF 'config/includes.chroot/etc/default/grub.d/10-dhb.cfg etc/default/grub.d/' \
+	packaging/dhb-defaults/debian/dhb-defaults.install \
+	|| fail "dhb-defaults does not ship the GRUB drop-in"
+# Plymouth gate: theme descriptor exact, plymouth in core, the only
+# enable path is the human-run helper (which refuses blind), its
+# disable path returns to spinner, and no shipped config preselects
+# Theme=dhb. Hook/postinst non-enablement is asserted above.
+grep -qx 'Name=DHB-OS Falcon' \
+	config/includes.chroot/usr/share/plymouth/themes/dhb/dhb.plymouth \
+	|| fail "Plymouth theme name is not DHB-OS Falcon"
+grep -qx 'ModuleName=script' \
+	config/includes.chroot/usr/share/plymouth/themes/dhb/dhb.plymouth \
+	|| fail "Plymouth theme module is not script"
+grep -qx 'ScriptFile=/usr/share/plymouth/themes/dhb/dhb.script' \
+	config/includes.chroot/usr/share/plymouth/themes/dhb/dhb.plymouth \
+	|| fail "Plymouth ScriptFile path wrong"
+grep -qx 'plymouth' config/package-lists/dhb-core.list.chroot \
+	|| fail "plymouth missing from core list"
+grep -q 'plymouth-set-default-theme -R dhb' \
+	config/includes.chroot/usr/local/bin/dhb-plymouth \
+	|| fail "dhb-plymouth lost its (only) falcon enable path"
+grep -q 'plymouth-set-default-theme -R spinner' \
+	config/includes.chroot/usr/local/bin/dhb-plymouth \
+	|| fail "dhb-plymouth lost its spinner fallback"
+grep -q 'refusing' config/includes.chroot/usr/local/bin/dhb-plymouth \
+	|| fail "dhb-plymouth lost its refuse-when-incomplete guard"
+if grep -rqs '^Theme=dhb$' config/includes.chroot/etc/; then
+	fail "shipped config preselects Plymouth Theme=dhb (gate bypassed)"
+fi
+# Core gate: scope-only until the main KDE VM gate + tagged release.
+# The edition switch may recognise DHB_EDITION=core only to REFUSE
+# it (never fake a Core ISO from main), no Core package list may
+# sit in config/package-lists/ (live-build would fold it into main
+# builds), no Core ISO name on the download page, doc keeps saying
+# so; main edition keeps To Do in the dock meanwhile.
+grep -q 'No Core ISO exists' docs/CORE-EDITION.md \
+	|| fail "CORE-EDITION doc no longer says no Core ISO exists"
+grep -q 'Gate: Core builds only after' docs/CORE-EDITION.md \
+	|| fail "CORE-EDITION doc lost its build gate"
+grep -q 'DHB-OS Core is not built yet (scope only)' build.sh \
+	|| fail "build.sh lost its DHB_EDITION=core refusal"
+grep -q 'Refusing' build.sh \
+	|| fail "build.sh Core branch no longer refuses to fake a Core ISO"
+for core_list in config/package-lists/*core-edition* \
+	config/package-lists/dhb-edition-core*; do
+	[ -e "$core_list" ] \
+		&& fail "Core package list in live-build path before its gate: $core_list"
+done
+if grep -q 'dhb-os-core' site/download.html; then
+	fail "Core ISO referenced as downloadable before its gate"
+fi
+grep -q '^launchers=.*applications:com\.eddahby\.todo\.desktop' \
+	config/includes.chroot/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc \
+	|| fail "main-edition dock lost To Do (Core strip leaked into main)"
+# Smoke/verify wiring: in-image seed assertions exist, CI requires
+# their marker (not just autologin OK), verify-iso mirrors them.
+grep -q 'DHB-SMOKE-SEEDS-OK' \
+	config/includes.chroot/usr/local/bin/dhb-smoke-check \
+	|| fail "dhb-smoke-check lost DHB-SMOKE-SEEDS-OK marker"
+grep -q 'DHB-SMOKE-SEEDS-OK' scripts/ci-smoke-boot.sh \
+	|| fail "ci-smoke-boot.sh does not require the seeds marker"
+grep -q 'seeds-marker-missing' scripts/ci-smoke-boot.sh \
+	|| fail "ci-smoke-boot.sh lost seeds-marker-missing failure"
+grep -q 'plymouth.enable=0' scripts/ci-smoke-boot.sh \
+	|| fail "ci-smoke-boot.sh lost deliberate plymouth.enable=0"
+for needle in 'global=Meta,Alt+F1' 'org.kde.systemsettings.desktop' \
+	'efiBootloaderId: "DHB-OS"' 'Theme=dhb' \
+	'com.eddahby.todo.desktop'; do
+	grep -qF "$needle" scripts/verify-iso.sh \
+		|| fail "verify-iso.sh lost Task C assertion: $needle"
+done
+grep -q 'assert_not_in_squashfs' scripts/verify-iso.sh \
+	|| fail "verify-iso.sh lost assert_not_in_squashfs helper"
+echo "task C ci/guards audit: ok"

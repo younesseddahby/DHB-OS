@@ -61,12 +61,29 @@ PipeWire, Bluetooth, power profiles, accessibility basics
    VM checklist and a tagged release exists (same gate family as
    `docs/HYPRLAND-EDITION.md`). No Core ISO before that.
 
-## Build shape (when gated in)
+## Build shape
 
-- Same live-build tree, edition switch (`DHB_EDITION=core`) that
-  swaps the package list (`dhb-core.list.chroot` → a Core list)
-  and skips the `dhb-todo` package step; installer, branding,
-  APT sources and Welcome are reused unchanged.
+Mechanism in place 2026-12-22, build still gated: `build.sh`
+reads `DHB_EDITION` (`main` default, the only buildable value).
+`DHB_EDITION=core` is recognised and **refuses with the gate
+message** — it never falls through to a main build under a Core
+name, and unknown editions fail fast too (`clean` stays
+edition-agnostic). Verified: core and bogus values exit 1 before
+any fetch/build step; main path unchanged.
+
+When the gate passes, the `core` branch in `build.sh` is where
+the variant lands:
+
+- Same live-build tree; the branch swaps the package list
+  (`dhb-core.list.chroot` → a Core list) and skips the
+  `dhb-todo` package step; installer, branding, APT sources and
+  Welcome are reused unchanged.
+- Trap to respect: a Core list must **never** be staged inside
+  `config/package-lists/` — live-build folds every
+  `*.list.chroot` there into every build, so a parked Core list
+  would silently bloat the main edition. Stage it elsewhere
+  (e.g. `config/editions/core/`) and copy/swap it in only from
+  the `core` branch, restoring the tree afterwards.
 - Dock seed without the To Do pin (a pin to a missing app is the
   2026-12-20 "?" icon bug all over again — the seed must match
   the edition).

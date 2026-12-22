@@ -22,12 +22,24 @@ encrypted boot with a blind passphrase prompt looks like a hang.
   `branding/falcon-mark-transparent.png`. Generating the logo
   does not enable the theme.
 - Helper `/usr/local/bin/dhb-plymouth` (dhb-branding):
-  - `dhb-plymouth status` — current theme + readiness, no root.
-  - `pkexec dhb-plymouth enable` — refuses if theme files,
-    `logo.png`, or the password callback are missing; else
-    `plymouth-set-default-theme -R dhb` (rebuilds initramfs).
-  - `pkexec dhb-plymouth disable` — back to `spinner`, `-R`.
-    This is also the recovery command.
+  - `dhb-plymouth status` — current theme, enabled or not, and
+    readiness, no root. Readiness is the same check enable
+    enforces (theme files, `logo.png`, password callback,
+    plymouth tool present), with each missing piece named —
+    status never says "ready" for a theme enable would refuse.
+  - `pkexec dhb-plymouth enable` — refuses with the named
+    problems if not ready; else `plymouth-set-default-theme -R
+    dhb` (rebuilds initramfs). Success is only claimed when
+    that command (rebuild included) actually succeeds; on
+    failure it exits non-zero and points at `disable`.
+  - `pkexec dhb-plymouth disable` — back to `spinner`, `-R`,
+    same honest failure reporting. This is also the recovery
+    command.
+  - Helper logic verified 2026-12-22 against a fake theme dir +
+    fake `plymouth-set-default-theme` (ready status, forced
+    enable/disable failure exits non-zero, missing logo named
+    and refused). That proves the helper, **not** the splash:
+    the VM gate below is still the only proof that counts.
 
 ## Enable path (only after proof)
 
