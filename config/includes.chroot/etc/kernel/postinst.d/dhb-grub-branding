@@ -1,0 +1,13 @@
+#!/bin/sh
+# DHB-OS boot branding: GRUB's 10_linux writes
+#   echo 'Loading Linux 6.12.x+deb13-amd64 ...'
+# into grub.cfg. The +deb13 kernel version is Debian's kernel build
+# string and stays (renaming it needs our own kernel), but the
+# loading line is ours: say DHB-OS first. Runs after every kernel
+# install (update-grub is a kernel postinst hook too; zz- ordering
+# is not guaranteed, so dhb-defaults postinst also applies this).
+set -e
+cfg=/boot/grub/grub.cfg
+[ -f "$cfg" ] || exit 0
+sed -i "s/echo 'Loading Linux /echo 'Loading DHB-OS /g; s/echo \"Loading Linux /echo \"Loading DHB-OS /g" "$cfg" || true
+exit 0

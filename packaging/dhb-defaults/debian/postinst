@@ -9,6 +9,7 @@ set -e
 if [ "$1" = "configure" ] && [ -z "${DPKG_ROOT:-}" ] && \
    [ -f /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
 	update-grub || true
+	[ -x /etc/kernel/postinst.d/dhb-grub-branding ] && /etc/kernel/postinst.d/dhb-grub-branding || true
 fi
 
 # Dock "?" icon fix (2026-12-20): panel seed pinned a desktop id

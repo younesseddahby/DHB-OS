@@ -176,6 +176,10 @@ grep -qx 'Exec=/usr/local/bin/dhb-apply-wallpaper' \
 grep -qx 'GRUB_DISTRIBUTOR="DHB-OS"' \
 	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
 	|| fail "GRUB_DISTRIBUTOR is not DHB-OS"
+grep -q "Loading DHB-OS" config/includes.chroot/etc/kernel/postinst.d/dhb-grub-branding \
+	|| fail "GRUB loading-line branding hook missing"
+grep -q 'dhb-grub-branding' packaging/dhb-defaults/debian/dhb-defaults.install \
+	|| fail "dhb-grub-branding not packaged"
 grep -qx 'GRUB_THEME="/usr/share/grub/themes/dhb/theme.txt"' \
 	config/includes.chroot/etc/default/grub.d/10-dhb.cfg \
 	|| fail "GRUB_THEME does not point at the DHB theme"
