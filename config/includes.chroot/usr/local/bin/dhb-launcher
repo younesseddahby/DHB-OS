@@ -33,6 +33,17 @@
 #                         Meta/Alt+F1 bindings, and pushes the change
 #                         live via kglobalaccel setForeignShortcutKeys
 #                         so no relogin is needed when D-Bus answers.
+#                         v3 (2026-12-22, still dead on VM): the
+#                         actionId order was wrong -- enum is
+#                         [ComponentUnique, ActionUnique,
+#                         ComponentFriendly, ActionFriendly], we sent
+#                         friendly/action swapped, daemon silently
+#                         bound a nonexistent action, and the v2
+#                         marker then blocked every retry. Now the
+#                         order is correct, the binding is verified
+#                         back via shortcutKeys, and the marker is
+#                         only written after verification (or when
+#                         no D-Bus, files-only).
 #                         A marker records the repaired applet ID:
 #                         later user rebinds for that same applet are
 #                         respected; if the ID drifts again the
@@ -43,7 +54,7 @@ set -u
 config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
 appletsrc="$config_home/plasma-org.kde.plasma.desktop-appletsrc"
 shortcutsrc="$config_home/kglobalshortcutsrc"
-marker="$config_home/dhb-super-repair-v2"
+marker="$config_home/dhb-super-repair-v3"
 
 # First-login race: plasmashell may not have copied the panel seed
 # into the user config yet. Seed it ourselves (same as
@@ -115,8 +126,24 @@ live_set() {
 	# shellcheck disable=SC2086
 	timeout 5 busctl --user call org.kde.kglobalaccel /kglobalaccel \
 		org.kde.KGlobalAccel setForeignShortcutKeys 'asa(ai)' \
-		4 plasmashell plasmashell "$action" "$friendly" \
+		4 plasmashell "$action" plasmashell "$friendly" \
 		$# $keys >/dev/null 2>&1 || true
+}
+
+# Verify daemon really holds Meta+Alt+F1 for the widget action.
+# Returns 0 verified, 1 not bound, 2 cannot ask (no D-Bus/busctl).
+live_verify() {
+	[ -n "${DHB_NO_DBUS:-}" ] && return 2
+	command -v busctl >/dev/null 2>&1 || return 2
+	out=$(timeout 5 busctl --user call org.kde.kglobalaccel \
+		/kglobalaccel org.kde.KGlobalAccel shortcutKeys 'as' \
+		4 plasmashell "activate widget $1" plasmashell \
+		"Activate Application Dashboard Widget" 2>/dev/null) \
+		|| return 2
+	case "$out" in
+	*16777250*150994992*|*150994992*16777250*) return 0 ;;
+	*) return 1 ;;
+	esac
 }
 
 repair() {
@@ -227,6 +254,11 @@ PYEOF
 	done
 	live_set "activate widget $applet" \
 		"Activate Application Dashboard Widget" 16777250 150994992
+	# Only mark done when verified (or files-only, no D-Bus to
+	# ask). Unverified = retry next login / manual repair, never
+	# silently dead behind a marker again.
+	live_verify "$applet"
+	[ $? -eq 1 ] && return 0
 	printf '%s\n' "$applet" > "$marker" 2>/dev/null || true
 	return 0
 }

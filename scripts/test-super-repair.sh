@@ -39,7 +39,7 @@ grep -q '^activate widget 9=none' "$XDG_CONFIG_HOME/kglobalshortcutsrc" \
 grep -q '^plugin=org.kde.plasma.kickoff$' \
 	"$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" \
 	|| { echo "FAIL top-bar kickoff lost"; exit 1; }
-[ "$(cat "$XDG_CONFIG_HOME/dhb-super-repair-v2")" = "171" ] \
+[ "$(cat "$XDG_CONFIG_HOME/dhb-super-repair-v3")" = "171" ] \
 	|| { echo "FAIL marker"; exit 1; }
 
 # User rebinds afterwards: repair must respect it (same applet ID).
@@ -58,4 +58,8 @@ grep -A1 '^\[Containments\]\[121\]\[Applets\]\[200\]\[Shortcuts\]$' \
 	"$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" \
 	| grep -qx 'global=Meta,Alt+F1' \
 	|| { echo "FAIL re-drift repair"; exit 1; }
+
+# D-Bus actionId order regression guard (v3 root cause).
+grep -q '4 plasmashell "$action" plasmashell "$friendly"' "$helper" \
+	|| { echo "FAIL actionId order"; exit 1; }
 echo "super-repair fixture: PASS"
